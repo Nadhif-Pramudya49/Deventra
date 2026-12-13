@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detail Review Acara - Deventra Admin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#191c1e",
+            "surface-container-highest": "#e1e2e4",
+            "tertiary": "#2d1d00",
+            "surface-variant": "#e1e2e4",
+            "tertiary-container": "#483205",
+            "tertiary-fixed-dim": "#e5c188",
+            "on-error": "#ffffff",
+            "surface-dim": "#d9dadc",
+            "outline": "#74777f",
+            "surface-container-low": "#f2f4f6",
+            "on-error-container": "#93000a",
+            "on-secondary-container": "#335881",
+            "inverse-primary": "#acc8f7",
+            "secondary-fixed": "#d2e4ff",
+            "primary-fixed": "#d5e3ff",
+            "surface-tint": "#435f89",
+            "tertiary-fixed": "#ffdea9",
+            "surface-container-lowest": "#ffffff",
+            "on-primary": "#ffffff",
+            "primary-container": "#17365d",
+            "surface-container-high": "#e7e8ea",
+            "error-container": "#ffdad6",
+            "background": "#f8f9fb",
+            "on-surface-variant": "#43474e",
+            "surface-bright": "#f8f9fb",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#acc8f7",
+            "outline-variant": "#c4c6cf",
+            "on-primary-container": "#84a0cd",
+            "surface-container": "#edeef0",
+            "inverse-on-surface": "#f0f1f3",
+            "on-primary-fixed": "#001c3b",
+            "on-secondary-fixed-variant": "#214971",
+            "on-primary-fixed-variant": "#2b486f",
+            "primary": "#002043",
+            "secondary-container": "#aacffe",
+            "on-secondary-fixed": "#001d36",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "on-background": "#191c1e",
+            "surface": "#f8f9fb",
+            "on-tertiary-container": "#ba9a64",
+            "secondary": "#3c618a",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "on-tertiary-fixed": "#271900",
+            "on-secondary": "#ffffff",
+            "inverse-surface": "#2e3132"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "h1": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-primary-container text-on-primary flex justify-between items-center px-margin h-14">
+<div class="flex items-center gap-3">
+<button aria-label="Kembali" class="p-1.5 -ml-1.5 rounded-lg hover:bg-primary active:scale-95 transition-all duration-150 flex items-center justify-center text-on-primary" onclick="history.back()" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 text-on-primary font-bold tracking-tight">Detail Review Acara</h1>
+</div>
+<span class="font-label-md text-label-md bg-primary text-on-primary px-2.5 py-1 rounded-lg">Admin</span>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-margin pt-space-md pb-28 space-y-space-lg">
+<!-- 16:9 Event Poster & Header -->
+<section class="space-y-space-md">
+<div class="w-full aspect-video rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A modern, institutional-premium academic technology workshop poster for a university Artificial Intelligence event. Clean white and deep navy blue geometric layout featuring subtle glowing neural network nodes, minimalist typography, and soft architectural lighting. High-key bright aesthetic with crisp 1px structural lines and muted gold accents, conveying academic prestige and contemporary digital innovation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEI24BKwM3bxMb6g7mzdJHgbGEJMdsxHnrnocXvzigDvAT57QSyUXJtg96sG_7u7vhLa6Ia2JfAaR2Mi5FsUdP2ClMhE5092pAuoy9GHa6pTswuGdEXwrYQx2NE9OMKsKMQlMIAH_7m8_zoYYG0wfva4H82jjHEot30x1EC7IUI3BaUuXWnLP9aCHzDGi-VHd9SGbJL419081Nm3mXezFbxl0i1WUyHV1v72YcC3cm"/>
+</div>
+<!-- Badges & Title -->
+<div class="space-y-space-sm">
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md text-label-md">
+            Teknologi &amp; AI
+          </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md" id="status-badge">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+            Menunggu Review
+          </span>
+</div>
+<h2 class="font-h1 text-h1 text-on-surface">
+          Workshop Artificial Intelligence untuk Mahasiswa UII
+        </h2>
+</div>
+</section>
+<!-- Organizer Info Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined">groups</span>
+</div>
+<div>
+<p class="font-caption text-caption text-on-surface-variant">Penyelenggara</p>
+<p class="font-label-lg text-label-lg text-on-surface">Himpunan Mahasiswa Informatika (HMIF) UII</p>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-outline-variant flex items-center justify-between">
+<span class="font-caption text-caption text-on-surface-variant">Status Organisasi</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[14px]">info</span>
+          Belum Terverifikasi
+        </span>
+</div>
+</section>
+<!-- Schedule, Location & Quota Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-3">
+<h3 class="font-h3 text-h3 text-on-surface">Jadwal, Lokasi &amp; Kuota</h3>
+<div class="divide-y divide-outline-variant">
+<!-- Waktu -->
+<div class="py-2.5 first:pt-0 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container text-[20px] mt-0.5 shrink-0">calendar_today</span>
+<div>
+<p class="font-caption text-caption text-on-surface-variant">Waktu Pelaksanaan</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Rabu, 28 Mei 2025 • 09:00–15:00 WIB</p>
+</div>
+</div>
+<!-- Lokasi -->
+<div class="py-2.5 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container text-[20px] mt-0.5 shrink-0">location_on</span>
+<div>
+<p class="font-caption text-caption text-on-surface-variant">Lokasi</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Lab Terpadu FTI UII</p>
+</div>
+</div>
+<!-- Kuota -->
+<div class="py-2.5 last:pb-0 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container text-[20px] mt-0.5 shrink-0">group</span>
+<div>
+<p class="font-caption text-caption text-on-surface-variant">Kuota &amp; Pendaftaran</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">100 Peserta | Batas Daftar: 25 Mei 2025</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Description Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">description</span>
+<h3 class="font-h3 text-h3 text-on-surface">Deskripsi Acara</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+        Workshop intensif ini dirancang untuk membekali mahasiswa Universitas Islam Indonesia dengan pemahaman fundamental dan praktik langsung mengenai kecerdasan buatan (AI), pemrosesan bahasa alami, serta implementasi model machine learning dalam proyek akademik maupun industri.
+      </p>
+</section>
+<!-- Admin Decision Panel -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">gavel</span>
+<h3 class="font-h3 text-h3 text-on-surface">Keputusan Moderasi</h3>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="moderation-note">
+          Catatan / Alasan Penolakan (Wajib jika menolak)
+        </label>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="moderation-note" placeholder="Tuliskan catatan review atau alasan penolakan pengajuan acara ini..." rows="3"></textarea>
+<p class="hidden font-caption text-caption text-error" id="note-error">
+          Mohon isi alasan penolakan terlebih dahulu sebelum menolak pengajuan.
+        </p>
+</div>
+</section>
+</main>
+<!-- Sticky Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest border-t border-outline-variant">
+<div class="max-w-md mx-auto px-margin py-3 flex items-center gap-3">
+<button class="flex-1 h-12 rounded-lg border border-error bg-surface-container-lowest text-error font-label-lg text-label-lg hover:bg-error-container active:scale-95 transition-all duration-150 flex items-center justify-center gap-1.5" id="btn-reject" type="button">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+        Tolak Pengajuan
+      </button>
+<button class="flex-1 h-12 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150 flex items-center justify-center gap-1.5" id="btn-approve" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+        Setujui &amp; Publikasikan
+      </button>
+</div>
+</div>
+<!-- Feedback Toast -->
+<div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-xs w-full px-4 py-3 rounded-xl bg-inverse-surface text-inverse-on-surface font-body-md text-body-md shadow-sm flex items-center gap-2" id="toast">
+<span class="material-symbols-outlined text-[18px]" id="toast-icon">check_circle</span>
+<span id="toast-message"></span>
+</div>
+<script>
+    const noteInput = document.getElementById('moderation-note');
+    const noteError = document.getElementById('note-error');
+    const btnReject = document.getElementById('btn-reject');
+    const btnApprove = document.getElementById('btn-approve');
+    const statusBadge = document.getElementById('status-badge');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toast-message');
+    const toastIcon = document.getElementById('toast-icon');
+
+    function showToast(message, iconName) {
+      toastMessage.textContent = message;
+      toastIcon.textContent = iconName;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    noteInput.addEventListener('input', () => {
+      if (noteInput.value.trim().length > 0) {
+        noteError.classList.add('hidden');
+        noteInput.classList.remove('border-error');
+      }
+    });
+
+    btnReject.addEventListener('click', () => {
+      if (noteInput.value.trim() === '') {
+        noteError.classList.remove('hidden');
+        noteInput.classList.add('border-error');
+        noteInput.focus();
+        return;
+      }
+      statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md';
+      statusBadge.innerHTML = '<span class="material-symbols-outlined text-[14px]">cancel</span> Ditolak';
+      showToast('Pengajuan acara telah ditolak.', 'cancel');
+    });
+
+    btnApprove.addEventListener('click', () => {
+      noteError.classList.add('hidden');
+      noteInput.classList.remove('border-error');
+      statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md text-label-md';
+      statusBadge.innerHTML = '<span class="material-symbols-outlined text-[14px]">check_circle</span> Disetujui';
+      showToast('Acara disetujui & dipublikasikan.', 'check_circle');
+    });
+  </script>
+</body></html>

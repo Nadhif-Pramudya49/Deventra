@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kelola Acara - Deventra</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e7e8ea",
+            "on-tertiary": "#ffffff",
+            "surface-bright": "#f8f9fb",
+            "on-surface": "#191c1e",
+            "surface": "#f8f9fb",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-container": "#483205",
+            "secondary-container": "#aacffe",
+            "inverse-on-surface": "#f0f1f3",
+            "surface-container-highest": "#e1e2e4",
+            "surface-dim": "#d9dadc",
+            "secondary-fixed": "#d2e4ff",
+            "primary-fixed-dim": "#acc8f7",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "tertiary-fixed-dim": "#e5c188",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#84a0cd",
+            "secondary": "#3c618a",
+            "on-secondary-fixed": "#001d36",
+            "surface-container-low": "#f2f4f6",
+            "surface-tint": "#435f89",
+            "on-secondary-fixed-variant": "#214971",
+            "surface-container": "#edeef0",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c4c6cf",
+            "on-primary-fixed-variant": "#2b486f",
+            "on-primary": "#ffffff",
+            "primary-container": "#17365d",
+            "on-tertiary-fixed": "#271900",
+            "surface-variant": "#e1e2e4",
+            "inverse-surface": "#2e3132",
+            "on-background": "#191c1e",
+            "on-tertiary-container": "#ba9a64",
+            "background": "#f8f9fb",
+            "outline": "#74777f",
+            "on-primary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea9",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#002043",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "on-surface-variant": "#43474e",
+            "tertiary": "#2d1d00",
+            "on-secondary-container": "#335881",
+            "inverse-primary": "#acc8f7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-primary-container dark:bg-primary text-on-primary dark:text-on-primary flex justify-between items-center w-full px-margin h-16">
+<div class="flex items-center gap-3">
+<button aria-label="Kembali" class="p-1.5 -ml-1.5 rounded-lg hover:bg-primary dark:hover:bg-primary-container active:scale-95 transition-all duration-200 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-on-primary" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 font-bold tracking-tight text-on-primary">Kelola Acara</h1>
+</div>
+<button aria-label="Opsi lainnya" class="p-1.5 -mr-1.5 rounded-lg hover:bg-primary dark:hover:bg-primary-container active:scale-95 transition-all duration-200 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-on-primary" data-icon="more_vert">more_vert</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-margin py-space-lg pb-24 flex flex-col gap-space-lg">
+<!-- Event Summary Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 overflow-hidden">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A modern university auditorium stage during a national technology and innovation seminar in Indonesia, featuring crisp architectural lines, soft daylight, a large minimalist presentation screen with deep navy blue and white branding, and an engaged academic audience. Clean corporate editorial photography style with balanced contrast and institutional prestige." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQBioKnr-OfjLVPc4gRCcE_tf0RP3CHnp6nwE0oOEtf6_LXyiBp-MtFnQb_X2q4JJv9Vx1RZPOZHsR4i9wQC-A7o-JW_yqtoUCrQz1LR6ttKZOEYemIVrbSneftO0P3URcG6NeWj3urPNIQiCHCrH83TgBVuuifX3be6RMIbkbpPmlbPY522lvcRKp6MRzzzEiAbj9Yt7lU69yLxMFEpsGdEg37RH6RhSOLzY_-Zdt"/>
+<div class="absolute top-3 left-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md border border-secondary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+            Dipublikasikan
+          </span>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface">Seminar Nasional Teknologi dan Inovasi</h2>
+<div class="flex flex-col gap-1.5 pt-1">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-primary-container" data-icon="calendar_today">calendar_today</span>
+<span>Sabtu, 24 Mei 2025 • 08:30 WIB</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-primary-container" data-icon="location_on">location_on</span>
+<span>Auditorium Kahar Muzakir UII</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Registration & Attendance Progress Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-space-md flex flex-col gap-space-md">
+<div class="grid grid-cols-3 gap-space-sm">
+<div class="bg-surface-container-low rounded-lg p-3 flex flex-col gap-0.5">
+<span class="font-caption text-caption text-on-surface-variant">Terdaftar</span>
+<span class="font-h2 text-h2 text-on-surface">165</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-3 flex flex-col gap-0.5">
+<span class="font-caption text-caption text-on-surface-variant">Check-in</span>
+<span class="font-h2 text-h2 text-primary-container">128</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-3 flex flex-col gap-0.5">
+<span class="font-caption text-caption text-on-surface-variant">Sisa Kuota</span>
+<span class="font-h2 text-h2 text-on-surface">35</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface">82.5% Kuota Terisi (165/200)</span>
+<span class="font-caption text-caption text-on-surface-variant">200 Maks</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-500" style="width: 82.5%;"></div>
+</div>
+</div>
+</section>
+<!-- Primary Action -->
+<button class="w-full h-12 bg-primary-container text-on-primary rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-primary active:scale-[0.98] transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Buka QR Scanner</span>
+</button>
+<!-- Management Menu List -->
+<section class="flex flex-col gap-3">
+<h3 class="font-label-lg text-label-lg text-on-surface-variant px-1">Menu Pengelolaan</h3>
+<div class="flex flex-col gap-3">
+<!-- Item 1 -->
+<button class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-space-md flex items-center justify-between gap-3 text-left hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/60 text-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="edit_note">edit_note</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Edit Acara</span>
+<span class="font-caption text-caption text-on-surface-variant">Ubah detail, jadwal, atau kuota</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Item 2 -->
+<button class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-space-md flex items-center justify-between gap-3 text-left hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/60 text-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="group">group</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Daftar Peserta</span>
+<span class="font-caption text-caption text-on-surface-variant">165 peserta terdaftar • Cari &amp; filter</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Item 3 -->
+<button class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-space-md flex items-center justify-between gap-3 text-left hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/60 text-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="analytics">analytics</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Laporan Kehadiran</span>
+<span class="font-caption text-caption text-on-surface-variant">Statistik &amp; ekspor data</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Item 4 -->
+<button class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-space-md flex items-center justify-between gap-3 text-left hover:bg-surface-container-low active:scale-[0.99] transition-all duration-200" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/60 text-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="workspace_premium">workspace_premium</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Kelola Sertifikat</span>
+<span class="font-caption text-caption text-on-surface-variant">Pratinjau &amp; terbitkan e-sertifikat</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Fixed Organizer BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-lowest dark:bg-inverse-surface shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-xl transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="dashboard">dashboard</span>
+<span class="font-caption text-caption mt-0.5">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-fixed dark:bg-primary-container text-primary-container dark:text-on-primary rounded-xl px-3 py-1.5 transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="event" style="font-variation-settings: 'FILL' 1;">event</span>
+<span class="font-caption text-caption font-semibold mt-0.5">Acara Saya</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-xl transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="group">group</span>
+<span class="font-caption text-caption mt-0.5">Peserta</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-xl transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="person">person</span>
+<span class="font-caption text-caption mt-0.5">Profil</span>
+</a>
+</nav>
+</body></html>

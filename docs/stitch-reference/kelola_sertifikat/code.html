@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kelola Sertifikat - Deventra Organizer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e7e8ea",
+            "on-tertiary": "#ffffff",
+            "surface-bright": "#f8f9fb",
+            "on-surface": "#191c1e",
+            "surface": "#f8f9fb",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-container": "#483205",
+            "secondary-container": "#aacffe",
+            "inverse-on-surface": "#f0f1f3",
+            "surface-container-highest": "#e1e2e4",
+            "surface-dim": "#d9dadc",
+            "secondary-fixed": "#d2e4ff",
+            "primary-fixed-dim": "#acc8f7",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "tertiary-fixed-dim": "#e5c188",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#84a0cd",
+            "secondary": "#3c618a",
+            "on-secondary-fixed": "#001d36",
+            "surface-container-low": "#f2f4f6",
+            "surface-tint": "#435f89",
+            "on-secondary-fixed-variant": "#214971",
+            "surface-container": "#edeef0",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c4c6cf",
+            "on-primary-fixed-variant": "#2b486f",
+            "on-primary": "#ffffff",
+            "primary-container": "#17365d",
+            "on-tertiary-fixed": "#271900",
+            "surface-variant": "#e1e2e4",
+            "inverse-surface": "#2e3132",
+            "on-background": "#191c1e",
+            "on-tertiary-container": "#ba9a64",
+            "background": "#f8f9fb",
+            "outline": "#74777f",
+            "on-primary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea9",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#002043",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "on-surface-variant": "#43474e",
+            "tertiary": "#2d1d00",
+            "on-secondary-container": "#335881",
+            "inverse-primary": "#acc8f7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased">
+<div class="max-w-[393px] mx-auto min-h-screen bg-background flex flex-col">
+<!-- TopAppBar -->
+<header class="bg-primary-container text-on-primary flex justify-between items-center w-full px-margin h-16 sticky top-0 z-40">
+<div class="flex items-center gap-3">
+<button aria-label="Kembali" class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center hover:bg-primary transition-all duration-200 active:scale-95" onclick="history.back()" type="button">
+<span class="material-symbols-outlined text-on-primary">arrow_back</span>
+</button>
+<h1 class="text-h2 font-h2 text-on-primary tracking-tight">Kelola Sertifikat</h1>
+</div>
+<button aria-label="Notifikasi" class="w-10 h-10 -mr-2 rounded-full flex items-center justify-center hover:bg-primary transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-on-primary">notifications</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-margin py-space-lg space-y-space-lg">
+<!-- Certificate Template Preview Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="text-h3 font-h3 text-on-surface">Template Sertifikat</h2>
+<span class="text-caption font-caption px-2.5 py-1 rounded-full bg-primary-fixed text-primary-container">Aktif</span>
+</div>
+<!-- Institutional UII & Deventra Certificate Mockup -->
+<div class="border-2 border-primary-container rounded-lg p-space-md bg-surface-container-low relative overflow-hidden">
+<!-- Decorative corner accent -->
+<div class="absolute top-0 right-0 w-16 h-16 bg-tertiary-fixed opacity-40 rounded-bl-full"></div>
+<div class="flex items-center justify-between mb-3 relative z-10">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-md bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[16px]">school</span>
+</div>
+<div>
+<p class="text-label-md font-label-md text-primary-container">Universitas Islam Indonesia</p>
+<p class="text-caption font-caption text-on-surface-variant">Deventra Ecosystem</p>
+</div>
+</div>
+<!-- Muted Gold Seal -->
+<div class="w-9 h-9 rounded-full bg-tertiary-fixed border border-on-tertiary-container flex items-center justify-center text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div class="text-center py-3 border-y border-outline-variant/60 space-y-1">
+<p class="text-label-md font-label-md tracking-widest text-on-tertiary-container">SERTIFIKAT PENGHARGAAN</p>
+<p class="text-body-md font-body-md font-semibold text-primary-container">Seminar Nasional Teknologi dan Inovasi</p>
+<p class="text-caption font-caption text-on-surface-variant">Diberikan kepada peserta yang telah hadir &amp; berpartisipasi</p>
+</div>
+<div class="flex items-center justify-between mt-3 text-caption font-caption text-on-surface-variant">
+<span>No. UII/DEV/2025/001</span>
+<span class="text-primary-container font-semibold">Panitia Pelaksana</span>
+</div>
+</div>
+<button class="w-full h-12 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container text-label-lg font-label-lg flex items-center justify-center gap-2 hover:bg-surface-container-low transition-all duration-200 active:scale-[0.98]" onclick="showToast('Membuka pratinjau template sertifikat...')" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+<span>Pratinjau Template</span>
+</button>
+</section>
+<!-- Eligibility Summary Banner -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md space-y-space-md">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined">fact_check</span>
+</div>
+<div class="space-y-1">
+<h2 class="text-h3 font-h3 text-on-surface">128 Peserta Memenuhi Syarat</h2>
+<p class="text-body-md font-body-md text-on-surface-variant">Berdasarkan data presensi check-in yang valid pada kegiatan ini.</p>
+</div>
+</div>
+<button class="w-full h-12 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg flex items-center justify-center gap-2 hover:bg-primary transition-all duration-200 active:scale-[0.98]" onclick="showToast('Menerbitkan sertifikat untuk 128 peserta...')" type="button">
+<span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+<span>Terbitkan Semua Sertifikat</span>
+</button>
+</section>
+<!-- Eligible Participant List -->
+<section class="space-y-3 pb-6">
+<div class="flex items-center justify-between">
+<h2 class="text-h3 font-h3 text-on-surface">Daftar Peserta</h2>
+<span class="text-caption font-caption text-on-surface-variant">3 dari 128</span>
+</div>
+<div class="space-y-3">
+<!-- Participant 1 -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3">
+<div class="space-y-1.5 min-w-0">
+<p class="text-body-md font-body-md font-semibold text-on-surface truncate">Ahmad Fauzan (21523001)</p>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-caption font-caption text-on-surface-variant">Status: Hadir</span>
+<span class="text-caption font-caption px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant">Diterbitkan</span>
+</div>
+</div>
+<button aria-label="Unduh sertifikat Ahmad Fauzan" class="w-10 h-10 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container flex items-center justify-center shrink-0 hover:bg-surface-container-low transition-all duration-200 active:scale-95" onclick="showToast('Mengunduh sertifikat Ahmad Fauzan...')" type="button">
+<span class="material-symbols-outlined text-[20px]">download</span>
+</button>
+</div>
+<!-- Participant 2 -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3">
+<div class="space-y-1.5 min-w-0">
+<p class="text-body-md font-body-md font-semibold text-on-surface truncate">Siti Nurhaliza (21523042)</p>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-caption font-caption text-on-surface-variant">Status: Hadir</span>
+<span class="text-caption font-caption px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant">Diterbitkan</span>
+</div>
+</div>
+<button aria-label="Unduh sertifikat Siti Nurhaliza" class="w-10 h-10 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container flex items-center justify-center shrink-0 hover:bg-surface-container-low transition-all duration-200 active:scale-95" onclick="showToast('Mengunduh sertifikat Siti Nurhaliza...')" type="button">
+<span class="material-symbols-outlined text-[20px]">download</span>
+</button>
+</div>
+<!-- Participant 3 -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3">
+<div class="space-y-1.5 min-w-0">
+<p class="text-body-md font-body-md font-semibold text-on-surface truncate">Aulia Rahmawati (21523089)</p>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-caption font-caption text-on-surface-variant">Status: Hadir</span>
+<span class="text-caption font-caption px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant">Siap Terbit</span>
+</div>
+</div>
+<button class="h-9 px-3 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md flex items-center justify-center shrink-0 hover:bg-primary transition-all duration-200 active:scale-95" onclick="showToast('Menerbitkan sertifikat Aulia Rahmawati...')" type="button">
+              Terbitkan
+            </button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Toast Notification -->
+<div class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-lg text-caption font-caption opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap" id="toast">
+</div>
+<script>
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2500);
+    }
+  </script>
+</body></html>

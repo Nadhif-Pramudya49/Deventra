@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Acara Saya - Deventra Organizer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e7e8ea",
+            "on-tertiary": "#ffffff",
+            "surface-bright": "#f8f9fb",
+            "on-surface": "#191c1e",
+            "surface": "#f8f9fb",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-container": "#483205",
+            "secondary-container": "#aacffe",
+            "inverse-on-surface": "#f0f1f3",
+            "surface-container-highest": "#e1e2e4",
+            "surface-dim": "#d9dadc",
+            "secondary-fixed": "#d2e4ff",
+            "primary-fixed-dim": "#acc8f7",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "tertiary-fixed-dim": "#e5c188",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#84a0cd",
+            "secondary": "#3c618a",
+            "on-secondary-fixed": "#001d36",
+            "surface-container-low": "#f2f4f6",
+            "surface-tint": "#435f89",
+            "on-secondary-fixed-variant": "#214971",
+            "surface-container": "#edeef0",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c4c6cf",
+            "on-primary-fixed-variant": "#2b486f",
+            "on-primary": "#ffffff",
+            "primary-container": "#17365d",
+            "on-tertiary-fixed": "#271900",
+            "surface-variant": "#e1e2e4",
+            "inverse-surface": "#2e3132",
+            "on-background": "#191c1e",
+            "on-tertiary-container": "#ba9a64",
+            "background": "#f8f9fb",
+            "outline": "#74777f",
+            "on-primary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea9",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#002043",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "on-surface-variant": "#43474e",
+            "tertiary": "#2d1d00",
+            "on-secondary-container": "#335881",
+            "inverse-primary": "#acc8f7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-primary-container text-on-primary flex justify-between items-center w-full px-margin h-16">
+<button aria-label="Kembali" class="flex items-center justify-center w-10 h-10 -ml-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-on-primary">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 font-bold tracking-tight text-on-primary">Acara Saya</h1>
+<button aria-label="Buat Acara Baru" class="flex items-center justify-center w-10 h-10 -mr-2 rounded-full hover:bg-primary transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-on-primary">add</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="px-margin pt-space-md space-y-space-lg max-w-md mx-auto">
+<!-- Search Bar -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-12 pl-11 pr-4 rounded-xl bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-0 transition-colors" id="searchInput" placeholder="Cari acara yang Anda buat..." type="text"/>
+</div>
+<!-- Horizontal Scrollable Filter Tabs -->
+<div class="flex items-center gap-space-sm overflow-x-auto no-scrollbar -mx-margin px-margin" id="filterTabs">
+<button class="filter-tab shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all duration-200" data-filter="Semua" type="button">
+        Semua
+      </button>
+<button class="filter-tab shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-all duration-200" data-filter="Draft" type="button">
+        Draft
+      </button>
+<button class="filter-tab shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-all duration-200" data-filter="Menunggu Review" type="button">
+        Menunggu Review
+      </button>
+<button class="filter-tab shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-all duration-200" data-filter="Dipublikasikan" type="button">
+        Dipublikasikan
+      </button>
+<button class="filter-tab shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-all duration-200" data-filter="Selesai" type="button">
+        Selesai
+      </button>
+</div>
+<!-- Event List -->
+<section class="space-y-space-md" id="eventList">
+<!-- Card 1: Seminar Nasional Teknologi dan Inovasi -->
+<article class="event-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md space-y-3" data-status="Dipublikasikan">
+<div class="relative aspect-video w-full rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A modern university auditorium stage during a national technology and innovation seminar in Indonesia. Bright architectural lighting illuminates a sleek podium, large LED presentation screen, and attentive student audience in a clean, prestigious academic setting. The visual style is crisp, institutional, and modern, harmonizing with a deep navy blue and pristine white color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-Sg1Cqkcz06prs2ze8iVI-ERIj3CpDXCFuwmOPPZrC9FeKweNhZyGtc3bljoI-9S1fEF3UZgDwMTWvMjyGhlOcF9Ya-4wCqDu6-pEMOp6Llno3pUcJzJJhNISYqPVRtWskbuX5nno4Ak_mXpPjeuCFSYk8g0VbDPW3qmT9Ab1N0t-tABdPd7UFqJg5vRykOJ2FeQ58eXdLOyfAisRlVwZm_VG7ZT564ofloNBsT6O"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-label-md text-label-md bg-primary-fixed text-on-primary-fixed-variant">
+            Dipublikasikan
+          </span>
+</div>
+<div class="space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface">Seminar Nasional Teknologi dan Inovasi</h2>
+<div class="flex items-start gap-1.5 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">calendar_today</span>
+<span>Sabtu, 24 Mei 2025 • Auditorium Kahar Muzakir UII</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant flex items-center justify-between gap-3">
+<div class="flex items-center gap-1.5 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-primary-container">group</span>
+<span>165 / 200 Peserta</span>
+</div>
+<button class="px-4 h-10 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200 active:scale-95" type="button">
+            Kelola Acara
+          </button>
+</div>
+</article>
+<!-- Card 2: Workshop Artificial Intelligence -->
+<article class="event-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md space-y-3" data-status="Menunggu Review">
+<div class="relative aspect-video w-full rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A contemporary university computer laboratory set up for an artificial intelligence workshop. Rows of modern workstations with glowing screens display clean code and neural network visualizations under soft, even daylight. The atmosphere is focused, academic, and innovative, styled in a minimalist institutional aesthetic with deep navy and cool neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmAwMi_HW_cTd91yMHIOYH-hvlzzQri5he7wDeDvY8NFlcHYhwfnnw-GGJ8aIn8m-eEKTu3yaLnAPaCudh8WkYl4RBWANqCAxFHurgrMHOaYCAT0Vi-l3pl78SUt5T9uDWuoVsp7XdxfeFix9Fa5eZ7r0Ij6vP_IO1YXZy8Gs6KUiGHYEy9XUtjuKssiDiNtZw-sUB1bPt6SXPJFoXsUifLY_BoAeja-v_lTNA_4gi"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-label-md text-label-md bg-tertiary-fixed text-on-tertiary-fixed-variant">
+            Menunggu Review
+          </span>
+</div>
+<div class="space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface">Workshop Artificial Intelligence</h2>
+<div class="flex items-start gap-1.5 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">calendar_today</span>
+<span>Rabu, 28 Mei 2025 • Lab Terpadu FTI UII</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant flex items-center justify-between gap-3">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>0 / 100 Peserta</span>
+</div>
+<button class="px-4 h-10 rounded-lg bg-surface-container-lowest border border-outline-variant text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 active:scale-95" type="button">
+            Lihat Detail
+          </button>
+</div>
+</article>
+<!-- Card 3: Kompetisi Pemrograman Mahasiswa -->
+<article class="event-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md space-y-3" data-status="Draft">
+<div class="relative aspect-video w-full rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="University students collaborating intensely at a collegiate programming competition inside a bright, modern campus hall. Laptops, notebooks, and clean architectural lines frame the scene with natural window lighting. The mood is energetic yet orderly, matching a refined institutional UI aesthetic with crisp whites and deep navy accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8AE9689VdrAbzs_PC95yIp4LhAUu_q4Jjm1J4hKVNbTfQO5PgcDg0w-xq2ofC-G3q1N8hKJLv6KfYniSpFou6HDxMhnPHmQrjy4_e3qfvc7UuaomkFNCuRh_wjMR1N6Eo3aiKK9j7r9oaMKstNMkb1KVqIqt4EUep9GdawyhdS_qpT9pT7JbDk_1G8_5jLGQiH1NISCKxQnC_DNvovb02KXKhcxaX7wVL6GJgRdH8"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-label-md text-label-md bg-surface-container-high text-on-surface-variant">
+            Draft
+          </span>
+</div>
+<div class="space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface">Kompetisi Pemrograman Mahasiswa</h2>
+<div class="flex items-start gap-1.5 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">calendar_today</span>
+<span>Sabtu, 7 Juni 2025 • Gedung FTI UII</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant flex items-center justify-between gap-3">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>Kuota: 120 Peserta</span>
+</div>
+<button class="px-4 h-10 rounded-lg bg-surface-container-lowest border border-outline-variant text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 active:scale-95" type="button">
+            Lanjutkan Edit
+          </button>
+</div>
+</article>
+<!-- Card 4: Talkshow Karier Digital -->
+<article class="event-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md space-y-3" data-status="Selesai">
+<div class="relative aspect-video w-full rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="An inspiring digital career talkshow on a university auditorium stage featuring industry speakers seated in modern armchairs. Warm, balanced stage lighting highlights the clean backdrop and engaged student audience. The photography feels editorial, trustworthy, and premium, aligned with a minimalist deep navy and white campus ecosystem." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClg8IKKCKBnNQOFUO0HlVUs4GLs3fMVumslZ8rz5swK0pqDaAtlBH1w5s79AJWhhCOH9pWsQi2P0NUsVcgxJD9toNWiv6R5h6-iMIjcGHaTQnCCMlUoVoYFH8Xq2N8SBFxUdHUCBfCVqOvrEE6F3C1F322n_VNlykFPj9jmT8jzDsA7Y6D0-_1jHKfWfYG6cCs-6YdVwPG2qd1tGY4Yd7luME7F-1J_ztErBzXvVpD"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-label-md text-label-md bg-secondary-fixed text-on-secondary-fixed-variant">
+            Selesai
+          </span>
+</div>
+<div class="space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface">Talkshow Karier Digital</h2>
+<div class="flex items-start gap-1.5 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">calendar_today</span>
+<span>12 Mei 2025 • Auditorium Kahar Muzakir UII</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant flex items-center justify-between gap-3">
+<div class="flex items-center gap-1.5 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+<span>180 / 180 Hadir</span>
+</div>
+<button class="px-4 h-10 rounded-lg bg-surface-container-lowest border border-outline-variant text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 active:scale-95" type="button">
+            Lihat Laporan
+          </button>
+</div>
+</article>
+</section>
+</main>
+<!-- Fixed Organizer BottomNavBar -->
+<nav aria-label="Navigasi Utama" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-lowest shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]">dashboard</span>
+<span class="font-caption text-caption mt-0.5">Dashboard</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary-container rounded-xl px-3 py-1.5 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">event</span>
+<span class="font-caption text-caption font-semibold mt-0.5">Acara Saya</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]">group</span>
+<span class="font-caption text-caption mt-0.5">Peserta</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-caption text-caption mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const eventCards = document.querySelectorAll('.event-card');
+    const searchInput = document.getElementById('searchInput');
+    let activeFilter = 'Semua';
+
+    function filterEvents() {
+      const query = searchInput.value.toLowerCase().trim();
+      eventCards.forEach(card => {
+        const status = card.getAttribute('data-status');
+        const text = card.innerText.toLowerCase();
+        const matchesFilter = activeFilter === 'Semua' || status === activeFilter;
+        const matchesSearch = text.includes(query);
+        card.style.display = (matchesFilter && matchesSearch) ? 'block' : 'none';
+      });
+    }
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeFilter = tab.getAttribute('data-filter');
+        filterTabs.forEach(t => {
+          t.classList.remove('bg-primary-container', 'text-on-primary');
+          t.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        });
+        tab.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        tab.classList.add('bg-primary-container', 'text-on-primary');
+        filterEvents();
+      });
+    });
+
+    searchInput.addEventListener('input', filterEvents);
+  </script>
+</body></html>

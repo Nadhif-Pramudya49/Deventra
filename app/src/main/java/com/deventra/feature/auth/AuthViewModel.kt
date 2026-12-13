@@ -1,0 +1,225 @@
+package com.deventra.feature.auth
+
+import androidx.lifecycle.ViewModel
+import com.deventra.core.auth.RoleAccessManager
+import com.deventra.data.model.UserAccount
+import com.deventra.data.model.UserRole
+import com.deventra.data.repository.AuthResult
+import com.deventra.data.repository.LocalSessionRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class LoginUiState(
+    val email: String = "",
+    val password: String = "",
+    val rememberMe: Boolean = false,
+    val emailError: String? = null,
+    val passwordError: String? = null,
+    val generalError: String? = null
+)
+
+data class RegisterUiState(
+    val fullName: String = "",
+    val nim: String = "",
+    val email: String = "",
+    val password: String = "",
+    val confirmPassword: String = "",
+    val nameError: String? = null,
+    val nimError: String? = null,
+    val emailError: String? = null,
+    val passwordError: String? = null,
+    val confirmPasswordError: String? = null,
+    val generalError: String? = null
+)
+
+data class ForgotPasswordUiState(
+    val email: String = "",
+    val emailError: String? = null,
+    val submittedEmail: String? = null
+)
+
+class AuthViewModel : ViewModel() {
+
+    private val _loginState = MutableStateFlow(LoginUiState())
+    val loginState: StateFlow<LoginUiState> = _loginState.asStateFlow()
+
+    private val _registerState = MutableStateFlow(RegisterUiState())
+    val registerState: StateFlow<RegisterUiState> = _registerState.asStateFlow()
+
+    private val _forgotPasswordState = MutableStateFlow(ForgotPasswordUiState())
+    val forgotPasswordState: StateFlow<ForgotPasswordUiState> = _forgotPasswordState.asStateFlow()
+
+    fun onLoginEmailChange(value: String) {
+        _loginState.update { it.copy(email = value, emailError = null, generalError = null) }
+    }
+
+    fun onLoginPasswordChange(value: String) {
+        _loginState.update { it.copy(password = value, passwordError = null, generalError = null) }
+    }
+
+    fun onRememberMeChange(checked: Boolean) {
+        _loginState.update { it.copy(rememberMe = checked) }
+    }
+
+    fun fillDemoAccount(role: UserRole) {
+        val (email, password) = when (role) {
+            UserRole.PESERTA -> "21523001@students.uii.ac.id" to "deventra123"
+            UserRole.PANITIA -> "panitia.fti@students.uii.ac.id" to "panitia123"
+            UserRole.ADMIN -> "admin@uii.ac.id" to "admin123"
+        }
+        _loginState.update {
+            it.copy(
+                email = email,
+                password = password,
+                emailError = null,
+                passwordError = null,
+                generalError = null
+            )
+        }
+    }
+
+    fun submitLogin(onAuthenticated: (UserAccount, UserRole) -> Unit) {
+        val current = _loginState.value
+        val email = current.email.trim()
+        val password = current.password
+
+        val emailError = validateUiiEmail(email)
+        val passwordError = when {
+            password.isBlank() -> "Kata sandi wajib diisi."
+            password.length < 6 -> "Kata sandi minimal 6 karakter."
+            else -> null
+        }
+
+        if (emailError != null || passwordError != null) {
+            _loginState.update {
+                it.copy(emailError = emailError, passwordError = passwordError, generalError = null)
+            }
+            return
+        }
+
+        when (val result = LocalSessionRepository.login(email, password)) {
+            is AuthResult.Success -> {
+                val landingRole = RoleAccessManager.defaultLandingRole(result.account)
+                // Kredensial tidak boleh tertinggal pada form untuk pengguna perangkat berikutnya.
+                _loginState.value = LoginUiState(
+                    email = if (current.rememberMe) email else "",
+                    rememberMe = current.rememberMe
+                )
+                onAuthenticated(result.account, landingRole)
+            }
+            is AuthResult.Error -> {
+                _loginState.update { it.copy(generalError = result.message) }
+            }
+        }
+    }
+
+    fun onRegisterNameChange(value: String) {
+        _registerState.update { it.copy(fullName = value, nameError = null, generalError = null) }
+    }
+
+    fun onRegisterNimChange(value: String) {
+        _registerState.update { it.copy(nim = value, nimError = null, generalError = null) }
+    }
+
+    fun onRegisterEmailChange(value: String) {
+        _registerState.update { it.copy(email = value, emailError = null, generalError = null) }
+    }
+
+    fun onRegisterPasswordChange(value: String) {
+        _registerState.update { it.copy(password = value, passwordError = null, generalError = null) }
+    }
+
+    fun onRegisterConfirmPasswordChange(value: String) {
+        _registerState.update {
+            it.copy(confirmPassword = value, confirmPasswordError = null, generalError = null)
+        }
+    }
+
+    fun submitRegister(onRegistered: (UserAccount, UserRole) -> Unit) {
+        val current = _registerState.value
+        val name = current.fullName.trim()
+        val nim = current.nim.trim()
+        val email = current.email.trim()
+        val password = current.password
+        val confirm = current.confirmPassword
+
+        val nameError = when {
+            name.isBlank() -> "Nama lengkap wajib diisi."
+            name.length < 3 -> "Nama lengkap minimal 3 karakter."
+            else -> null
+        }
+        val nimError = when {
+            nim.isBlank() -> "NIM wajib diisi."
+            !nim.all { it.isDigit() } || nim.length !in 8..12 -> "NIM harus terdiri dari 8–12 digit angka."
+            else -> null
+        }
+        val emailError = validateUiiEmail(email)
+        val passwordError = when {
+            password.isBlank() -> "Kata sandi wajib diisi."
+            password.length < 8 -> "Kata sandi minimal 8 karakter."
+            else -> null
+        }
+        val confirmError = when {
+            confirm.isBlank() -> "Konfirmasi kata sandi wajib diisi."
+            confirm != password -> "Konfirmasi kata sandi tidak cocok."
+            else -> null
+        }
+
+        if (listOf(nameError, nimError, emailError, passwordError, confirmError).any { it != null }) {
+            _registerState.update {
+                it.copy(
+                    nameError = nameError,
+                    nimError = nimError,
+                    emailError = emailError,
+                    passwordError = passwordError,
+                    confirmPasswordError = confirmError,
+                    generalError = null
+                )
+            }
+            return
+        }
+
+        when (val result = LocalSessionRepository.register(name, nim, email, password)) {
+            is AuthResult.Success -> {
+                _registerState.value = RegisterUiState()
+                onRegistered(result.account, RoleAccessManager.defaultLandingRole(result.account))
+            }
+            is AuthResult.Error -> {
+                _registerState.update { it.copy(generalError = result.message) }
+            }
+        }
+    }
+
+    fun onForgotEmailChange(value: String) {
+        _forgotPasswordState.update { it.copy(email = value, emailError = null) }
+    }
+
+    fun submitForgotPassword() {
+        val email = _forgotPasswordState.value.email.trim()
+        val emailError = validateUiiEmail(email)
+        if (emailError != null) {
+            _forgotPasswordState.update { it.copy(emailError = emailError, submittedEmail = null) }
+            return
+        }
+        if (LocalSessionRepository.requestPasswordReset(email)) {
+            _forgotPasswordState.update { it.copy(emailError = null, submittedEmail = email) }
+        }
+    }
+
+    fun resetForgotPasswordFeedback() {
+        _forgotPasswordState.value = ForgotPasswordUiState()
+    }
+
+    private fun validateUiiEmail(email: String): String? {
+        if (email.isBlank()) return "Email UII wajib diisi."
+        val normalized = email.lowercase()
+        val isValidFormat = normalized.contains("@") &&
+            (normalized.endsWith("@students.uii.ac.id") || normalized.endsWith("@uii.ac.id"))
+        if (!isValidFormat) {
+            return "Gunakan email resmi @students.uii.ac.id atau @uii.ac.id."
+        }
+        return null
+    }
+}

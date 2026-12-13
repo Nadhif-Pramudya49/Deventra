@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Daftar Peserta - Deventra Organizer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e7e8ea",
+            "on-tertiary": "#ffffff",
+            "surface-bright": "#f8f9fb",
+            "on-surface": "#191c1e",
+            "surface": "#f8f9fb",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-container": "#483205",
+            "secondary-container": "#aacffe",
+            "inverse-on-surface": "#f0f1f3",
+            "surface-container-highest": "#e1e2e4",
+            "surface-dim": "#d9dadc",
+            "secondary-fixed": "#d2e4ff",
+            "primary-fixed-dim": "#acc8f7",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "tertiary-fixed-dim": "#e5c188",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#84a0cd",
+            "secondary": "#3c618a",
+            "on-secondary-fixed": "#001d36",
+            "surface-container-low": "#f2f4f6",
+            "surface-tint": "#435f89",
+            "on-secondary-fixed-variant": "#214971",
+            "surface-container": "#edeef0",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c4c6cf",
+            "on-primary-fixed-variant": "#2b486f",
+            "on-primary": "#ffffff",
+            "primary-container": "#17365d",
+            "on-tertiary-fixed": "#271900",
+            "surface-variant": "#e1e2e4",
+            "inverse-surface": "#2e3132",
+            "on-background": "#191c1e",
+            "on-tertiary-container": "#ba9a64",
+            "background": "#f8f9fb",
+            "outline": "#74777f",
+            "on-primary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea9",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#002043",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "on-surface-variant": "#43474e",
+            "tertiary": "#2d1d00",
+            "on-secondary-container": "#335881",
+            "inverse-primary": "#acc8f7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-primary-container text-on-primary flex justify-between items-center w-full px-margin h-16">
+<div class="flex items-center gap-3">
+<button aria-label="Kembali" class="p-1.5 -ml-1.5 rounded-full hover:bg-primary active:scale-95 transition-all duration-200 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-on-primary">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 text-on-primary tracking-tight">Daftar Peserta</h1>
+</div>
+<button aria-label="Ekspor Data Peserta" class="p-1.5 -mr-1.5 rounded-full hover:bg-primary active:scale-95 transition-all duration-200 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-on-primary">download</span>
+</button>
+</header>
+<!-- Event Context Header -->
+<div class="bg-surface-container-low px-margin py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">event_note</span>
+<p class="font-caption text-caption text-on-surface-variant truncate">
+<span class="font-label-md text-label-md text-on-surface">Seminar Nasional Teknologi dan Inovasi</span> • 165 Peserta
+      </p>
+</div>
+</div>
+<!-- Main Content -->
+<main class="flex-1 px-margin pt-space-md space-y-space-md max-w-md w-full mx-auto">
+<!-- Search Bar -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] pointer-events-none">search</span>
+<input class="w-full h-12 pl-11 pr-4 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="searchInput" placeholder="Cari nama mahasiswa atau NIM..." type="text"/>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterChips">
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all duration-200 active:scale-95" data-filter="all" type="button">
+        Semua (165)
+      </button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all duration-200 active:scale-95" data-filter="checked-in" type="button">
+        Sudah Check-in (128)
+      </button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all duration-200 active:scale-95" data-filter="not-checked-in" type="button">
+        Belum Check-in (37)
+      </button>
+</div>
+<!-- Participant List -->
+<section aria-label="Daftar Mahasiswa Terdaftar" class="space-y-3" id="participantList">
+<!-- Card 1 -->
+<article class="participant-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3 transition-all duration-200 hover:border-primary-container/40" data-name="ahmad fauzan" data-nim="21523001" data-status="checked-in">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-primary-container flex items-center justify-center font-label-lg text-label-lg shrink-0">
+            AF
+          </div>
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Ahmad Fauzan</h2>
+<p class="font-caption text-caption text-on-surface-variant truncate mt-0.5">NIM: 21523001 • Terdaftar: 10 Mei 2025</p>
+</div>
+</div>
+<span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+          Sudah Check-in
+        </span>
+</article>
+<!-- Card 2 -->
+<article class="participant-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3 transition-all duration-200 hover:border-primary-container/40" data-name="siti nurhaliza" data-nim="21523042" data-status="checked-in">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-primary-container flex items-center justify-center font-label-lg text-label-lg shrink-0">
+            SN
+          </div>
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Siti Nurhaliza</h2>
+<p class="font-caption text-caption text-on-surface-variant truncate mt-0.5">NIM: 21523042 • Terdaftar: 11 Mei 2025</p>
+</div>
+</div>
+<span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+          Sudah Check-in
+        </span>
+</article>
+<!-- Card 3 -->
+<article class="participant-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3 transition-all duration-200 hover:border-primary-container/40" data-name="muhammad rizky" data-nim="22523018" data-status="not-checked-in">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-label-lg text-label-lg shrink-0">
+            MR
+          </div>
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Muhammad Rizky</h2>
+<p class="font-caption text-caption text-on-surface-variant truncate mt-0.5">NIM: 22523018 • Terdaftar: 12 Mei 2025</p>
+</div>
+</div>
+<span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+          Belum Check-in
+        </span>
+</article>
+<!-- Card 4 -->
+<article class="participant-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3 transition-all duration-200 hover:border-primary-container/40" data-name="aulia rahmawati" data-nim="21523089" data-status="checked-in">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-primary-container flex items-center justify-center font-label-lg text-label-lg shrink-0">
+            AR
+          </div>
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Aulia Rahmawati</h2>
+<p class="font-caption text-caption text-on-surface-variant truncate mt-0.5">NIM: 21523089 • Terdaftar: 12 Mei 2025</p>
+</div>
+</div>
+<span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+          Sudah Check-in
+        </span>
+</article>
+<!-- Card 5 -->
+<article class="participant-card bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md flex items-center justify-between gap-3 transition-all duration-200 hover:border-primary-container/40" data-name="dimas pratama" data-nim="23523011" data-status="not-checked-in">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-label-lg text-label-lg shrink-0">
+            DP
+          </div>
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Dimas Pratama</h2>
+<p class="font-caption text-caption text-on-surface-variant truncate mt-0.5">NIM: 23523011 • Terdaftar: 14 Mei 2025</p>
+</div>
+</div>
+<span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+          Belum Check-in
+        </span>
+</article>
+</section>
+<!-- Empty State -->
+<div class="hidden py-12 text-center" id="emptyState">
+<span class="material-symbols-outlined text-outline text-[40px] mb-2">person_search</span>
+<p class="font-label-lg text-label-lg text-on-surface">Peserta tidak ditemukan</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Coba gunakan kata kunci nama atau NIM lain.</p>
+</div>
+</main>
+<!-- Fixed Organizer BottomNavBar -->
+<nav aria-label="Navigasi Utama Organizer" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-lowest shadow-[0_-2px_12px_rgba(0,0,0,0.05)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">dashboard</span>
+<span class="font-caption text-caption mt-0.5">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">event</span>
+<span class="font-caption text-caption mt-0.5">Acara Saya</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-caption text-caption mt-0.5 font-semibold">Peserta</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-caption text-caption mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const participantCards = document.querySelectorAll('.participant-card');
+    const emptyState = document.getElementById('emptyState');
+
+    let currentFilter = 'all';
+
+    function filterParticipants() {
+      const query = searchInput.value.toLowerCase().trim();
+      let visibleCount = 0;
+
+      participantCards.forEach(card => {
+        const status = card.getAttribute('data-status');
+        const name = card.getAttribute('data-name');
+        const nim = card.getAttribute('data-nim');
+
+        const matchesFilter = currentFilter === 'all' || status === currentFilter;
+        const matchesSearch = name.includes(query) || nim.includes(query);
+
+        if (matchesFilter && matchesSearch) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        currentFilter = chip.getAttribute('data-filter');
+
+        filterChips.forEach(c => {
+          c.classList.remove('bg-primary-container', 'text-on-primary');
+          c.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        });
+
+        chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        chip.classList.add('bg-primary-container', 'text-on-primary');
+
+        filterParticipants();
+      });
+    });
+
+    searchInput.addEventListener('input', filterParticipants);
+  </script>
+</body></html>

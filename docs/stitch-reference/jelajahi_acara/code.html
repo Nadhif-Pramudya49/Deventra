@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jelajahi Acara - Deventra UII</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#acc8f7",
+            "outline": "#74777f",
+            "surface-dim": "#d9dadc",
+            "on-primary-container": "#84a0cd",
+            "on-tertiary-fixed": "#271900",
+            "inverse-on-surface": "#f0f1f3",
+            "on-secondary-container": "#335881",
+            "on-secondary-fixed-variant": "#214971",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "secondary-fixed": "#d2e4ff",
+            "outline-variant": "#c4c6cf",
+            "surface-container": "#edeef0",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#ba9a64",
+            "tertiary-fixed": "#ffdea9",
+            "primary-container": "#17365d",
+            "tertiary-container": "#483205",
+            "surface-container-high": "#e7e8ea",
+            "on-primary-fixed": "#001c3b",
+            "surface-bright": "#f8f9fb",
+            "on-secondary-fixed": "#001d36",
+            "surface-variant": "#e1e2e4",
+            "tertiary-fixed-dim": "#e5c188",
+            "inverse-surface": "#2e3132",
+            "on-tertiary": "#ffffff",
+            "primary": "#002043",
+            "surface-container-low": "#f2f4f6",
+            "error-container": "#ffdad6",
+            "on-background": "#191c1e",
+            "on-primary-fixed-variant": "#2b486f",
+            "inverse-primary": "#acc8f7",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "surface-container-lowest": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface": "#f8f9fb",
+            "surface-tint": "#435f89",
+            "on-surface-variant": "#43474e",
+            "on-secondary": "#ffffff",
+            "on-surface": "#191c1e",
+            "secondary-container": "#aacffe",
+            "error": "#ba1a1a",
+            "tertiary": "#2d1d00",
+            "secondary": "#3c618a",
+            "background": "#f8f9fb",
+            "surface-container-highest": "#e1e2e4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1.25rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest dark:bg-inverse-surface shadow-[0_1px_4px_rgba(0,32,67,0.05)]">
+<div class="flex justify-between items-center w-full px-margin h-14 max-w-md mx-auto md:max-w-3xl">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Kampus" class="p-1.5 -ml-1.5 rounded-lg text-primary dark:text-inverse-primary hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">school</span>
+</button>
+<span class="font-h2 text-h2 font-bold tracking-tight text-primary dark:text-inverse-primary">Deventra</span>
+</div>
+<!-- Desktop Nav Cluster (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-space-md">
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary px-3 py-1.5 rounded-lg transition-colors" href="#">Beranda</a>
+<a class="font-label-lg text-label-lg text-primary font-semibold bg-primary-fixed px-3 py-1.5 rounded-lg" href="#">Jelajahi</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary px-3 py-1.5 rounded-lg transition-colors" href="#">Tiket</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary px-3 py-1.5 rounded-lg transition-colors" href="#">Profil</a>
+</nav>
+<button aria-label="Notifikasi" class="relative p-1.5 -mr-1.5 rounded-lg text-primary dark:text-inverse-primary hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="max-w-md mx-auto md:max-w-3xl px-margin pt-space-lg space-y-space-lg">
+<!-- Page Header & Search -->
+<section class="space-y-space-md">
+<div class="flex items-center justify-between">
+<h1 class="font-h1 text-h1 text-on-surface">Jelajahi Acara</h1>
+<span class="font-caption text-caption text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-full border border-outline-variant">12 Acara Aktif</span>
+</div>
+<!-- Search Field -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-12 pl-11 pr-4 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="searchInput" placeholder="Cari nama acara atau penyelenggara..." type="text"/>
+</div>
+</section>
+<!-- Filter Row -->
+<section class="space-y-space-sm">
+<!-- Category Chips -->
+<div class="flex items-center gap-space-sm overflow-x-auto no-scrollbar pb-1" id="categoryChips">
+<button class="chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-primary-fixed text-primary border border-primary transition-all active:scale-95" data-category="Semua" type="button">Semua</button>
+<button class="chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all active:scale-95" data-category="Seminar" type="button">Seminar</button>
+<button class="chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all active:scale-95" data-category="Workshop" type="button">Workshop</button>
+<button class="chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all active:scale-95" data-category="Kompetisi" type="button">Kompetisi</button>
+<button class="chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all active:scale-95" data-category="Talkshow" type="button">Talkshow</button>
+<button class="chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all active:scale-95" data-category="Festival" type="button">Festival</button>
+</div>
+<!-- Date Filter Dropdown & Sort Option -->
+<div class="grid grid-cols-2 gap-gutter">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">calendar_today</span>
+<select aria-label="Filter Tanggal" class="w-full h-10 pl-9 pr-8 bg-surface-container-lowest border border-outline-variant rounded-xl font-caption text-caption text-on-surface focus:outline-none focus:border-primary appearance-none">
+<option value="all">Semua Tanggal</option>
+<option value="today">Hari Ini</option>
+<option value="week">Minggu Ini</option>
+<option value="month">Bulan Ini</option>
+</select>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">sort</span>
+<select aria-label="Urutkan" class="w-full h-10 pl-9 pr-8 bg-surface-container-lowest border border-outline-variant rounded-xl font-caption text-caption text-on-surface focus:outline-none focus:border-primary appearance-none">
+<option value="nearest">Terdekat</option>
+<option value="popular">Terpopuler</option>
+<option value="quota">Kuota Terbanyak</option>
+</select>
+</div>
+</div>
+</section>
+<!-- Event Cards List -->
+<section class="space-y-space-md" id="eventList">
+<!-- Event Card 1: Kompetisi Pemrograman Mahasiswa -->
+<article class="event-card bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors hover:border-primary/40" data-category="Kompetisi">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="University students in a modern Indonesian campus computer laboratory collaborating intently on laptops during a collegiate programming competition. Bright, clean institutional lighting illuminates the sleek desks, with subtle deep navy and pristine white architectural accents in the background. The atmosphere is focused, academic, and prestigious, matching a minimalist modern university aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAi_jxaRf0njZ-M-upNTefp45l0TNigC5vuRm2aYJT7kNDaICdsLoT5p57H3ywkaIfXl9aKmEx01lZDzEhCHOMDK0Q7gmg-t_ornohzDRrFkHoEQrS97vGkIA-huF3wyIcLgIlhBYRkWgll9gFQH3BPUTdG0f67xwvcNaXSIl3yMOZGlQtnGrfcdSM48_gG5GrXBqq5eLpvZAmJL39vMyaDPbUoKRlEDggFNvNRVVqK"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-surface-container-lowest/95 text-primary font-label-md text-label-md border border-outline-variant">
+            Kompetisi
+          </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface leading-snug">Kompetisi Pemrograman Mahasiswa</h2>
+<div class="space-y-1.5 pt-1">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">schedule</span>
+<span>Sabtu, 24 Mei 2025 • 08:30 WIB</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">location_on</span>
+<span>Gedung FTI UII, Kampus Terpadu</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant/60 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>Sisa 24 kuota</span>
+</div>
+<span class="font-label-md text-label-md text-secondary">Lihat Detail →</span>
+</div>
+</div>
+</article>
+<!-- Event Card 2: Talkshow Karier Digital -->
+<article class="event-card bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors hover:border-primary/40" data-category="Talkshow">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A professional speaker on a modern university auditorium stage delivering a digital career talkshow to an attentive audience of Indonesian students. Warm architectural lighting highlights the minimalist wooden and deep navy stage backdrop. The scene feels authoritative, inspiring, and clean, reflecting an institutional premium campus event." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgGpbAtlrnfi8_LbEVJy8aDZsSQrBbXBB5ZZx_qDbrBI2bmkBccD6nWQ9LlPQJmiB5KYqKXt7n0IK8k4Hl65c-yjrvlTlXwFlmGIeYzbr3klSIBNbnnvNkIR-is5AWjCklmrZqvJnR1m5Ob4Ehg16u0_QBlFouYsunp86eZWZizXIcSUBrAjcx11pXxktTpCQ22yBk5cSWrM5gSsmvAp8C5bNLX6WN-oJo_wHuY_G1"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-surface-container-lowest/95 text-primary font-label-md text-label-md border border-outline-variant">
+            Talkshow
+          </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface leading-snug">Talkshow Karier Digital</h2>
+<div class="space-y-1.5 pt-1">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">schedule</span>
+<span>Rabu, 28 Mei 2025 • 13:00 WIB</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">location_on</span>
+<span>Auditorium Kahar Muzakkir UII</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant/60 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>Sisa 15 kuota</span>
+</div>
+<span class="font-label-md text-label-md text-secondary">Lihat Detail →</span>
+</div>
+</div>
+</article>
+<!-- Event Card 3: Festival Seni dan Budaya UII -->
+<article class="event-card bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors hover:border-primary/40" data-category="Festival">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A vibrant yet refined outdoor university arts and culture festival on a sunlit green campus courtyard in Indonesia. Students admire curated traditional and contemporary art installations under clean white canopies, with classic campus architecture in the background. Soft natural daylight creates a welcoming, upscale, and minimalist institutional atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDt5NqHQfz_mwmHQaPifwz3g_sCyG_Q67x1lqbOOjmg5RpyxlvWYI88MPm1W1yT05pM-Kv8ZvbCeCNdIfH5uoPRmVbGqLv9gSVXDapICTNvtb2H0Byf48W9UR9XpWlkNV3ZPXRdubVSGvXUHfQhhHDMlpmeaB18YYqWNUmwFIzrQhlL1J4qdwWUv4DV_4XcK7ObeuebXq3Bint3uXAB3-ke8TNlpk-tu5fGGQYd0LCZ"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md border border-tertiary-fixed-dim">
+            Festival
+          </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface leading-snug">Festival Seni dan Budaya UII</h2>
+<div class="space-y-1.5 pt-1">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">schedule</span>
+<span>Minggu, 1 Juni 2025 • 15:30 WIB</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">location_on</span>
+<span>Boulevard Kampus Terpadu UII</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant/60 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>Sisa 48 kuota</span>
+</div>
+<span class="font-label-md text-label-md text-secondary">Lihat Detail →</span>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-margin py-2 bg-surface-container-lowest dark:bg-inverse-surface shadow-[0_-2px_10px_rgba(0,32,67,0.05)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="font-caption text-caption mt-0.5">Beranda</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-fixed dark:bg-primary-container text-primary dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="font-caption text-caption font-semibold mt-0.5">Jelajahi</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">confirmation_number</span>
+<span class="font-caption text-caption mt-0.5">Tiket</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-caption text-caption mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    const chipButtons = document.querySelectorAll('.chip-btn');
+    const eventCards = document.querySelectorAll('.event-card');
+    const searchInput = document.getElementById('searchInput');
+    let activeCategory = 'Semua';
+
+    function filterEvents() {
+      const query = searchInput.value.toLowerCase().trim();
+      eventCards.forEach(card => {
+        const category = card.getAttribute('data-category');
+        const text = card.innerText.toLowerCase();
+        const matchesCategory = activeCategory === 'Semua' || category === activeCategory;
+        const matchesSearch = text.includes(query);
+        card.style.display = (matchesCategory && matchesSearch) ? 'block' : 'none';
+      });
+    }
+
+    chipButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.getAttribute('data-category');
+        chipButtons.forEach(b => {
+          b.className = 'chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all active:scale-95';
+        });
+        btn.className = 'chip-btn shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-primary-fixed text-primary border border-primary transition-all active:scale-95';
+        filterEvents();
+      });
+    });
+
+    searchInput.addEventListener('input', filterEvents);
+  </script>
+</body></html>

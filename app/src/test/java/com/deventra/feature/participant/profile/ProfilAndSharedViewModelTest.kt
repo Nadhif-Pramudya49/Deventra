@@ -1,0 +1,81 @@
+package com.deventra.feature.participant.profile
+
+import com.deventra.data.model.OrganizerVerificationStatus
+import com.deventra.data.repository.LocalSessionRepository
+import com.deventra.feature.shared.NotificationFilter
+import com.deventra.feature.shared.NotifikasiViewModel
+import com.deventra.feature.shared.SettingsViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class ProfilAndSharedViewModelTest {
+
+    @Before
+    fun setup() {
+        LocalSessionRepository.resetForTest()
+        LocalSessionRepository.login("21523001@students.uii.ac.id", "deventra123")
+    }
+
+    @Test
+    fun editProfile_updatesCurrentUserInRepository() {
+        val profilVm = ProfilViewModel()
+        profilVm.prepareEditProfile()
+        profilVm.onEditNameChange("Ahmad Fauzan, S.Kom.")
+        profilVm.onEditPhoneChange("081299998888")
+        profilVm.saveProfile()
+
+        assertTrue(profilVm.editState.value.isSaved)
+        assertEquals("Ahmad Fauzan, S.Kom.", LocalSessionRepository.currentUser.value?.name)
+    }
+
+    @Test
+    fun submitOrganizerVerification_changesStatusToMenunggu() {
+        val profilVm = ProfilViewModel()
+        profilVm.prepareVerificationForm()
+        profilVm.onVerificationOrgChange("HMIF UII")
+        profilVm.onVerificationPositionChange("Ketua Panitia")
+        profilVm.onVerificationFacultyChange("Fakultas Teknologi Industri")
+        profilVm.submitVerification()
+
+        assertTrue(profilVm.verificationState.value.isSubmitted)
+        assertEquals(
+            OrganizerVerificationStatus.MENUNGGU,
+            LocalSessionRepository.currentUser.value?.organizerStatus
+        )
+    }
+
+    @Test
+    fun notificationCenter_markSingleAndMarkAllUpdatesUnreadCount() {
+        val notifVm = NotifikasiViewModel()
+        val initialUnread = notifVm.uiState.value.unreadCount
+        assertTrue(initialUnread > 0)
+
+        notifVm.selectFilter(NotificationFilter.BELUM_DIBACA)
+        val firstUnreadId = notifVm.uiState.value.notifications.first().id
+        notifVm.markRead(firstUnreadId)
+        assertEquals(initialUnread - 1, notifVm.uiState.value.unreadCount)
+
+        notifVm.markAllRead()
+        assertEquals(0, notifVm.uiState.value.unreadCount)
+    }
+
+    @Test
+    fun settingsAndHelp_validateAndSaveChanges() {
+        val settingsVm = SettingsViewModel()
+        settingsVm.updateNotifPrefs { it.copy(campusAnnouncements = true) }
+        settingsVm.saveNotifPrefs()
+        assertTrue(settingsVm.notifSettingsState.value.isSaved)
+        assertTrue(LocalSessionRepository.notificationPrefs.value.campusAnnouncements)
+
+        settingsVm.updatePrivacyPrefs { it.copy(showInAttendeeList = false) }
+        assertFalse(LocalSessionRepository.privacyPrefs.value.showInAttendeeList)
+
+        settingsVm.onHelpSubjectChange("Kendala Tiket")
+        settingsVm.onHelpMessageChange("Kode QR belum tampil pada menu tiket.")
+        settingsVm.submitHelpRequest()
+        assertTrue(settingsVm.helpState.value.isSubmitted)
+    }
+}

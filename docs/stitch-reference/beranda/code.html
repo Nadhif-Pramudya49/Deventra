@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Deventra — Beranda</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#acc8f7",
+            "outline": "#74777f",
+            "surface-dim": "#d9dadc",
+            "on-primary-container": "#84a0cd",
+            "on-tertiary-fixed": "#271900",
+            "inverse-on-surface": "#f0f1f3",
+            "on-secondary-container": "#335881",
+            "on-secondary-fixed-variant": "#214971",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "secondary-fixed": "#d2e4ff",
+            "outline-variant": "#c4c6cf",
+            "surface-container": "#edeef0",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#ba9a64",
+            "tertiary-fixed": "#ffdea9",
+            "primary-container": "#17365d",
+            "tertiary-container": "#483205",
+            "surface-container-high": "#e7e8ea",
+            "on-primary-fixed": "#001c3b",
+            "surface-bright": "#f8f9fb",
+            "on-secondary-fixed": "#001d36",
+            "surface-variant": "#e1e2e4",
+            "tertiary-fixed-dim": "#e5c188",
+            "inverse-surface": "#2e3132",
+            "on-tertiary": "#ffffff",
+            "primary": "#002043",
+            "surface-container-low": "#f2f4f6",
+            "error-container": "#ffdad6",
+            "on-background": "#191c1e",
+            "on-primary-fixed-variant": "#2b486f",
+            "inverse-primary": "#acc8f7",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "surface-container-lowest": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface": "#f8f9fb",
+            "surface-tint": "#435f89",
+            "on-surface-variant": "#43474e",
+            "on-secondary": "#ffffff",
+            "on-surface": "#191c1e",
+            "secondary-container": "#aacffe",
+            "error": "#ba1a1a",
+            "tertiary": "#2d1d00",
+            "secondary": "#3c618a",
+            "background": "#f8f9fb",
+            "surface-container-highest": "#e1e2e4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1.25rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest dark:bg-inverse-surface flex justify-between items-center w-full px-margin h-14 shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary" data-icon="school">school</span>
+<span class="text-h2 font-h2 font-bold text-primary dark:text-inverse-primary tracking-tight">Deventra</span>
+</div>
+<button aria-label="Notifikasi" class="relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error"></span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="max-w-md mx-auto px-margin pt-space-md space-y-space-lg">
+<!-- Greeting Header -->
+<section class="space-y-space-xs">
+<h1 class="font-h1 text-h1 text-on-surface">Halo, Ahmad Fauzan</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Temukan kegiatan kampus UII hari ini</p>
+</section>
+<!-- Search Bar -->
+<section>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-12 pl-11 pr-4 rounded-xl bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Cari seminar, workshop, atau kompetisi..." type="search"/>
+</div>
+</section>
+<!-- Featured Event Banner Card -->
+<section>
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="relative aspect-video w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A realistic, high-resolution photograph of a prestigious university seminar inside a modern Indonesian campus auditorium. A keynote speaker stands at a sleek podium on stage with a large illuminated presentation screen behind them. Rows of attentive university students in smart-casual attire fill the tiered seating. Soft, warm architectural lighting blends with cool daylight, creating an institutional premium, academic, and inspiring atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqC1vY8id9RUOxhgGUzusjmGbXKdp2_wL2PT3Z9uGbDqkfBwFho13erAvjVuaNuxRc6H2mJ2uvGNaUWMxKaFbfpXhNtv2a4aPMOYdW02vIS295GUvkOWscn0IIN4qMmTj43la7PmF4_vDi7V-rqJQV0_nOc7yjjSm-q5B-iE1QMRvWi9WK38IoBw_M1luA3l-143dIBEOVFX9uc5Gy2Y8-IHl6uHi2izltMzaS7jhe"/>
+<span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]" data-icon="workspace_premium">workspace_premium</span>
+            Unggulan
+          </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h2 class="font-h3 text-h3 text-on-surface">Seminar Nasional Teknologi dan Inovasi</h2>
+<div class="space-y-space-xs text-caption font-caption text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="calendar_today">calendar_today</span>
+<span>18 Oktober 2024 • 08:30 WIB</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="location_on">location_on</span>
+<span>Auditorium Kahar Muzakir UII</span>
+</div>
+</div>
+<div class="pt-space-xs">
+<button class="w-full h-12 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150" type="button">
+              Daftar Sekarang
+            </button>
+</div>
+</div>
+</article>
+</section>
+<!-- Horizontal Event Category Shortcuts -->
+<section>
+<div class="flex items-center gap-space-sm overflow-x-auto no-scrollbar pb-1" id="category-chips">
+<button class="category-chip shrink-0 px-4 py-2 rounded-full bg-primary-fixed border border-primary text-primary font-label-md text-label-md transition-all" type="button">
+          Semua
+        </button>
+<button class="category-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-transparent text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
+          Seminar
+        </button>
+<button class="category-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-transparent text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
+          Workshop
+        </button>
+<button class="category-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-transparent text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
+          Kompetisi
+        </button>
+<button class="category-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-transparent text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-all" type="button">
+          Seni &amp; Budaya
+        </button>
+</div>
+</section>
+<!-- Section: Acara Mendatang -->
+<section class="space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-h2 text-h2 text-on-surface">Acara Mendatang</h2>
+<a class="font-label-md text-label-md text-secondary hover:underline" href="#">Lihat Semua</a>
+</div>
+<div class="flex gap-gutter overflow-x-auto no-scrollbar pb-1">
+<!-- Upcoming Card 1 -->
+<article class="shrink-0 w-72 bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A clean, modern photograph of a university student leadership forum in a bright glass-walled campus hall. Young Indonesian students are seated around a sleek conference table with notebooks and laptops, engaging in a structured discussion. Soft natural daylight streams through tall windows, emphasizing an institutional premium, minimalist, and scholarly aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbyQDCskXxzHHxgR-UpJZMiFdvTmeKD2eIzfX5HUKc-KnIshhY4q0hRp-LXBn3Yf8i58tyYBFC6_s55N72jqKKvevHdg2_ygawx0Tm9yYUJJAlnt2JxYfjlk3Rtyy6Qxn6CN3wyN5vuvJoOQZurh355BFz9qQbHev2KpLoAoV1C2pdyYWsCa2fLUKE-vHZ1E2qZ4MLTmRu_G3FQVbPsmClWGlLST2avnTxdymeRoVm"/>
+<span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md">
+              Tersedia
+            </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h3 class="font-h3 text-h3 text-on-surface line-clamp-1">Forum Kepemimpinan Mahasiswa</h3>
+<div class="space-y-space-xs text-caption font-caption text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="calendar_today">calendar_today</span>
+<span>22 Oktober 2024 • 09:00 WIB</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="location_on">location_on</span>
+<span>Gedung Kuliah Umum Prof. Sardjito</span>
+</div>
+</div>
+</div>
+</article>
+<!-- Upcoming Card 2 -->
+<article class="shrink-0 w-72 bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A crisp editorial photograph of an academic research symposium at a modern university library. A presenter explains data visualizations on a clean digital display to an audience of faculty and students. The color palette features deep navy, crisp white, and warm wood accents, evoking trust, clarity, and academic prestige." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDq7siQpeaLDrMsoYPUPwMZviazPZ3KIP8c3AE3w0NLm8g1Krahu-NnAo4i-PGMkx0THhAQOejssvZj9ULa8I6--MeCMOfa2TFFjTaobmggWrF_sa44d3wdp27h1jbPPDQ23hMdOmuyhTuQqbIGflDEy4XjY9_KiJt4JA7GXlwFQ0023l97zhqmwvYSfvLD7pZmgJ7pPnsjPETsPVOBpV_tRJ6C03lXNcz7dn7FYuxq"/>
+<span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md">
+              Tersedia
+            </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h3 class="font-h3 text-h3 text-on-surface line-clamp-1">Simposium Riset &amp; Karya Ilmiah</h3>
+<div class="space-y-space-xs text-caption font-caption text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="calendar_today">calendar_today</span>
+<span>25 Oktober 2024 • 13:00 WIB</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="location_on">location_on</span>
+<span>Perpustakaan Pusat UII</span>
+</div>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- Section: Acara Populer -->
+<section class="space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-h2 text-h2 text-on-surface">Acara Populer</h2>
+<a class="font-label-md text-label-md text-secondary hover:underline" href="#">Lihat Semua</a>
+</div>
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A realistic photograph of an artificial intelligence coding workshop in a modern university computer laboratory. University students work on sleek laptops with code and neural network diagrams visible on screens, guided by an instructor. Bright, even overhead lighting creates a clean, focused, and contemporary academic environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVSkFnqv68cvN80ZG4wsWeBDR0nOohEiygojWHDSssdIbyZqYSO__SIdniGj3snj0OQKRJUFFbKiUjhRLRMNqAHIrvRRaaGdfWkPkof6Yj9N3WE09A5Hkyp_VwLm9KvR5Fue1z1u_JulNdLNi9IeTgYMRIbbla6YfnXJYToSPZM3l2LTlDak7hbbX7DiSk9N2-6_RDWadYHimjbY3KFNz1-dOAVtB6XSf2ooBhTWMu"/>
+<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md">
+            Tersedia
+          </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h3 class="font-h3 text-h3 text-on-surface">Workshop Artificial Intelligence</h3>
+<div class="space-y-space-xs text-caption font-caption text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="calendar_today">calendar_today</span>
+<span>28 Oktober 2024 • 09:00 WIB</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="location_on">location_on</span>
+<span>Lab Terpadu Fakultas Teknologi Industri UII</span>
+</div>
+</div>
+</div>
+</article>
+</section>
+<!-- Section: Rekomendasi Untukmu -->
+<section class="space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-h2 text-h2 text-on-surface">Rekomendasi Untukmu</h2>
+<a class="font-label-md text-label-md text-secondary hover:underline" href="#">Lihat Semua</a>
+</div>
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="relative aspect-video w-full bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A high-key, minimalist photograph of a UI/UX design training session in a bright university studio. Students collaborate over clean wireframes, digital tablets, and sticky notes on a white desk. Natural sunlight illuminates the space, reflecting a calm, modern, and institutional premium design aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2m5mgp8LHFEIDzVOItSwb8YyNeRpKL0VGVnltg5oLR57isuFr9sjURB8CxT0hXEvTRNlBvl255GbB-lTujpCJGvoruBkBfxnGQ4iNCSi3dv9Sev3LyaNqTvUyBwV_vy6ZeX7cBgWCWiEOBrJAmfN6EHolFqaCKCfNL9rLq8cWh3NbOprhnifEtbjfu9gBPwwHoSoZnvCLc7w0v1CSIEcaOWADvWSlsShcVx5mWJ-3"/>
+<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md">
+            Tersedia
+          </span>
+</div>
+<div class="p-space-md space-y-space-sm">
+<h3 class="font-h3 text-h3 text-on-surface">Pelatihan UI/UX Design</h3>
+<div class="space-y-space-xs text-caption font-caption text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="calendar_today">calendar_today</span>
+<span>2 November 2024 • 10:00 WIB</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary" data-icon="location_on">location_on</span>
+<span>Ruang Kreatif Student Center UII</span>
+</div>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container-lowest dark:bg-inverse-surface flex justify-around items-center px-margin py-2 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+<a class="flex flex-col items-center justify-center bg-primary-fixed dark:bg-primary-container text-primary dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="home" data-weight="fill" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-caption text-caption mt-0.5">Beranda</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-caption text-caption mt-0.5">Jelajahi</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="confirmation_number">confirmation_number</span>
+<span class="font-caption text-caption mt-0.5">Tiket</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-caption text-caption mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    const chips = document.querySelectorAll('.category-chip');
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => {
+          c.classList.remove('bg-primary-fixed', 'border-primary', 'text-primary');
+          c.classList.add('bg-surface-container-low', 'border-transparent', 'text-on-surface-variant');
+        });
+        chip.classList.remove('bg-surface-container-low', 'border-transparent', 'text-on-surface-variant');
+        chip.classList.add('bg-primary-fixed', 'border-primary', 'text-primary');
+      });
+    });
+  </script>
+</body></html>

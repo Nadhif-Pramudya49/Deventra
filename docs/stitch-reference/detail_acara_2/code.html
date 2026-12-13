@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detail Acara - Deventra UII</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#acc8f7",
+            "outline": "#74777f",
+            "surface-dim": "#d9dadc",
+            "on-primary-container": "#84a0cd",
+            "on-tertiary-fixed": "#271900",
+            "inverse-on-surface": "#f0f1f3",
+            "on-secondary-container": "#335881",
+            "on-secondary-fixed-variant": "#214971",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#a5c9f8",
+            "secondary-fixed": "#d2e4ff",
+            "outline-variant": "#c4c6cf",
+            "surface-container": "#edeef0",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#ba9a64",
+            "tertiary-fixed": "#ffdea9",
+            "primary-container": "#17365d",
+            "tertiary-container": "#483205",
+            "surface-container-high": "#e7e8ea",
+            "on-primary-fixed": "#001c3b",
+            "surface-bright": "#f8f9fb",
+            "on-secondary-fixed": "#001d36",
+            "surface-variant": "#e1e2e4",
+            "tertiary-fixed-dim": "#e5c188",
+            "inverse-surface": "#2e3132",
+            "on-tertiary": "#ffffff",
+            "primary": "#002043",
+            "surface-container-low": "#f2f4f6",
+            "error-container": "#ffdad6",
+            "on-background": "#191c1e",
+            "on-primary-fixed-variant": "#2b486f",
+            "inverse-primary": "#acc8f7",
+            "on-tertiary-fixed-variant": "#5b4315",
+            "surface-container-lowest": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface": "#f8f9fb",
+            "surface-tint": "#435f89",
+            "on-surface-variant": "#43474e",
+            "on-secondary": "#ffffff",
+            "on-surface": "#191c1e",
+            "secondary-container": "#aacffe",
+            "error": "#ba1a1a",
+            "tertiary": "#2d1d00",
+            "secondary": "#3c618a",
+            "background": "#f8f9fb",
+            "surface-container-highest": "#e1e2e4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1.25rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "h3": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "h2": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-[#F7F8FA] text-on-background font-body-md text-body-md antialiased min-h-screen pb-24">
+<div class="max-w-md mx-auto bg-[#F7F8FA] min-h-screen relative">
+<!-- Navy App Bar -->
+<header class="bg-[#17365D] h-16 px-margin flex items-center justify-between text-white sticky top-0 z-30">
+<div class="flex items-center gap-3">
+<button aria-label="Kembali" class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-white active:scale-95 transition-all duration-150" onclick="history.back()" type="button">
+<span class="material-symbols-outlined text-white">arrow_back</span>
+</button>
+<h2 class="font-h3 text-h3 text-white">Detail Acara</h2>
+</div>
+<button aria-label="Bagikan Acara" class="w-10 h-10 -mr-2 rounded-full flex items-center justify-center text-white active:scale-95 transition-all duration-150" id="shareBtn" type="button">
+<span class="material-symbols-outlined text-white">share</span>
+</button>
+</header>
+<!-- 16:9 Event Poster -->
+<div class="relative w-full aspect-video bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A modern, institutional-grade academic seminar poster design for a national technology and innovation conference at Universitas Islam Indonesia. Clean geometric architectural lines in deep navy blue and muted gold accents on a crisp off-white background, featuring subtle abstract circuit motifs and a prestigious university auditorium atmosphere with soft natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCixi6jVrOFWAFiB7pBuANwTueNeXzLiJagMv680Ik90t_4KiLNj-WY3DBnamwOAYX4kkxKDoxYMb9XXGw2wCCn1rpJvinZ5uvUlljlWs8OpYRRmPW1yWUG81wByLV57VZe1kKeuV7iZFvPC0s_Qa2oj3RgYc0upEPhg1z_7uKuAocjB1P8AqrAXcdTA6iSfjJTIGDQx6u8XmzriqGFXAb02LH9KpY05W-AQbaSm-Or"/>
+</div>
+<!-- Main Content Container -->
+<main class="px-margin pt-space-lg space-y-space-lg">
+<!-- Category & Title Section -->
+<section class="space-y-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed border border-primary-container/20 font-label-md text-label-md">
+            Seminar
+          </span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md">
+            Gratis
+          </span>
+</div>
+<h1 class="font-h1 text-h1 text-[#17365D]">
+          Seminar Nasional Teknologi dan Inovasi
+        </h1>
+</section>
+<!-- Organizer Info Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-lg bg-[#17365D] flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-on-primary">account_balance</span>
+</div>
+<div>
+<p class="font-caption text-caption text-on-surface-variant">Penyelenggara</p>
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface">BEM Fakultas Teknologi Industri UII</span>
+<span class="material-symbols-outlined text-secondary text-base" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Structured Metadata Rows -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant">
+<!-- Date & Time -->
+<div class="p-space-md flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-[#17365D] shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[#17365D]">calendar_today</span>
+</div>
+<div class="space-y-0.5">
+<p class="font-caption text-caption text-on-surface-variant">Tanggal &amp; Waktu</p>
+<p class="font-label-lg text-label-lg text-on-surface">Sabtu, 24 Mei 2025 • 08:30 - 12:00 WIB</p>
+</div>
+</div>
+<!-- Location -->
+<div class="p-space-md flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-[#17365D] shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[#17365D]">location_on</span>
+</div>
+<div class="space-y-0.5">
+<p class="font-caption text-caption text-on-surface-variant">Lokasi</p>
+<p class="font-label-lg text-label-lg text-on-surface">Auditorium Kahar Muzakir, Kampus Terpadu UII</p>
+</div>
+</div>
+<!-- Registration Deadline -->
+<div class="p-space-md flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-[#17365D] shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[#17365D]">schedule</span>
+</div>
+<div class="space-y-0.5">
+<p class="font-caption text-caption text-on-surface-variant">Batas Pendaftaran</p>
+<p class="font-label-lg text-label-lg text-on-surface">Batas Daftar: 22 Mei 2025</p>
+</div>
+</div>
+<!-- Remaining Quota -->
+<div class="p-space-md flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-[#17365D] shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[#17365D]">group</span>
+</div>
+<div class="flex-1 space-y-2">
+<div class="flex items-center justify-between">
+<p class="font-caption text-caption text-on-surface-variant">Kuota Peserta</p>
+<p class="font-label-md text-label-md text-[#17365D]">Tersisa 35 dari 200 kuota</p>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded-full overflow-hidden border border-outline-variant/50">
+<div class="h-full bg-[#17365D] rounded-full" style="width: 82.5%;"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Deskripsi Acara -->
+<section class="space-y-space-sm pb-space-lg">
+<h2 class="font-h3 text-h3 text-[#17365D]">Deskripsi Acara</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-3 font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<p>
+            Seminar Nasional Teknologi dan Inovasi merupakan forum akademik tahunan yang diselenggarakan oleh BEM Fakultas Teknologi Industri Universitas Islam Indonesia. Acara ini mempertemukan akademisi, praktisi industri, serta mahasiswa untuk membahas transformasi digital dan penerapan kecerdasan buatan yang beretika.
+          </p>
+<p>
+            Peserta akan mendapatkan wawasan mendalam mengenai tren inovasi teknologi terkini, sesi diskusi interaktif bersama narasumber terkemuka, serta e-sertifikat resmi yang dapat diklaim melalui sistem akademik UII setelah acara berakhir.
+          </p>
+</div>
+</section>
+</main>
+<!-- Sticky Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest border-t border-outline-variant">
+<div class="max-w-md mx-auto px-margin py-3">
+<button class="w-full h-12 rounded-[10px] bg-[#17365D] text-white font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-95 transition-all duration-150" id="registerBtn" type="button">
+<span>Daftar Sekarang</span>
+</button>
+</div>
+</div>
+<!-- Subtle Feedback Toast -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden" id="toast">
+<div class="bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-lg font-caption text-caption flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-base text-inverse-primary">check_circle</span>
+<span id="toastMessage">Tautan acara disalin</span>
+</div>
+</div>
+</div>
+<script>
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+    const shareBtn = document.getElementById('shareBtn');
+    const registerBtn = document.getElementById('registerBtn');
+
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    shareBtn.addEventListener('click', () => {
+      if (navigator.share) {
+        navigator.share({
+          title: 'Seminar Nasional Teknologi dan Inovasi - Deventra UII',
+          text: 'Ikuti Seminar Nasional Teknologi dan Inovasi di Auditorium Kahar Muzakir, UII.',
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        showToast('Tautan acara berhasil disalin');
+      }
+    });
+
+    registerBtn.addEventListener('click', () => {
+      showToast('Pendaftaran berhasil diajukan');
+    });
+  </script>
+</body></html>
