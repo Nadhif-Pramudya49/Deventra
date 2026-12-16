@@ -28,18 +28,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import com.deventra.R
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -47,37 +43,17 @@ import com.deventra.core.designsystem.DeventraThemeTokens
 /**
  * Mengatur warna ikon status bar (dan opsional navigation bar) sistem (ikon putih di atas latar Deep Navy
  * atau ikon gelap di atas latar terang) secara aman untuk edge-to-edge maupun Compose Preview.
+ * Permintaan layar yang paling akhir masuk yang berlaku (lihat [SystemBarIconStack]).
  */
 @Composable
 fun DeventraStatusBarIconEffect(
     lightIcons: Boolean,
     lightNavigationIcons: Boolean? = null
 ) {
-    if (LocalInspectionMode.current) return
-    val view = LocalView.current
-    DisposableEffect(view, lightIcons, lightNavigationIcons) {
-        val window = view.context.findActivity()?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val previousLightBars = controller?.isAppearanceLightStatusBars ?: true
-        val previousLightNavBars = controller?.isAppearanceLightNavigationBars ?: true
-        if (controller != null) {
-            controller.isAppearanceLightStatusBars = !lightIcons
-            if (lightNavigationIcons != null) {
-                controller.isAppearanceLightNavigationBars = !lightNavigationIcons
-            }
-        }
-        onDispose {
-            if (controller != null) {
-                controller.isAppearanceLightStatusBars = previousLightBars
-                if (lightNavigationIcons != null) {
-                    controller.isAppearanceLightNavigationBars = previousLightNavBars
-                }
-            }
-        }
-    }
+    SystemBarIconEffect(lightStatusIcons = lightIcons, lightNavigationIcons = lightNavigationIcons)
 }
 
-private tailrec fun Context.findActivity(): Activity? = when (this) {
+internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
