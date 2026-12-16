@@ -26,7 +26,8 @@ enum class SyncStatus { IDLE, SAVING, SAVED, OFFLINE, FAILED }
  * Menyalin perubahan data aplikasi ke Supabase.
  *
  * Setiap tabel punya "snapshot": isi server yang terakhir diketahui. Saat data aplikasi berubah,
- * isinya dibandingkan dengan snapshot dan hanya selisihnya yang dikirim, berurutan per tabel.
+ * isinya dibandingkan dengan snapshot dan hanya selisihnya yang dikirim, berurutan per tabel:
+ * baris baru utuh, baris lama hanya kolom yang berubah (lihat [computeSyncDiff]).
  * Pengiriman yang gagal karena jaringan diulang terus dengan jeda bertahap; penolakan permanen dari
  * server ([RemoteRejectedException]) tidak diulang agar kunci tidak tertahan selamanya. Tabel tanpa
  * snapshot (belum dimuat dari server) tidak pernah dikirim, agar data lokal tidak menimpa server.
@@ -104,10 +105,47 @@ class SyncEngine(
     }
 
     /** Ambil semua tabel dari server dan jadikan isi aplikasi. Tidak ada yang dikirim balik. */
-    suspend fun loadAll() = lock.withLock {
-        val fetched = coroutineScope {
-            tables.map { table -> async { table to remote.fetchAll(table.name) } }.awaitAll()
+    suspend fun loadAll() = lock.withLock { applyFetched(fetchAllTables()) }
+
+    /**
+     * Muat ulang data server (perubahan dari HP lain) selama aplikasi dipakai. Dilewati (false) bila
+     * ada perubahan lokal yang belum terkirim, atau ada perubahan lokal selama data diambil: data
+     * server tidak boleh menimpanya. Perubahan itu terkirim lebih dulu, lalu pemuatan berikutnya
+     * berhasil. Gangguan jaringan juga menghasilkan false (dicoba lagi nanti), bukan galat.
+     */
+    suspend fun refresh(): Boolean {
+        if (sendingPaused || hasUnsentChanges()) return false
+        // Sedang mengirim (mis. offline dan terus mencoba ulang): jangan menunggu, coba lagi nanti.
+        if (!lock.tryLock()) return false
+        try {
+            val fetched = try {
+                fetchAllTables()
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (failure: Exception) {
+                return false
+            }
+            // Tanpa jeda (suspend) sejak pemeriksaan ini sampai data diganti: tidak ada perubahan
+            // lokal yang bisa menyelip dan tertimpa.
+            if (hasUnsentChanges()) return false
+            applyFetched(fetched)
+            return true
+        } finally {
+            lock.unlock()
         }
+    }
+
+    private fun hasUnsentChanges(): Boolean =
+        dirty.isNotEmpty() || tables.any { table ->
+            val snapshot = snapshots[table.name]
+            snapshot != null && snapshot != table.currentRows()
+        }
+
+    private suspend fun fetchAllTables(): List<Pair<SyncTable<*>, List<JsonObject>>> = coroutineScope {
+        tables.map { table -> async { table to remote.fetchAll(table.name) } }.awaitAll()
+    }
+
+    private fun applyFetched(fetched: List<Pair<SyncTable<*>, List<JsonObject>>>) {
         fetched.forEach { (table, rows) -> table.replaceFromRows(rows) }
         tables.forEach { snapshots[it.name] = it.currentRows() }
     }
@@ -153,11 +191,20 @@ class SyncEngine(
             dirty -= table.name
             val previous = snapshots[table.name] ?: continue
             val current = table.currentRows()
-            val diff = computeSyncDiff(previous, current)
-            if (diff.isEmpty) continue
+            val diff = computeSyncDiff(previous, current, table.serverManagedColumns)
+            if (diff.isEmpty) {
+                // Mis. hanya kolom yang dihitung server berubah: tidak ada yang dikirim, tapi catat
+                // sebagai sudah sesuai agar tidak dianggap perubahan tertunda.
+                snapshots[table.name] = current
+                continue
+            }
             try {
-                if (diff.upserts.isNotEmpty()) {
-                    sendWithRetry { remote.upsert(table.name, diff.upserts.asReversed(), table.keyColumn) }
+                if (diff.inserts.isNotEmpty()) {
+                    sendWithRetry { remote.upsert(table.name, diff.inserts.asReversed(), table.keyColumn) }
+                }
+                // Baris dengan perubahan yang sama (mis. "tandai semua dibaca") dikirim sekaligus.
+                diff.updates.groupBy({ it.values }, { it.key }).forEach { (values, keys) ->
+                    sendWithRetry { remote.update(table.name, table.keyColumn, keys, values) }
                 }
                 if (diff.deletes.isNotEmpty()) {
                     sendWithRetry { remote.delete(table.name, table.keyColumn, diff.deletes) }

@@ -47,6 +47,11 @@ class SupabaseRemoteStore(private val client: SupabaseClient) : RemoteStore {
         rejectionsAsPermanent { client.from(table).upsert(rows) { onConflict = keyColumn } }
     }
 
+    override suspend fun update(table: String, keyColumn: String, keys: List<String>, values: JsonObject) {
+        if (keys.isEmpty()) return
+        rejectionsAsPermanent { client.from(table).update(values) { filter { isIn(keyColumn, keys) } } }
+    }
+
     override suspend fun delete(table: String, keyColumn: String, keys: List<String>) {
         if (keys.isEmpty()) return
         rejectionsAsPermanent { client.from(table).delete { filter { isIn(keyColumn, keys) } } }

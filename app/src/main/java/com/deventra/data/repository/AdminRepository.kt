@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Abstraksi repository manajemen Admin Deventra (siap dihubungkan ke backend REST/GraphQL).
@@ -96,10 +95,6 @@ interface AdminRepository {
  */
 object LocalAdminRepository : AdminRepository {
 
-    private val verSequence = AtomicInteger(10)
-    private val catSequence = AtomicInteger(20)
-    private val auditSequence = AtomicInteger(100)
-    private val notifSequence = AtomicInteger(800)
 
     private val initialApplications = listOf(
         OrganizerVerificationApplication(
@@ -279,12 +274,12 @@ object LocalAdminRepository : AdminRepository {
 
         LocalSessionRepository.addNotification(
             NotificationItem(
-                id = "notif-adm-${notifSequence.incrementAndGet()}",
+                id = DeventraIds.next("notif-adm-"),
                 recipientId = existing.userId,
                 audienceRole = UserRole.PANITIA,
                 title = "Verifikasi Panitia Disetujui",
                 message = "Permohonan panitia ${existing.organizationName} untuk ${existing.applicantName} telah disetujui Administrator.",
-                timeAgo = "Baru saja",
+                timeAgo = DeventraDates.nowShortDateTime(),
                 category = "Verifikasi Panitia",
                 isRead = false
             )
@@ -335,12 +330,12 @@ object LocalAdminRepository : AdminRepository {
 
         LocalSessionRepository.addNotification(
             NotificationItem(
-                id = "notif-adm-${notifSequence.incrementAndGet()}",
+                id = DeventraIds.next("notif-adm-"),
                 recipientId = existing.userId,
                 audienceRole = UserRole.PESERTA,
                 title = "Verifikasi Panitia Perlu Perbaikan",
                 message = "Pengajuan ${existing.organizationName} ditolak: $cleanedReason",
-                timeAgo = "Baru saja",
+                timeAgo = DeventraDates.nowShortDateTime(),
                 category = "Verifikasi Panitia",
                 isRead = false
             )
@@ -374,12 +369,12 @@ object LocalAdminRepository : AdminRepository {
 
         LocalSessionRepository.addNotification(
             NotificationItem(
-                id = "notif-adm-${notifSequence.incrementAndGet()}",
+                id = DeventraIds.next("notif-adm-"),
                 recipientId = updated.organizerId,
                 audienceRole = UserRole.PANITIA,
                 title = "Acara Disetujui & Dipublikasikan",
                 message = "${updated.title} oleh ${updated.organizer} kini tersedia di katalog Peserta.",
-                timeAgo = "Baru saja",
+                timeAgo = DeventraDates.nowShortDateTime(),
                 category = "Moderasi Acara",
                 isRead = false
             )
@@ -417,12 +412,12 @@ object LocalAdminRepository : AdminRepository {
 
         LocalSessionRepository.addNotification(
             NotificationItem(
-                id = "notif-adm-${notifSequence.incrementAndGet()}",
+                id = DeventraIds.next("notif-adm-"),
                 recipientId = updated.organizerId,
                 audienceRole = UserRole.PANITIA,
                 title = "Pengajuan Acara Ditolak",
                 message = "${updated.title} perlu revisi: $cleanedReason",
-                timeAgo = "Baru saja",
+                timeAgo = DeventraDates.nowShortDateTime(),
                 category = "Moderasi Acara",
                 isRead = false
             )
@@ -530,7 +525,7 @@ object LocalAdminRepository : AdminRepository {
         }
 
         val newCategory = EventCategoryConfig(
-            id = "cat-${catSequence.incrementAndGet()}",
+            id = DeventraIds.next("cat-"),
             name = cleanedName,
             description = cleanedDesc,
             isActive = true,
@@ -614,7 +609,7 @@ object LocalAdminRepository : AdminRepository {
         request: OrganizerVerificationRequest
     ) {
         val app = OrganizerVerificationApplication(
-            id = "ver-${verSequence.incrementAndGet()}",
+            id = DeventraIds.next("ver-"),
             userId = user.id,
             applicantName = user.name,
             applicantNim = user.nim,
@@ -640,12 +635,12 @@ object LocalAdminRepository : AdminRepository {
             .forEach { admin ->
                 LocalSessionRepository.addNotification(
                     NotificationItem(
-                        id = "notif-adm-${notifSequence.incrementAndGet()}",
+                        id = DeventraIds.next("notif-adm-"),
                         recipientId = admin.id,
                         audienceRole = UserRole.ADMIN,
                         title = "Pengajuan Verifikasi Panitia Baru",
                         message = "${app.applicantName} mengajukan verifikasi panitia untuk ${app.organizationName}.",
-                        timeAgo = "Baru saja",
+                        timeAgo = DeventraDates.nowShortDateTime(),
                         category = "Verifikasi Panitia",
                         isRead = false
                     )
@@ -654,29 +649,18 @@ object LocalAdminRepository : AdminRepository {
     }
 
     internal fun replaceVerificationApplications(applications: List<OrganizerVerificationApplication>) {
-        verSequence.advancePast(applications.map { it.id }, "ver-")
         _verificationApplications.value = applications
     }
 
     internal fun replaceCategories(categories: List<EventCategoryConfig>) {
-        catSequence.advancePast(categories.map { it.id }, "cat-")
         _categories.value = categories
     }
 
     internal fun replaceAuditLogs(logs: List<AdminAuditLog>) {
-        auditSequence.advancePast(logs.map { it.id }, "aud-")
         _auditLogs.value = logs
     }
 
-    internal fun advanceNotificationSequencePast(notificationIds: List<String>) {
-        notifSequence.advancePast(notificationIds, "notif-adm-")
-    }
-
     override fun resetToSeed() {
-        verSequence.set(10)
-        catSequence.set(20)
-        auditSequence.set(100)
-        notifSequence.set(800)
         _verificationApplications.value = initialApplications
         _categories.value = initialCategories
         _auditLogs.value = initialAuditLogs
@@ -700,7 +684,7 @@ object LocalAdminRepository : AdminRepository {
         timestamp: String
     ) {
         val log = AdminAuditLog(
-            id = "aud-${auditSequence.incrementAndGet()}",
+            id = DeventraIds.next("aud-"),
             actionType = actionType,
             title = title,
             details = details,

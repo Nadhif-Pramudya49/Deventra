@@ -17,6 +17,9 @@ import org.junit.Before
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import org.junit.Test
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnlineSessionTest {
@@ -57,6 +60,30 @@ class OnlineSessionTest {
         assertEquals("usr-peserta-01", LocalSessionRepository.currentUser.value?.id)
         assertTrue(remember.rememberMe)
         assertTrue(remote.rows("events").isNotEmpty())
+    }
+
+    @Test
+    fun `memuat ulang tanpa akun yang masuk tidak menghubungi server`() = runTest {
+        val session = newSession()
+        remote.calls.clear()
+        assertFalse(session.refresh())
+        assertTrue(remote.calls.toString(), remote.calls.none { it.startsWith("fetch") })
+    }
+
+    @Test
+    fun `akun yang dinonaktifkan Admin dari HP lain otomatis keluar saat memuat ulang`() = runTest {
+        val session = newSession()
+        session.login(peserta, "deventra123", remember = true)
+        advanceTimeBy(60_000)
+        runCurrent()
+        val row = remote.rows("profiles").first { it["id"]!!.jsonPrimitive.content == "usr-peserta-01" }
+        remote.upsert("profiles", listOf(JsonObject(row + ("account_status" to JsonPrimitive("NONAKTIF")))), "id")
+
+        assertTrue(session.refresh())
+
+        assertNull(LocalSessionRepository.currentUser.value)
+        assertFalse(remember.rememberMe)
+        assertTrue(auth.log.toString(), auth.log.contains("signOut"))
     }
 
     @Test

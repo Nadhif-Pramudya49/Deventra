@@ -1,6 +1,17 @@
 package com.deventra.data.remote
 
+import com.deventra.data.repository.LocalAdminRepository
+import com.deventra.data.repository.LocalOrganizerEventRepository
+import com.deventra.data.repository.LocalSessionRepository
+import com.deventra.data.repository.ParticipantEventRepository
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,6 +57,38 @@ class DeventraBackendTest {
     fun `server terjangkau memakai mode online`() = runTest {
         assertEquals(BackendMode.ONLINE, DeventraBackend.initialize(configured))
         assertEquals(BackendMode.ONLINE, DeventraBackend.mode.value)
+    }
+
+    @Test
+    fun `selama aplikasi tampil data dari HP lain dimuat berkala`() = runTest {
+        LocalSessionRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        LocalAdminRepository.resetToSeed()
+        val auth = FakeRemoteAuth(accounts = mapOf("21523001@students.uii.ac.id" to "deventra123"))
+        val engine = SyncEngine(remote, SyncTables.all(), backgroundScope)
+        DeventraBackend.engine = engine
+        DeventraBackend.onlineSession = OnlineSession(auth, engine, object : RememberMeStore {
+            override var rememberMe = false
+        })
+        DeventraBackend.initialize(configured)
+        DeventraBackend.onlineSession!!.login("21523001@students.uii.ac.id", "deventra123", remember = false)
+        advanceTimeBy(60_000)
+        runCurrent()
+        val otherPhone = JsonObject(remote.rows("tickets").first() + ("id" to JsonPrimitive("tkt-hp-lain")))
+        remote.upsert("tickets", listOf(otherPhone), "id")
+
+        DeventraBackend.setForeground(false)
+        val loop = backgroundScope.launch { DeventraBackend.runAutoRefresh(intervalMs = 15_000) }
+        advanceTimeBy(20_000)
+        runCurrent()
+        assertNull("aplikasi di latar belakang tidak memuat", ParticipantEventRepository.getTicketById("tkt-hp-lain"))
+
+        DeventraBackend.setForeground(true)
+        advanceTimeBy(16_000)
+        runCurrent()
+        assertNotNull(ParticipantEventRepository.getTicketById("tkt-hp-lain"))
+        loop.cancel()
     }
 
     @Test

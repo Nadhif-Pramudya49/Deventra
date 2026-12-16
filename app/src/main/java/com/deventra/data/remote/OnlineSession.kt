@@ -71,6 +71,29 @@ class OnlineSession(
         rememberMe.rememberMe = false
     }
 
+    /**
+     * Ambil perubahan dari HP lain (dipanggil berkala selama aplikasi dibuka). Dilewati bila belum
+     * ada akun yang masuk atau sedang login/keluar. Akun yang ternyata sudah dinonaktifkan Admin
+     * langsung dikeluarkan; layar kembali ke halaman masuk dengan sendirinya.
+     */
+    suspend fun refresh(): Boolean {
+        if (LocalSessionRepository.currentUser.value == null) return false
+        if (!lock.tryLock()) return false
+        try {
+            val refreshed = engine.refresh()
+            val user = LocalSessionRepository.currentUser.value
+            if (refreshed && user != null && user.accountStatus == UserAccountStatus.NONAKTIF) {
+                engine.pauseSending()
+                signOutQuietly()
+                LocalSessionRepository.logout()
+                rememberMe.rememberMe = false
+            }
+            return refreshed
+        } finally {
+            lock.unlock()
+        }
+    }
+
     suspend fun changePassword(email: String, oldPassword: String, newPassword: String): AuthResult =
         lock.withLock {
             guarded {

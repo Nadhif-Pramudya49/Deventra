@@ -373,7 +373,7 @@ object LocalSessionRepository : SessionRepository {
             facultyUnit = facultyUnit.trim(),
             documentFileName = documentFileName.trim(),
             notes = notes.trim(),
-            submittedAt = "${DeventraDates.shortDate(0)} • Baru saja"
+            submittedAt = DeventraDates.nowShortDateTime()
         )
         _verificationRequests.update { it + (existing.id to request) }
 
@@ -460,9 +460,6 @@ object LocalSessionRepository : SessionRepository {
     }
 
     internal fun replaceNotifications(items: List<NotificationItem>) {
-        val ids = items.map { it.id }
-        LocalOrganizerEventRepository.advanceNotificationSequencePast(ids)
-        LocalAdminRepository.advanceNotificationSequencePast(ids)
         _notifications.value = items
     }
 

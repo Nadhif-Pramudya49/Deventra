@@ -201,7 +201,7 @@ Tanpa langkah ini aplikasi tetap berjalan di **mode lokal** (data hanya di memor
 
 ## Status Pengujian
 
-- **Unit Test:** `189/189` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`).
+- **Unit Test:** `206/206` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`) dan pemakaian beberapa HP sekaligus (`MultiDeviceIdsTest`, `CheckInRefreshTest`).
 - **Verifikasi Emulator:** Diuji pada Android Emulator API 37 (`Medium_Phone_API_37.0`) meliputi alur Peserta, Panitia, Admin, validasi QR Code, ekspor PDF sertifikat, serta sinkronisasi data lintas peran.
 
 ---

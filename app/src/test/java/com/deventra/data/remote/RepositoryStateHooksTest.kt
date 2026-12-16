@@ -129,14 +129,16 @@ class RepositoryStateHooksTest {
     }
 
     @Test
-    fun `id baru melompati id yang sudah dimuat agar tidak menimpa data orang lain`() {
+    fun `id baru tidak memakai id yang sudah dimuat agar tidak menimpa data orang lain`() {
         val loaded = ParticipantEventRepository.tickets.value.first().copy(id = "tkt-250")
         ParticipantEventRepository.replaceTickets(ParticipantEventRepository.tickets.value + loaded)
+        val loadedIds = ParticipantEventRepository.tickets.value.map { it.id }.toSet()
 
         LocalSessionRepository.login("21523001@students.uii.ac.id", "deventra123")
         val user = LocalSessionRepository.currentUser.value!!
         val result = ParticipantEventRepository.registerForEvent("evt-explore-01", user)
         assertTrue(result.toString(), result is RegistrationResult.Success)
-        assertEquals("tkt-251", (result as RegistrationResult.Success).ticket.id)
+        val newId = (result as RegistrationResult.Success).ticket.id
+        assertTrue(newId, newId.startsWith("tkt-") && newId !in loadedIds)
     }
 }

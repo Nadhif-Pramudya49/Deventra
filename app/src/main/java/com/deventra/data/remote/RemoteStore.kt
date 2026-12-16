@@ -16,6 +16,12 @@ interface RemoteStore {
 
     suspend fun upsert(table: String, rows: List<JsonObject>, keyColumn: String)
 
+    /**
+     * Ubah hanya kolom [values] pada baris [keys] yang sudah ada. Kolom lain (mungkin baru diubah HP
+     * lain) tidak tersentuh; baris yang sudah tidak ada dilewati, tidak dibuat ulang.
+     */
+    suspend fun update(table: String, keyColumn: String, keys: List<String>, values: JsonObject)
+
     suspend fun delete(table: String, keyColumn: String, keys: List<String>)
 
     /** Kosongkan data demo di server (RPC reset_demo_data, hanya untuk Admin). */
@@ -45,13 +51,29 @@ interface RemoteAuth {
     suspend fun restoredSessionEmail(): String?
 }
 
-/** Perubahan satu tabel yang perlu dikirim: baris baru/berubah, dan kunci baris yang dihapus. */
-data class SyncDiff(val upserts: List<JsonObject>, val deletes: List<String>) {
-    val isEmpty: Boolean get() = upserts.isEmpty() && deletes.isEmpty()
+/** Kolom yang berubah pada satu baris yang sudah ada di server. */
+data class RowUpdate(val key: String, val values: JsonObject)
+
+/**
+ * Perubahan satu tabel yang perlu dikirim: baris baru (utuh), kolom yang berubah pada baris lama,
+ * dan kunci baris yang dihapus. Hanya mengirim kolom yang berubah mencegah HP dengan data lama
+ * menimpa kolom lain yang baru diubah HP lain (mis. peran yang baru disetujui Admin).
+ */
+data class SyncDiff(val inserts: List<JsonObject>, val updates: List<RowUpdate>, val deletes: List<String>) {
+    val isEmpty: Boolean get() = inserts.isEmpty() && updates.isEmpty() && deletes.isEmpty()
 }
 
-fun computeSyncDiff(previous: Map<String, JsonObject>, current: Map<String, JsonObject>): SyncDiff =
-    SyncDiff(
-        upserts = current.filter { (key, row) -> previous[key] != row }.values.toList(),
-        deletes = previous.keys.filterNot { it in current }
-    )
+/** [serverManagedColumns]: kolom yang dihitung server (mis. jumlah pendaftar); tidak dikirim untuk baris lama. */
+fun computeSyncDiff(
+    previous: Map<String, JsonObject>,
+    current: Map<String, JsonObject>,
+    serverManagedColumns: Set<String> = emptySet()
+): SyncDiff = SyncDiff(
+    inserts = current.filterKeys { it !in previous }.values.toList(),
+    updates = current.mapNotNull { (key, row) ->
+        val before = previous[key] ?: return@mapNotNull null
+        val changed = row.filter { (column, value) -> column !in serverManagedColumns && before[column] != value }
+        if (changed.isEmpty()) null else RowUpdate(key, JsonObject(changed))
+    },
+    deletes = previous.keys.filterNot { it in current }
+)

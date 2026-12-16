@@ -331,6 +331,40 @@ grant usage, select on all sequences in schema public to authenticated;
 grant select on public.event_categories to anon;
 
 -- ----------------------------------------------------------------------------
+-- Jumlah pendaftar acara dihitung server dari tabel tickets. Aplikasi tidak mengirim kolom
+-- events.registered_count untuk acara yang sudah ada, agar pendaftaran dari beberapa HP sekaligus
+-- tidak saling menimpa. Tiket AKTIF baru: +1; AKTIF -> DIBATALKAN: -1 (dan sebaliknya +1).
+-- ----------------------------------------------------------------------------
+create or replace function public.deventra_count_registration()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+    delta integer := 0;
+begin
+    if tg_op = 'INSERT' then
+        if new.status = 'AKTIF' then delta := 1; end if;
+    elsif old.status = 'AKTIF' and new.status = 'DIBATALKAN' then
+        delta := -1;
+    elsif old.status = 'DIBATALKAN' and new.status = 'AKTIF' then
+        delta := 1;
+    end if;
+    if delta <> 0 then
+        update public.events
+            set registered_count = greatest(coalesce(registered_count, 0) + delta, 0)
+            where id = new.event_id;
+    end if;
+    return new;
+end;
+$$;
+
+drop trigger if exists tickets_registered_count on public.tickets;
+create trigger tickets_registered_count
+    after insert or update of status on public.tickets
+    for each row execute function public.deventra_count_registration();
+
+-- ----------------------------------------------------------------------------
 -- Akun demo (sama persis dengan README): dibuat di Supabase Auth bila belum ada.
 -- Sandi disimpan sebagai hash bcrypt; email langsung terkonfirmasi.
 -- ----------------------------------------------------------------------------

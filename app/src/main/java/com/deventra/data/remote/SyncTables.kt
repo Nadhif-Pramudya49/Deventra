@@ -41,7 +41,9 @@ class SyncTable<T>(
     private val keyOf: (T) -> String,
     private val toRow: (T) -> JsonObject,
     private val fromRow: (JsonObject) -> T,
-    private val replace: (List<T>) -> Unit
+    private val replace: (List<T>) -> Unit,
+    /** Kolom yang nilainya dihitung server (trigger); aplikasi hanya mengirimnya untuk baris baru. */
+    val serverManagedColumns: Set<String> = emptySet()
 ) {
     /** Isi terkini sebagai baris server, dikunci dengan nilai [keyColumn]. */
     fun currentRows(): Map<String, JsonObject> =
@@ -125,7 +127,9 @@ object SyncTables {
             val (managed, catalog) = EventsMerge.split(all)
             LocalOrganizerEventRepository.replaceManagedEvents(managed)
             ParticipantEventRepository.replaceEvents(catalog)
-        }
+        },
+        // Dihitung trigger tickets_registered_count, agar pendaftaran dari beberapa HP tidak saling menimpa.
+        serverManagedColumns = setOf("registered_count")
     )
 
     /** Urutan tetap: akun dan acara lebih dulu, data turunan sesudahnya. */

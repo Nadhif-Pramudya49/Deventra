@@ -6,6 +6,7 @@ import com.deventra.data.model.CheckInValidationResult
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.TicketStatus
+import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.repository.LocalOrganizerEventRepository
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.OrganizerEventRepository
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class CheckInUiState(
     val activeEvent: EventItem = DemoEventRepository.featuredEvent,
@@ -30,7 +32,11 @@ data class CheckInUiState(
 )
 
 class CheckInViewModel(
-    private val repository: OrganizerEventRepository = LocalOrganizerEventRepository
+    private val repository: OrganizerEventRepository = LocalOrganizerEventRepository,
+    private val isOnline: () -> Boolean = { DeventraBackend.isOnline },
+    private val refreshFromServer: suspend () -> Boolean = { DeventraBackend.refreshNow() },
+    /** Scope pemuatan ulang; bawaan: scope aplikasi (main thread), agar data diubah dari satu thread. */
+    private val refreshScope: CoroutineScope? = null
 ) : ViewModel() {
 
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -76,6 +82,18 @@ class CheckInViewModel(
         rawQrOrCode: String,
         onResultReady: (CheckInValidationResult) -> Unit
     ) {
+        // Tiket bisa baru saja didaftarkan dari HP lain: cek ke server dulu sebelum menolaknya.
+        if (isOnline() && ParticipantEventRepository.findTicketByQrOrCode(rawQrOrCode) == null) {
+            (refreshScope ?: DeventraBackend.appScope).launch {
+                refreshFromServer()
+                validate(rawQrOrCode, onResultReady)
+            }
+            return
+        }
+        validate(rawQrOrCode, onResultReady)
+    }
+
+    private fun validate(rawQrOrCode: String, onResultReady: (CheckInValidationResult) -> Unit) {
         val organizer = LocalSessionRepository.currentUser.value ?: NoSessionAccount
         val result = repository.validateAndCheckIn(
             eventId = _uiState.value.activeEvent.id,

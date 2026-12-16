@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.remote.supabase.SupabaseSetup
 
 class MainActivity : ComponentActivity() {
@@ -32,6 +33,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             DeventraApp()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        DeventraBackend.onAppVisible()
+    }
+
+    override fun onStop() {
+        DeventraBackend.onAppHidden()
+        super.onStop()
     }
 
     private companion object {

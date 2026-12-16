@@ -77,6 +77,16 @@ class SchemaContractTest {
     }
 
     @Test
+    fun `kolom yang dihitung server punya trigger penghitung di skema`() {
+        val events = SyncTables.all().single { it.name == "events" }
+        assertTrue(events.serverManagedColumns.contains("registered_count"))
+        assertTrue(schema.contains("create or replace function public.deventra_count_registration()"))
+        assertTrue(schema.contains("registered_count = greatest(coalesce(registered_count, 0) + delta, 0)"))
+        assertTrue(schema.contains("create trigger tickets_registered_count"))
+        assertTrue(schema.contains("after insert or update of status on public.tickets"))
+    }
+
+    @Test
     fun `hak akses tabel diberikan eksplisit`() {
         assertTrue(schema.contains("grant select, insert, update, delete on all tables in schema public to authenticated;"))
         assertTrue(schema.contains("grant select on public.event_categories to anon;"))

@@ -1,6 +1,8 @@
 package com.deventra.data.remote
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
 
@@ -52,7 +54,40 @@ class FakeRemoteStore : RemoteStore {
         maybeFail("upsert:$table:${rows.size}")
         keyColumns[table] = keyColumn
         val target = tables.getOrPut(table) { LinkedHashMap() }
-        rows.forEach { target[it.getValue(keyColumn).jsonPrimitive.content] = it }
+        rows.forEach { row ->
+            val key = row.getValue(keyColumn).jsonPrimitive.content
+            val before = target[key]
+            target[key] = row
+            if (table == "tickets") countRegistration(before, row)
+        }
+    }
+
+    override suspend fun update(table: String, keyColumn: String, keys: List<String>, values: JsonObject) {
+        maybeFail("update:$table:${keys.joinToString(",")}:${values.keys.sorted().joinToString(",")}")
+        val target = tables[table] ?: return
+        keys.forEach { key ->
+            val before = target[key] ?: return@forEach // seperti SQL UPDATE: baris yang tidak ada dilewati
+            val after = JsonObject(before + values)
+            target[key] = after
+            if (table == "tickets") countRegistration(before, after)
+        }
+    }
+
+    /** Meniru trigger `tickets_registered_count` di supabase/schema.sql. */
+    private fun countRegistration(before: JsonObject?, after: JsonObject) {
+        fun status(row: JsonObject?) = row?.get("status")?.jsonPrimitive?.content
+        val delta = when {
+            before == null && status(after) == "AKTIF" -> 1
+            status(before) == "AKTIF" && status(after) == "DIBATALKAN" -> -1
+            status(before) == "DIBATALKAN" && status(after) == "AKTIF" -> 1
+            else -> 0
+        }
+        if (delta == 0) return
+        val eventId = after.getValue("event_id").jsonPrimitive.content
+        val events = tables["events"] ?: return
+        val event = events[eventId] ?: return
+        val count = (event["registered_count"]?.jsonPrimitive?.int ?: 0) + delta
+        events[eventId] = JsonObject(event + ("registered_count" to JsonPrimitive(count.coerceAtLeast(0))))
     }
 
     override suspend fun delete(table: String, keyColumn: String, keys: List<String>) {

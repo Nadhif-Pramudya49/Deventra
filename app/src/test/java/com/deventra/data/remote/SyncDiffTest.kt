@@ -8,29 +8,44 @@ import org.junit.Test
 
 class SyncDiffTest {
 
-    private fun row(id: String, value: Int) =
-        JsonObject(mapOf("id" to JsonPrimitive(id), "value" to JsonPrimitive(value)))
+    private fun row(id: String, value: Int, other: String = "x") = JsonObject(
+        mapOf("id" to JsonPrimitive(id), "value" to JsonPrimitive(value), "other" to JsonPrimitive(other))
+    )
 
     @Test
-    fun `baris baru dikirim sebagai upsert`() {
+    fun `baris baru dikirim utuh sebagai sisipan`() {
         val diff = computeSyncDiff(emptyMap(), mapOf("a" to row("a", 1)))
-        assertEquals(listOf(row("a", 1)), diff.upserts)
+        assertEquals(listOf(row("a", 1)), diff.inserts)
+        assertTrue(diff.updates.isEmpty())
         assertTrue(diff.deletes.isEmpty())
     }
 
     @Test
-    fun `baris berubah dikirim ulang dan baris sama dilewati`() {
+    fun `baris berubah hanya mengirim kolom yang berubah dan baris sama dilewati`() {
         val previous = mapOf("a" to row("a", 1), "b" to row("b", 1))
         val current = mapOf("a" to row("a", 2), "b" to row("b", 1))
         val diff = computeSyncDiff(previous, current)
-        assertEquals(listOf(row("a", 2)), diff.upserts)
-        assertTrue(diff.deletes.isEmpty())
+        assertTrue(diff.inserts.isEmpty())
+        assertEquals(listOf(RowUpdate("a", JsonObject(mapOf("value" to JsonPrimitive(2))))), diff.updates)
+    }
+
+    @Test
+    fun `kolom yang dihitung server tidak pernah dikirim untuk baris lama`() {
+        val previous = mapOf("a" to row("a", 1))
+        val onlyCounter = computeSyncDiff(previous, mapOf("a" to row("a", 2)), serverManagedColumns = setOf("value"))
+        assertTrue(onlyCounter.isEmpty)
+
+        val withOther = computeSyncDiff(previous, mapOf("a" to row("a", 2, other = "y")), setOf("value"))
+        assertEquals(listOf(RowUpdate("a", JsonObject(mapOf("other" to JsonPrimitive("y"))))), withOther.updates)
+
+        val inserted = computeSyncDiff(emptyMap(), mapOf("a" to row("a", 2)), setOf("value"))
+        assertEquals(listOf(row("a", 2)), inserted.inserts)
     }
 
     @Test
     fun `baris hilang dikirim sebagai delete`() {
         val diff = computeSyncDiff(mapOf("a" to row("a", 1), "b" to row("b", 1)), mapOf("a" to row("a", 1)))
-        assertTrue(diff.upserts.isEmpty())
+        assertTrue(diff.inserts.isEmpty() && diff.updates.isEmpty())
         assertEquals(listOf("b"), diff.deletes)
     }
 

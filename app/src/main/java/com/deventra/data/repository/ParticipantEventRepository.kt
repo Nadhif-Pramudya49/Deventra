@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.security.MessageDigest
-import java.util.concurrent.atomic.AtomicInteger
 
 sealed interface RegistrationResult {
     data class Success(val ticket: DigitalTicket) : RegistrationResult
@@ -42,8 +41,6 @@ object ParticipantEventRepository : ParticipantRepository {
 
     private const val DEMO_PESERTA_ID = "usr-peserta-01"
     private const val QR_TOKEN_SALT = "dvtr-uii-2025-opaque-token"
-
-    private val ticketSequence = AtomicInteger(100)
 
     /**
      * Menghasilkan token verifikasi QR opak tanpa menyertakan nama, NIM, email, atau data pribadi lain.
@@ -519,7 +516,7 @@ object ParticipantEventRepository : ParticipantRepository {
                 recipientId = certificate.participantId,
                 title = "E-Sertifikat Tersedia",
                 message = "Sertifikat keikutsertaan Anda pada ${certificate.eventTitle} sudah dapat diunduh melalui menu Sertifikat Saya.",
-                timeAgo = "Baru saja",
+                timeAgo = DeventraDates.nowShortDateTime(),
                 category = "Sertifikat",
                 audienceRole = UserRole.PESERTA
             )
@@ -574,13 +571,15 @@ object ParticipantEventRepository : ParticipantRepository {
             )
         }
 
-        val seq = ticketSequence.incrementAndGet()
-        val ticketCode = DemoTicketCodes.code(88400 + seq)
-        val ticketId = "tkt-$seq"
+        // ID & kode tiket acak: HP lain yang mendaftar bersamaan tidak boleh menghasilkan yang sama.
+        val ticketId = DeventraIds.next("tkt-")
+        val takenCodes = _tickets.value.mapNotNull { it.ticketCode.substringAfterLast('-').toIntOrNull() }.toSet()
+        val codeNumber = DeventraIds.freeNumber(10000, 100000, takenCodes)
+        val ticketCode = DemoTicketCodes.code(codeNumber)
         val qrPayload = generateOpaqueQrPayload(
             ticketId = ticketId,
             eventId = event.id,
-            sequence = seq
+            sequence = codeNumber
         )
 
         val newTicket = DigitalTicket(
@@ -598,7 +597,7 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = user.email,
             status = TicketStatus.AKTIF,
             qrPayload = qrPayload,
-            registeredAt = "Baru saja",
+            registeredAt = DeventraDates.nowShortDateTime(),
             isEventCompleted = false
         )
 
@@ -622,11 +621,11 @@ object ParticipantEventRepository : ParticipantRepository {
 
         LocalSessionRepository.addNotification(
             NotificationItem(
-                id = "notif-$seq",
+                id = "notif-$ticketId",
                 recipientId = newTicket.participantId,
                 title = "Pendaftaran Acara Berhasil",
                 message = "Tiket #$ticketCode untuk ${event.title} telah diterbitkan dan siap digunakan saat presensi.",
-                timeAgo = "Baru saja",
+                timeAgo = DeventraDates.nowShortDateTime(),
                 category = "Pendaftaran",
                 isRead = false,
                 audienceRole = UserRole.PESERTA
@@ -714,7 +713,6 @@ object ParticipantEventRepository : ParticipantRepository {
     }
 
     internal fun replaceTickets(tickets: List<DigitalTicket>) {
-        ticketSequence.advancePast(tickets.map { it.id }, "tkt-")
         _tickets.value = tickets
     }
 
@@ -723,12 +721,10 @@ object ParticipantEventRepository : ParticipantRepository {
     }
 
     internal fun replaceCertificates(certificates: List<CertificateItem>) {
-        LocalOrganizerEventRepository.advanceCertificateSequencePast(certificates.map { it.id })
         _certificates.value = certificates
     }
 
     fun resetToSeed() {
-        ticketSequence.set(100)
         _events.value = DemoEventRepository.allActiveEvents
         _tickets.value = initialTickets
         _activityHistory.value = initialHistory

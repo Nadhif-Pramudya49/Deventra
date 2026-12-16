@@ -7,12 +7,15 @@ import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
 import com.deventra.data.repository.RegistrationResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.int
 import org.junit.Assert.assertEquals
@@ -84,6 +87,111 @@ class SyncEngineTest {
         val after = remote.rows("events").first { it["id"]!!.jsonPrimitive.content == "evt-explore-01" }
             .getValue("registered_count").jsonPrimitive.int
         assertEquals(before + 1, after)
+    }
+
+    @Test
+    fun `pendaftaran dari dua HP bersamaan sama-sama terhitung`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        fun count() = remote.rows("events").first { it["id"]!!.jsonPrimitive.content == "evt-explore-01" }
+            .getValue("registered_count").jsonPrimitive.int
+        val before = count()
+
+        // HP lain mendaftarkan peserta lain ke acara yang sama (data HP ini belum tahu).
+        val otherTicket = remote.rows("tickets").first().let { ticket ->
+            JsonObject(ticket + mapOf(
+                "id" to JsonPrimitive("tkt-hp-lain"),
+                "event_id" to JsonPrimitive("evt-explore-01"),
+                "status" to JsonPrimitive("AKTIF")
+            ))
+        }
+        remote.upsert("tickets", listOf(otherTicket), "id")
+
+        registerPesertaFor("evt-explore-01")
+        settle()
+
+        assertEquals(before + 2, count())
+    }
+
+    @Test
+    fun `mengubah profil tidak menimpa peran yang baru diubah Admin di HP lain`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        val userId = "usr-mhs-03"
+        // Admin (HP lain) menyetujui verifikasi: peran di server berubah, HP ini belum tahu.
+        val serverRow = remote.rows("profiles").first { it["id"]!!.jsonPrimitive.content == userId }
+        remote.upsert("profiles", listOf(JsonObject(serverRow + ("role" to JsonPrimitive("PANITIA")))), "id")
+
+        LocalSessionRepository.adminUpdateUserAccount(userId) { it.copy(bio = "Bio baru") }
+        settle()
+
+        val after = remote.rows("profiles").first { it["id"]!!.jsonPrimitive.content == userId }
+        assertEquals("PANITIA", after.getValue("role").jsonPrimitive.content)
+        assertEquals("Bio baru", after.getValue("bio").jsonPrimitive.content)
+    }
+
+    /** Tiket yang didaftarkan HP lain langsung ke server (HP ini belum tahu). */
+    private fun ticketFromOtherPhone(id: String, eventId: String = "evt-explore-01"): JsonObject =
+        JsonObject(remote.rows("tickets").first() + mapOf(
+            "id" to JsonPrimitive(id),
+            "ticket_code" to JsonPrimitive("DEV-2026-77777"),
+            "event_id" to JsonPrimitive(eventId),
+            "participant_id" to JsonPrimitive("usr-mhs-03"),
+            "status" to JsonPrimitive("AKTIF")
+        ))
+
+    @Test
+    fun `memuat ulang mengambil data dari HP lain tanpa mengirim balik`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        settle()
+        remote.upsert("tickets", listOf(ticketFromOtherPhone("tkt-hp-lain")), "id")
+        remote.calls.clear()
+
+        assertTrue(engine.refresh())
+        settle()
+
+        assertTrue(ParticipantEventRepository.getTicketById("tkt-hp-lain") != null)
+        assertTrue(remote.calls.toString(), remote.calls.none { it.startsWith("upsert") || it.startsWith("update") })
+    }
+
+    @Test
+    fun `memuat ulang tidak menimpa perubahan lokal yang belum terkirim`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        settle()
+        remote.failNextCalls = Int.MAX_VALUE // offline: pendaftaran tertahan di HP
+        val mine = registerPesertaFor("evt-explore-02")
+        runCurrent()
+
+        assertFalse(engine.refresh())
+        assertTrue(ParticipantEventRepository.getTicketById(mine.id) != null)
+
+        remote.failNextCalls = 0
+        settle()
+        assertTrue(remote.rows("tickets").any { it["id"]!!.jsonPrimitive.content == mine.id })
+        remote.upsert("tickets", listOf(ticketFromOtherPhone("tkt-hp-lain")), "id")
+        assertTrue(engine.refresh())
+        assertTrue(ParticipantEventRepository.getTicketById(mine.id) != null)
+        assertTrue(ParticipantEventRepository.getTicketById("tkt-hp-lain") != null)
+    }
+
+    @Test
+    fun `perubahan lokal saat sedang memuat ulang tidak hilang`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        settle()
+        remote.fetchDelayMs = 5_000
+        val refreshing = async { engine.refresh() }
+        advanceTimeBy(1_000)
+        val mine = registerPesertaFor("evt-explore-02") // dibuat saat data server sedang diambil
+        advanceTimeBy(10_000)
+
+        assertFalse(refreshing.await())
+        assertTrue(ParticipantEventRepository.getTicketById(mine.id) != null)
+        remote.fetchDelayMs = 0
+        settle()
+        assertTrue(remote.rows("tickets").any { it["id"]!!.jsonPrimitive.content == mine.id })
     }
 
     @Test

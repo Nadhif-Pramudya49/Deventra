@@ -4,6 +4,9 @@ import com.deventra.BuildConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -78,7 +81,47 @@ object DeventraBackend {
         return next
     }
 
+    /** Aplikasi tampil di layar (MainActivity onStart/onStop); hanya saat itu data dimuat ulang. */
+    @Volatile
+    private var inForeground = false
+    private var autoRefreshJob: Job? = null
+
+    fun setForeground(visible: Boolean) {
+        inForeground = visible
+    }
+
+    /** Ambil sekarang perubahan dari HP lain (mis. kode QR belum dikenal). False bila dilewati/gagal. */
+    suspend fun refreshNow(): Boolean = if (isOnline) onlineSession?.refresh() ?: false else false
+
+    /** Muat ulang berkala selama aplikasi tampil, agar data dari HP lain ikut terlihat. */
+    suspend fun runAutoRefresh(intervalMs: Long = AUTO_REFRESH_MS) {
+        while (true) {
+            delay(intervalMs)
+            if (inForeground) refreshNow()
+        }
+    }
+
+    /** MainActivity onStart: langsung muat ulang, lalu berkala. */
+    fun onAppVisible() {
+        setForeground(true)
+        // Tanpa syarat mode: saat pertama dibuka mode belum ditentukan Splash; refreshNow memeriksanya.
+        appScope.launch { refreshNow() }
+        if (autoRefreshJob?.isActive != true) autoRefreshJob = appScope.launch { runAutoRefresh() }
+    }
+
+    /** MainActivity onStop: berhenti memuat ulang agar tidak memakai kuota di latar belakang. */
+    fun onAppHidden() {
+        setForeground(false)
+        autoRefreshJob?.cancel()
+        autoRefreshJob = null
+    }
+
+    private const val AUTO_REFRESH_MS = 15_000L
+
     internal fun resetForTest() {
+        inForeground = false
+        autoRefreshJob?.cancel()
+        autoRefreshJob = null
         engine?.stop()
         remoteStore = null
         remoteAuth = null

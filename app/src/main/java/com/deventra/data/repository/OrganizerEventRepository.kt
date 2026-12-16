@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Abstraksi repository manajemen acara & presensi Panitia agar siap disambungkan ke backend.
@@ -69,9 +68,6 @@ interface OrganizerEventRepository {
  */
 object LocalOrganizerEventRepository : OrganizerEventRepository {
 
-    private val eventSequence = AtomicInteger(500)
-    private val attendanceSequence = AtomicInteger(900)
-    private val certSequence = AtomicInteger(430)
 
     private val initialActivities = listOf(
         OrganizerActivityItem(
@@ -188,7 +184,6 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             return Result.failure(IllegalArgumentException("Lengkapi nama acara, lokasi, dan kuota yang valid."))
         }
 
-        val seq = eventSequence.incrementAndGet()
         val publishStatus = if (form.publishDirectly) {
             EventPublishStatus.MENUNGGU_TINJAUAN
         } else {
@@ -202,7 +197,7 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
 
         val schedule = "${form.dateText.trim()} • ${form.startTime.trim()} - ${form.endTime.trim()}"
         val newEvent = EventItem(
-            id = "evt-org-$seq",
+            id = DeventraIds.next("evt-org-"),
             title = form.title.trim(),
             category = form.category,
             dateTime = schedule,
@@ -412,15 +407,14 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
     private fun notifyAdminsOfEventSubmission(event: EventItem) {
         val admins = LocalSessionRepository.allUsers.value.filter { it.role == UserRole.ADMIN }
         admins.forEach { admin ->
-            val seq = attendanceSequence.incrementAndGet()
             LocalSessionRepository.addNotification(
                 NotificationItem(
-                    id = "notif-org-sub-$seq",
+                    id = DeventraIds.next("notif-org-sub-"),
                     recipientId = admin.id,
                     audienceRole = UserRole.ADMIN,
                     title = "Pengajuan Acara Menunggu Tinjauan",
                     message = "${event.organizer} mengajukan acara \"${event.title}\" untuk moderasi publikasi.",
-                    timeAgo = "Baru saja",
+                    timeAgo = DeventraDates.nowShortDateTime(),
                     category = "Moderasi Acara",
                     isRead = false
                 )
@@ -434,15 +428,14 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             .map { it.participantId }
             .distinct()
         affectedParticipantIds.forEach { participantId ->
-            val seq = attendanceSequence.incrementAndGet()
             LocalSessionRepository.addNotification(
                 NotificationItem(
-                    id = "notif-takedown-$seq",
+                    id = DeventraIds.next("notif-takedown-"),
                     recipientId = participantId,
                     audienceRole = UserRole.PESERTA,
                     title = "Pemberitahuan Penarikan Acara",
                     message = "Acara \"${event.title}\" ditarik dari publikasi oleh Administrator: $reason",
-                    timeAgo = "Baru saja",
+                    timeAgo = DeventraDates.nowShortDateTime(),
                     category = "Moderasi Acara",
                     isRead = false
                 )
@@ -523,9 +516,8 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
                 val checkedTicket = ParticipantEventRepository.markTicketCheckedIn(ticket.id, nowTime)
                     ?: ticket.copy(status = TicketStatus.SUDAH_CHECK_IN, checkedInAt = nowTime)
 
-                val attSeq = attendanceSequence.incrementAndGet()
                 val record = AttendanceRecord(
-                    id = "att-$attSeq",
+                    id = DeventraIds.next("att-"),
                     ticketId = checkedTicket.id,
                     ticketCode = checkedTicket.ticketCode,
                     eventId = checkedTicket.eventId,
@@ -623,17 +615,18 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             return Result.success(existing)
         }
 
-        val seq = certSequence.incrementAndGet()
-        val certNumber = "NO. %04d/CERT-DEV/UII/%s/%d".format(seq, DeventraDates.romanMonth(0), DeventraDates.currentYear())
+        val certificateId = DeventraIds.next("cert-org-")
+        val serial = DeventraIds.freeNumber(1000, 10000, emptySet())
+        val certNumber = "NO. %04d/CERT-DEV/UII/%s/%d".format(serial, DeventraDates.romanMonth(0), DeventraDates.currentYear())
         val safeTitleSlug = event.title
             .replace(Regex("[^A-Za-z0-9]+"), "_")
             .trim('_')
             .take(28)
-        val pdfName = "Sertifikat_${safeTitleSlug}_${ticket.participantNim}_$seq.pdf"
+        val pdfName = "Sertifikat_${safeTitleSlug}_${ticket.participantNim}_$serial.pdf"
         val todayFormatted = DeventraDates.date(0)
 
         val newCert = CertificateItem(
-            id = "cert-org-$seq",
+            id = certificateId,
             participantId = ticket.participantId,
             ticketId = ticket.id,
             certificateNumber = certNumber,
@@ -679,34 +672,18 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
     }
 
     internal fun replaceManagedEvents(events: List<EventItem>) {
-        eventSequence.advancePast(events.map { it.id }, "evt-org-")
         _managedEvents.value = events
     }
 
     internal fun replaceAttendanceRecords(records: List<AttendanceRecord>) {
-        attendanceSequence.advancePast(records.map { it.id }, "att-")
         _attendanceRecords.value = records
     }
 
     internal fun replaceRecentActivities(activities: List<OrganizerActivityItem>) {
-        attendanceSequence.advancePast(activities.map { it.id }, "org-act-")
         _recentActivities.value = activities
     }
 
-    internal fun advanceCertificateSequencePast(certificateIds: List<String>) {
-        certSequence.advancePast(certificateIds, "cert-org-")
-    }
-
-    /** Notifikasi panitia memakai penghitung yang sama dengan presensi. */
-    internal fun advanceNotificationSequencePast(notificationIds: List<String>) {
-        attendanceSequence.advancePast(notificationIds, "notif-org-sub-")
-        attendanceSequence.advancePast(notificationIds, "notif-takedown-")
-    }
-
     override fun resetToSeed() {
-        eventSequence.set(500)
-        attendanceSequence.set(900)
-        certSequence.set(430)
         _managedEvents.value = DemoEventRepository.allOrganizerSeedEvents
         _attendanceRecords.value = initialAttendanceRecords
         _recentActivities.value = initialActivities
@@ -714,14 +691,13 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
     }
 
     private fun appendActivity(organizerId: String, title: String, isCertificateEvent: Boolean = false) {
-        val seq = attendanceSequence.incrementAndGet()
         _recentActivities.update { list ->
             listOf(
                 OrganizerActivityItem(
-                    id = "org-act-$seq",
+                    id = DeventraIds.next("org-act-"),
                     organizerId = organizerId,
                     title = title,
-                    timeAgo = "Baru saja",
+                    timeAgo = DeventraDates.nowShortDateTime(),
                     isCertificateEvent = isCertificateEvent
                 )
             ) + list
