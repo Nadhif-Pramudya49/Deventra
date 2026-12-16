@@ -1,7 +1,6 @@
 package com.deventra.feature.participant.home
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,16 +36,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.deventra.R
 import com.deventra.core.components.CompactHorizontalEventCard
 import com.deventra.core.components.DeventraBrandHeaderLogo
+import com.deventra.core.components.DeventraCampusBackdrop
+import com.deventra.core.components.DeventraHeaderSheetEdge
+import com.deventra.core.components.DeventraHeaderSheetLip
 import com.deventra.core.components.DeventraCategoryChip
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraParticipantBottomBar
@@ -135,42 +134,12 @@ fun BerandaScreen(
                             modifier = Modifier
                                 .matchParentSize()
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.bg_campus_uii_header),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxWidth(0.68f)
-                                    .height(215.dp)
-                                    .align(Alignment.TopEnd)
-                                    .alpha(0.22f)
-                            )
-                            // Horizontal & vertical Deep Navy fade so watermark blends seamlessly
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.72f)
-                                    .height(225.dp)
-                                    .align(Alignment.TopEnd)
-                                    .background(
-                                        brush = Brush.horizontalGradient(
-                                            0.0f to navyTop,
-                                            0.38f to Color(0xCC0B2752),
-                                            1.0f to Color(0x220B2752)
-                                        )
-                                    )
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.72f)
-                                    .height(225.dp)
-                                    .align(Alignment.TopEnd)
-                                    .background(
-                                        brush = Brush.verticalGradient(
-                                            0.0f to Color(0x550B2752),
-                                            0.68f to Color.Transparent,
-                                            1.0f to navyBottom
-                                        )
-                                    )
+                            // Foto Boulevard UII dengan lapisan Deep Navy agar teks tetap terbaca
+                            DeventraCampusBackdrop(
+                                modifier = Modifier.matchParentSize(),
+                                scrimTop = 0.68f,
+                                scrimBottom = 0.92f,
+                                verticalBias = -0.2f
                             )
 
                             // Elegant gold ribbon sweep + curved bottom canvas cutout
@@ -204,23 +173,6 @@ fun BerandaScreen(
                                         )
                                     )
                                 )
-
-                                // Gentle arched wave cutout into Background canvas
-                                val waveCut = Path().apply {
-                                    moveTo(0f, h - 22.dp.toPx())
-                                    cubicTo(
-                                        w * 0.32f, h - 2.dp.toPx(),
-                                        w * 0.70f, h - 2.dp.toPx(),
-                                        w, h - 22.dp.toPx()
-                                    )
-                                    lineTo(w, h + 1.dp.toPx())
-                                    lineTo(0f, h + 1.dp.toPx())
-                                    close()
-                                }
-                                drawPath(
-                                    path = waveCut,
-                                    color = DeventraColors.Background
-                                )
                             }
                         }
 
@@ -232,7 +184,7 @@ fun BerandaScreen(
                                     start = spacing.margin,
                                     end = spacing.margin,
                                     top = 12.dp,
-                                    bottom = 28.dp
+                                    bottom = 16.dp + DeventraHeaderSheetLip
                                 )
                         ) {
                             // Top Row: White/Gold Deventra Logo + UII (left), Circular Bell + Avatar (right)
@@ -342,6 +294,9 @@ fun BerandaScreen(
                                 placeholder = "Cari acara, seminar, workshop..."
                             )
                         }
+
+                        // Header navy lurus; lengkungan ada di latar halaman (putih)
+                        DeventraHeaderSheetEdge(modifier = Modifier.align(Alignment.BottomCenter))
                     }
                 }
 

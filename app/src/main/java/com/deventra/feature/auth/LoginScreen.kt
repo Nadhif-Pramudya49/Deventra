@@ -38,12 +38,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -56,7 +62,6 @@ import com.deventra.core.auth.DemoLoginAccount
 import com.deventra.core.auth.DemoLoginAccounts
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraStatusBarIconEffect
-import com.deventra.core.components.DeventraStatusBarProtection
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -89,20 +94,38 @@ fun LoginScreen(
     )
 
     val scrollState = rememberScrollState()
-    Box(modifier = modifier.fillMaxSize()) {
+    val density = LocalDensity.current
+    // Tinggi header (foto + judul) diukur sekali; latar foto & bar logo diam, isi bergulir di atasnya.
+    var headerHeight by remember { mutableStateOf(0.dp) }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(DeventraColors.Background)
+    ) {
+        AuthStickyHeaderBackdrop(height = headerHeight)
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DeventraColors.Background)
                 .navigationBarsPadding()
                 .imePadding()
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                // Di bawah header, isi halaman berlatar putih agar foto tidak terlihat di belakangnya.
+                .drawBehind {
+                    val top = headerHeight.toPx()
+                    drawRect(
+                        color = DeventraColors.Background,
+                        topLeft = Offset(0f, top),
+                        size = Size(size.width, (size.height - top).coerceAtLeast(0f))
+                    )
+                },
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                AuthNavyBrandHeader(
+                AuthStickyHeaderTitle(
                     title = "Masuk ke Deventra",
-                    subtitle = "Temukan, daftar, dan hadiri acara kampus UII dalam satu aplikasi."
+                    subtitle = "Temukan, daftar, dan hadiri acara kampus UII dalam satu aplikasi.",
+                    modifier = Modifier.onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
                 )
 
                 Spacer(modifier = Modifier.height(spacing.spaceLg))
@@ -287,7 +310,7 @@ fun LoginScreen(
             )
         }
 
-        DeventraStatusBarProtection(visible = { scrollState.value > 0 })
+        AuthStickyBrandBar(headerHeight = headerHeight)
     }
 }
 

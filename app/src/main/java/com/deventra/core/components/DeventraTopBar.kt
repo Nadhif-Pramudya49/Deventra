@@ -79,71 +79,79 @@ fun DeventraRoleBrandTopBar(
         color = DeventraColors.NavyDeep,
         shadowElevation = DeventraThemeTokens.elevation.topBar
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .height(64.dp)
-                .padding(horizontal = DeventraThemeTokens.spacing.margin),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            DeventraBrandHeaderLogo(
-                subtitle = subtitle,
-                logoSize = 30.dp,
-                onDarkSurface = true,
-                modifier = Modifier.weight(1f)
+        Box {
+            DeventraCampusBackdrop(
+                modifier = Modifier.matchParentSize(),
+                scrimTop = 0.74f,
+                scrimBottom = 0.86f,
+                verticalBias = 0.55f
             )
-
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .height(64.dp)
+                    .padding(horizontal = DeventraThemeTokens.spacing.margin),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconButton(
-                    onClick = onNotificationClick,
-                    modifier = if (onAvatarClick == null) Modifier.offset(x = 8.dp) else Modifier
+                DeventraBrandHeaderLogo(
+                    subtitle = subtitle,
+                    logoSize = 30.dp,
+                    onDarkSurface = true,
+                    modifier = Modifier.weight(1f)
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Box {
-                        Icon(
-                            imageVector = Icons.Rounded.Notifications,
-                            contentDescription = if (hasUnreadNotifications) {
-                                "Notifikasi, ada pesan belum dibaca"
-                            } else {
-                                "Notifikasi"
-                            },
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        if (hasUnreadNotifications) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = (-1).dp, y = 1.dp)
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(DeventraColors.GoldMuted)
+                    IconButton(
+                        onClick = onNotificationClick,
+                        modifier = if (onAvatarClick == null) Modifier.offset(x = 8.dp) else Modifier
+                    ) {
+                        Box {
+                            Icon(
+                                imageVector = Icons.Rounded.Notifications,
+                                contentDescription = if (hasUnreadNotifications) {
+                                    "Notifikasi, ada pesan belum dibaca"
+                                } else {
+                                    "Notifikasi"
+                                },
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp)
                             )
+                            if (hasUnreadNotifications) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = (-1).dp, y = 1.dp)
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(DeventraColors.GoldMuted)
+                                )
+                            }
                         }
                     }
-                }
 
-                if (onAvatarClick != null) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .clickable(onClick = onAvatarClick),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        DeventraEventImage(
-                            posterUrl = avatarUrl,
-                            localImageRes = R.drawable.avatar_ahmad_fauzan,
-                            contentDescription = avatarContentDescription ?: "Profil Pengguna",
+                    if (onAvatarClick != null) {
+                        Box(
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
-                                .border(1.5.dp, DeventraColors.GoldMuted, CircleShape)
-                        )
+                                .clickable(onClick = onAvatarClick),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            DeventraEventImage(
+                                posterUrl = avatarUrl,
+                                localImageRes = R.drawable.avatar_ahmad_fauzan,
+                                contentDescription = avatarContentDescription ?: "Profil Pengguna",
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .border(1.5.dp, DeventraColors.GoldMuted, CircleShape)
+                            )
+                        }
                     }
                 }
             }

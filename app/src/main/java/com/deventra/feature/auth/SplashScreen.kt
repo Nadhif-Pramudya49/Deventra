@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -155,17 +154,7 @@ fun SplashScreen(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(spacing.spaceSm))
-
-                Box(
-                    modifier = Modifier
-                        .width(44.dp)
-                        .height(3.dp)
-                        .clip(CircleShape)
-                        .background(DeventraColors.GoldMuted)
-                )
-
-                Spacer(modifier = Modifier.height(spacing.spaceSm))
+                Spacer(modifier = Modifier.height(spacing.spaceMd))
 
                 Text(
                     text = "Discover. Participate. Organize.",

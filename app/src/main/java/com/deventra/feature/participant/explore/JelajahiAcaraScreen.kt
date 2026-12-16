@@ -124,7 +124,7 @@ fun JelajahiAcaraScreen(
             contentPadding = PaddingValues(vertical = spacing.spaceMd).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
-            // Section Title + Gold Accent Strip + Active Count Pill
+            // Section Title + Active Count Pill
             item {
                 Row(
                     modifier = Modifier
@@ -137,13 +137,6 @@ fun JelajahiAcaraScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .width(4.dp)
-                                .height(24.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFE3BE76))
-                        )
                         Text(
                             text = "Jelajahi Acara",
                             style = DeventraThemeTokens.typography.h1.copy(

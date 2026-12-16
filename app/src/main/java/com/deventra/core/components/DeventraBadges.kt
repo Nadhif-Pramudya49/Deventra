@@ -2,11 +2,9 @@ package com.deventra.core.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -106,7 +104,7 @@ fun DeventraGoldHighlightBadge(
 }
 
 /**
- * Tajuk seksi dengan aksen strip vertikal Muted Gold di kiri dan badge opsional di kanan.
+ * Tajuk seksi dengan badge opsional di kanan.
  */
 @Composable
 fun DeventraGoldAccentSectionHeader(
@@ -122,26 +120,14 @@ fun DeventraGoldAccentSectionHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(4.dp)
-                    .height(22.dp)
-                    .clip(CircleShape)
-                    .background(DeventraColors.GoldMuted)
-            )
-            Text(
-                text = title,
-                style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
-                color = DeventraColors.NavyDeep,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        Text(
+            text = title,
+            style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
+            color = DeventraColors.NavyDeep,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         if (!badgeText.isNullOrBlank()) {
             Spacer(modifier = Modifier.width(8.dp))
             DeventraGoldHighlightBadge(
