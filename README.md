@@ -167,7 +167,7 @@ app/src/main/java/com/deventra/
 
 ### Akun Demo Pengujian (RBAC)
 
-Untuk kebutuhan demonstrasi akademik, isi email dan kata sandi berikut di halaman **Masuk**:
+Untuk kebutuhan demonstrasi akademik, tekan tombol **Peserta**, **Panitia**, atau **Admin** di bagian **Coba akun demo** pada halaman **Masuk**, atau isi manual email dan kata sandi berikut:
 
 | Peran | Email UII | Kata Sandi | Akses |
 | :--- | :--- | :--- | :--- |
@@ -201,7 +201,7 @@ Tanpa langkah ini aplikasi tetap berjalan di **mode lokal** (data hanya di memor
 
 ## Status Pengujian
 
-- **Unit Test:** `186/186` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`).
+- **Unit Test:** `189/189` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`).
 - **Verifikasi Emulator:** Diuji pada Android Emulator API 37 (`Medium_Phone_API_37.0`) meliputi alur Peserta, Panitia, Admin, validasi QR Code, ekspor PDF sertifikat, serta sinkronisasi data lintas peran.
 
 ---

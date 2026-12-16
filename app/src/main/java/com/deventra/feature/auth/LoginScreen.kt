@@ -23,10 +23,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -49,6 +52,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.deventra.core.auth.DemoLoginAccount
+import com.deventra.core.auth.DemoLoginAccounts
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraStatusBarProtection
@@ -57,6 +62,7 @@ import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraTheme
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.data.model.UserRole
 
 /**
  * Layar Masuk (Login) selaras Institutional Premium Navy & Gold.
@@ -72,7 +78,8 @@ fun LoginScreen(
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier,
     onEmailFocusLost: () -> Unit = {},
-    backendNotice: @Composable () -> Unit = {}
+    backendNotice: @Composable () -> Unit = {},
+    onDemoAccountClick: ((DemoLoginAccount) -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
 
@@ -258,6 +265,18 @@ fun LoginScreen(
 
             backendNotice()
 
+            if (onDemoAccountClick != null) {
+                LoginDemoAccounts(
+                    enabled = !uiState.isLoading,
+                    onAccountClick = onDemoAccountClick,
+                    modifier = Modifier.padding(
+                        start = spacing.margin,
+                        end = spacing.margin,
+                        top = spacing.spaceLg
+                    )
+                )
+            }
+
             LoginFirstTimeGuide(
                 modifier = Modifier.padding(
                     start = spacing.margin,
@@ -293,6 +312,102 @@ private val loginGuideSteps = listOf(
         body = "Ajukan Verifikasi Panitia dari menu Profil. Setelah disetujui admin, buka Mode Panitia."
     )
 )
+
+/**
+ * Masuk cepat dengan akun demo (sama dengan README): satu ketukan per peran, tanpa mengetik.
+ */
+@Composable
+private fun LoginDemoAccounts(
+    enabled: Boolean,
+    onAccountClick: (DemoLoginAccount) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(DeventraShapes.Large)
+            .background(DeventraColors.SurfaceContainerLowest)
+            .border(
+                width = DeventraThemeTokens.dimensions.borderWidth,
+                color = DeventraColors.OutlineVariant,
+                shape = DeventraShapes.Large
+            )
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column {
+            Text(
+                text = "Coba akun demo",
+                style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                color = DeventraColors.NavyDeep
+            )
+            Text(
+                text = "Ketuk salah satu peran untuk langsung masuk",
+                style = DeventraThemeTokens.typography.caption,
+                color = DeventraColors.OnSurfaceVariant
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            DemoLoginAccounts.all.forEach { account ->
+                DemoAccountButton(
+                    account = account,
+                    enabled = enabled,
+                    onClick = { onAccountClick(account) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DemoAccountButton(
+    account: DemoLoginAccount,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val icon = when (account.role) {
+        UserRole.PESERTA -> Icons.Rounded.School
+        UserRole.PANITIA -> Icons.Rounded.Groups
+        UserRole.ADMIN -> Icons.Rounded.AdminPanelSettings
+    }
+    Column(
+        modifier = modifier
+            .clip(DeventraShapes.Medium)
+            .background(DeventraColors.SurfaceContainerLow)
+            .border(
+                width = DeventraThemeTokens.dimensions.borderWidth,
+                color = DeventraColors.OutlineVariant,
+                shape = DeventraShapes.Medium
+            )
+            .clickable(
+                enabled = enabled,
+                onClickLabel = "Masuk sebagai ${account.label}",
+                role = Role.Button,
+                onClick = onClick
+            )
+            .heightIn(min = 72.dp)
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (enabled) DeventraColors.Primary else DeventraColors.OnSurfaceVariant,
+            modifier = Modifier.size(24.dp)
+        )
+        Text(
+            text = account.label,
+            style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.SemiBold),
+            color = DeventraColors.NavyDeep
+        )
+    }
+}
 
 /**
  * Panduan singkat untuk pengguna yang baru pertama kali membuka Deventra. Tertutup secara default

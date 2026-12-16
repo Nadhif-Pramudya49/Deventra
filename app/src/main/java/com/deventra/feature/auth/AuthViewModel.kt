@@ -2,6 +2,7 @@ package com.deventra.feature.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.deventra.core.auth.DemoLoginAccount
 import com.deventra.core.auth.RoleAccessManager
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.UserRole
@@ -77,6 +78,21 @@ class AuthViewModel : ViewModel() {
         val email = _loginState.value.email.trim()
         if (email.isEmpty()) return
         _loginState.update { it.copy(emailError = uiiEmailError(email)) }
+    }
+
+    /** Tombol akun demo: isi email & sandi akun itu lalu langsung masuk. */
+    fun loginWithDemoAccount(account: DemoLoginAccount, onAuthenticated: (UserAccount, UserRole) -> Unit) {
+        if (_loginState.value.isLoading) return
+        _loginState.update {
+            it.copy(
+                email = account.email,
+                password = account.password,
+                emailError = null,
+                passwordError = null,
+                generalError = null
+            )
+        }
+        submitLogin(onAuthenticated)
     }
 
     fun submitLogin(onAuthenticated: (UserAccount, UserRole) -> Unit) {

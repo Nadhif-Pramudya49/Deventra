@@ -315,6 +315,11 @@ fun DeventraNavHost(
                         navController.navigate(DeventraRoute.Register.route)
                     },
                     onEmailFocusLost = authViewModel::onLoginEmailFocusLost,
+                    onDemoAccountClick = { account ->
+                        authViewModel.loginWithDemoAccount(account) { _, landingRole ->
+                            navigateToLanding(landingRole)
+                        }
+                    },
                     backendNotice = {
                         DeventraBackendBanner(
                             onWentOnline = {
