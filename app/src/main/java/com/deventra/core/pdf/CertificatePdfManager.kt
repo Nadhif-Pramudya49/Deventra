@@ -311,8 +311,11 @@ object CertificatePdfManager {
         fileName: String,
         pdfDocument: PdfDocument
     ): Pair<Uri, String> {
-        val baseDir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: context.filesDir
-        val targetDir = File(baseDir, "Deventra").apply { mkdirs() }
+        val target = resolveLegacyTarget(
+            externalDocumentsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS),
+            filesDir = context.filesDir
+        )
+        val targetDir = target.dir.apply { mkdirs() }
         val outFile = File(targetDir, fileName)
         FileOutputStream(outFile).use { out ->
             pdfDocument.writeTo(out)
@@ -323,8 +326,21 @@ object CertificatePdfManager {
             "${context.packageName}.fileprovider",
             outFile
         )
-        return uri to "Documents/Deventra/$fileName"
+        return uri to "${target.displayDir}/$fileName"
     }
+
+    internal data class LegacyTarget(val dir: File, val displayDir: String)
+
+    /**
+     * Menentukan folder simpan PDF untuk API 24-28. Kedua lokasi harus berada di bawah root
+     * yang dideklarasikan di res/xml/file_paths.xml agar [FileProvider.getUriForFile] tidak gagal.
+     */
+    internal fun resolveLegacyTarget(externalDocumentsDir: File?, filesDir: File): LegacyTarget =
+        if (externalDocumentsDir != null) {
+            LegacyTarget(File(externalDocumentsDir, "Deventra"), "Documents/Deventra")
+        } else {
+            LegacyTarget(File(filesDir, "certificates"), "Penyimpanan internal aplikasi/certificates")
+        }
 
     private fun verifySavedPdf(
         context: Context,

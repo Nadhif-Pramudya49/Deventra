@@ -139,8 +139,17 @@ object DeventraCsvExporter {
         return fields.joinToString(",") { escapeCsvField(it) }
     }
 
+    /** Karakter awal yang membuat spreadsheet menafsirkan isian sebagai formula (CSV injection). */
+    private val FORMULA_TRIGGERS = charArrayOf('=', '+', '-', '@', '\t')
+
     internal fun escapeCsvField(value: String): String {
-        val sanitized = value.replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ')
+        val singleLine = value.replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ')
+        // "-" tunggal (placeholder) aman; selain itu netralkan dengan apostrof di depan.
+        val sanitized = if (singleLine.length > 1 && singleLine[0] in FORMULA_TRIGGERS) {
+            "'$singleLine"
+        } else {
+            singleLine
+        }
         val needsQuotes = sanitized.contains(',') || sanitized.contains('"') || sanitized.startsWith(' ') || sanitized.endsWith(' ')
         return if (needsQuotes) {
             "\"${sanitized.replace("\"", "\"\"")}\""
