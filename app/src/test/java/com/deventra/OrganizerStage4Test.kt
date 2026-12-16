@@ -8,6 +8,7 @@ import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventPublishStatus
 import com.deventra.data.model.OrganizerEventFormInput
 import com.deventra.data.model.TicketStatus
+import com.deventra.data.repository.LocalAdminRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
@@ -28,11 +29,13 @@ class OrganizerStage4Test {
         LocalSessionRepository.resetForTest()
         ParticipantEventRepository.resetForTest()
         LocalOrganizerEventRepository.resetForTest()
+        LocalAdminRepository.resetForTest()
         LocalSessionRepository.login(DemoAccounts.panitiaTerverifikasi.email, "panitia123")
     }
 
     @After
     fun tearDown() {
+        LocalAdminRepository.resetForTest()
         LocalOrganizerEventRepository.resetForTest()
         ParticipantEventRepository.resetForTest()
         LocalSessionRepository.resetForTest()
@@ -115,14 +118,27 @@ class OrganizerStage4Test {
             LocalOrganizerEventRepository.getEventById(draftId!!)?.publishStatus
         )
 
-        // Edit & publikasikan -> muncul di katalog Peserta
+        // Edit & ajukan publikasi -> masuk antrean MENUNGGU_TINJAUAN (belum tembus ke Peserta sebelum Admin setujui)
         buatVm.loadForEdit(draftId!!)
         buatVm.onQuotaChange("150")
         buatVm.submit(publishDirectly = true) {}
 
+        val submitted = LocalOrganizerEventRepository.getEventById(draftId!!)
+        assertNotNull(submitted)
+        assertEquals(150, submitted?.totalQuota)
+        assertEquals(EventPublishStatus.MENUNGGU_TINJAUAN, submitted?.publishStatus)
+        assertTrue(ParticipantEventRepository.events.value.none { it.id == draftId })
+
+        // Admin menyetujui -> status DIPUBLIKASIKAN dan tampil di katalog Peserta
+        LocalSessionRepository.login(DemoAccounts.admin.email, "admin123")
+        val approveResult = LocalAdminRepository.approveEvent(
+            eventId = draftId!!,
+            admin = LocalSessionRepository.currentUser.value
+        )
+        assertTrue(approveResult.isSuccess)
+
         val published = ParticipantEventRepository.getEventById(draftId!!)
         assertNotNull(published)
-        assertEquals(150, published?.totalQuota)
         assertEquals(EventPublishStatus.DIPUBLIKASIKAN, published?.publishStatus)
     }
 

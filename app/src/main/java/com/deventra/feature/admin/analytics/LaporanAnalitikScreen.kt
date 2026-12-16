@@ -1,5 +1,6 @@
 package com.deventra.feature.admin.analytics
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -21,12 +22,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material.icons.outlined.ConfirmationNumber
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material.icons.rounded.Assessment
+import androidx.compose.material.icons.rounded.ConfirmationNumber
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
@@ -39,13 +40,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.AdminAuditLogRowCard
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldButton
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
-import com.deventra.core.components.DeventraPrimaryButton
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerKpiStatCard
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -55,13 +61,16 @@ import com.deventra.core.designsystem.DeventraThemeTokens
 fun LaporanAnalitikScreen(
     uiState: LaporanAnalitikUiState,
     onAuditFilterSelected: (AuditFilterType) -> Unit,
-    onExportReportClick: () -> Unit,
+    onExportReportClick: (Context) -> Unit,
     onClearExportMessage: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val spacing = DeventraThemeTokens.spacing
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(uiState.exportMessage) {
         uiState.exportMessage?.let {
@@ -78,9 +87,9 @@ fun LaporanAnalitikScreen(
             DeventraNavyTopBar(
                 title = "Laporan & Analitik",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Download,
+                trailingIcon = Icons.Rounded.Download,
                 trailingContentDescription = "Ekspor Laporan",
-                onTrailingClick = onExportReportClick
+                onTrailingClick = { onExportReportClick(context) }
             )
         }
     ) { innerPadding ->
@@ -92,24 +101,11 @@ fun LaporanAnalitikScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = spacing.margin),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    DeventraStatusBadge(
-                        text = "6 Bulan Terakhir",
-                        containerColor = DeventraColors.SurfaceContainerLowest,
-                        contentColor = DeventraColors.DeepNavy
-                    )
-                    Text(
-                        text = "Semester Aktif UII",
-                        style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant
-                    )
-                }
+                DeventraGoldAccentSectionHeader(
+                    title = "Analitik Platform",
+                    badgeText = "6 Bulan Terakhir",
+                    modifier = Modifier.padding(horizontal = spacing.margin)
+                )
             }
 
             item {
@@ -122,13 +118,13 @@ fun LaporanAnalitikScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.Group,
+                            icon = Icons.Rounded.Group,
                             value = uiState.totalUsers.toString(),
                             label = "Total Pengguna",
                             modifier = Modifier.weight(1f)
                         )
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.EventAvailable,
+                            icon = Icons.Rounded.EventAvailable,
                             value = uiState.totalEvents.toString(),
                             label = "Total Acara",
                             modifier = Modifier.weight(1f)
@@ -139,18 +135,18 @@ fun LaporanAnalitikScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.ConfirmationNumber,
+                            icon = Icons.Rounded.ConfirmationNumber,
                             value = uiState.totalRegistrations.toString(),
                             label = "Total Pendaftaran",
                             modifier = Modifier.weight(1f)
                         )
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.Verified,
+                            icon = Icons.Rounded.Verified,
                             value = uiState.averageAttendancePercent,
                             label = "Rata-rata Kehadiran",
                             modifier = Modifier.weight(1f),
-                            iconTint = DeventraColors.OnTertiaryFixedVariant,
-                            iconContainerColor = DeventraColors.TertiaryFixed
+                            iconTint = DeventraColors.NavyDeep,
+                            iconContainerColor = DeventraColors.GoldCream
                         )
                     }
                 }
@@ -174,11 +170,11 @@ fun LaporanAnalitikScreen(
                     Text(
                         text = "Tren Publikasi & Pendaftaran",
                         style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy
+                        color = DeventraColors.NavyDeep
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        LegendChip(color = DeventraColors.DeepNavy, label = "Publikasi Acara")
-                        LegendChip(color = DeventraColors.MutedGoldAccent, label = "Pendaftaran")
+                        LegendChip(color = DeventraColors.NavyDeep, label = "Publikasi Acara")
+                        LegendChip(color = DeventraColors.GoldMuted, label = "Pendaftaran")
                     }
                     Row(
                         modifier = Modifier
@@ -203,14 +199,14 @@ fun LaporanAnalitikScreen(
                                             .width(10.dp)
                                             .fillMaxHeight(bar.publishedRatio)
                                             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                            .background(DeventraColors.DeepNavy)
+                                            .background(DeventraColors.NavyDeep)
                                     )
                                     Box(
                                         modifier = Modifier
                                             .width(10.dp)
                                             .fillMaxHeight(bar.registrationRatio)
                                             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                            .background(DeventraColors.MutedGoldAccent)
+                                            .background(DeventraColors.GoldMuted)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -243,7 +239,7 @@ fun LaporanAnalitikScreen(
                     Text(
                         text = "Kategori Terpopuler",
                         style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy
+                        color = DeventraColors.NavyDeep
                     )
                     uiState.popularCategories.forEachIndexed { idx, cat ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -259,7 +255,7 @@ fun LaporanAnalitikScreen(
                                 Text(
                                     text = "${cat.percentage}%",
                                     style = DeventraThemeTokens.typography.labelMd,
-                                    color = DeventraColors.DeepNavy
+                                    color = DeventraColors.NavyDeep
                                 )
                             }
                             LinearProgressIndicator(
@@ -268,7 +264,7 @@ fun LaporanAnalitikScreen(
                                     .fillMaxWidth()
                                     .height(7.dp)
                                     .clip(DeventraShapes.Pill),
-                                color = if (idx % 2 == 0) DeventraColors.DeepNavy else DeventraColors.MutedGoldAccent,
+                                color = if (idx % 2 == 0) DeventraColors.NavyDeep else DeventraColors.GoldMuted,
                                 trackColor = DeventraColors.SurfaceContainer
                             )
                         }
@@ -299,12 +295,12 @@ fun LaporanAnalitikScreen(
                         Text(
                             text = "Panitia & Organisasi Teraktif",
                             style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
+                            color = DeventraColors.NavyDeep
                         )
                         Icon(
-                            imageVector = Icons.Outlined.Assessment,
+                            imageVector = Icons.Rounded.Assessment,
                             contentDescription = null,
-                            tint = DeventraColors.MutedGoldAccent,
+                            tint = DeventraColors.GoldMuted,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -319,14 +315,14 @@ fun LaporanAnalitikScreen(
                                     .size(30.dp)
                                     .clip(DeventraShapes.Small)
                                     .background(
-                                        if (org.rank == 1) DeventraColors.PrimaryFixed else DeventraColors.SurfaceContainer
+                                        if (org.rank == 1) DeventraColors.GoldCream else DeventraColors.SurfaceContainer
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = org.rank.toString(),
                                     style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
-                                    color = DeventraColors.DeepNavy
+                                    color = DeventraColors.NavyDeep
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
@@ -341,21 +337,16 @@ fun LaporanAnalitikScreen(
                                     color = DeventraColors.OnSurfaceVariant
                                 )
                             }
-                            DeventraStatusBadge(
-                                text = org.attendanceRateText,
-                                containerColor = DeventraColors.PrimaryFixed,
-                                contentColor = DeventraColors.DeepNavy
-                            )
+                            DeventraGoldHighlightBadge(text = org.attendanceRateText)
                         }
                     }
                 }
             }
 
             item {
-                Text(
-                    text = "Riwayat Aktivitas & Audit Admin",
-                    style = DeventraThemeTokens.typography.h2,
-                    color = DeventraColors.DeepNavy,
+                DeventraGoldAccentSectionHeader(
+                    title = "Riwayat & Audit Admin",
+                    badgeText = "${uiState.auditLogs.size} log",
                     modifier = Modifier.padding(horizontal = spacing.margin)
                 )
             }
@@ -386,11 +377,33 @@ fun LaporanAnalitikScreen(
             }
 
             item {
-                Column(modifier = Modifier.padding(horizontal = spacing.margin)) {
-                    DeventraPrimaryButton(
-                        text = "Ekspor Laporan Ringkas",
-                        leadingIcon = Icons.Outlined.Download,
-                        onClick = onExportReportClick
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = spacing.margin)
+                        .clip(DeventraShapes.Card)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
+                        )
+                        .padding(spacing.spaceMd),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Unduh Rekapitulasi Audit & Analitik",
+                        style = DeventraThemeTokens.typography.h3,
+                        color = Color.White
+                    )
+                    Text(
+                        text = "Ekspor laporan metrik semester aktif dan catatan tindakan administrator ke format CSV.",
+                        style = DeventraThemeTokens.typography.caption,
+                        color = Color.White.copy(alpha = 0.85f)
+                    )
+                    DeventraGoldButton(
+                        text = "Ekspor Laporan Audit (CSV)",
+                        leadingIcon = Icons.Rounded.Download,
+                        onClick = { onExportReportClick(context) }
                     )
                 }
             }

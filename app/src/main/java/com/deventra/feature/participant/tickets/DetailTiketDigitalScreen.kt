@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,19 +37,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCrestLogo
+import com.deventra.core.components.DeventraGoldHighlightBadge
+import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraQrCodeView
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraSemanticBadge
-import com.deventra.core.components.DeventraWhiteBackTopBar
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.core.share.DeventraShareHelper
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.TicketStatus
 import kotlinx.coroutines.launch
@@ -66,7 +72,10 @@ fun DetailTiketDigitalScreen(
     val spacing = DeventraThemeTokens.spacing
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
     var showCancelDialog by remember { mutableStateOf(false) }
+
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(feedbackMessage) {
         if (!feedbackMessage.isNullOrBlank()) {
@@ -80,13 +89,28 @@ fun DetailTiketDigitalScreen(
         containerColor = DeventraColors.Background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            DeventraWhiteBackTopBar(
+            DeventraNavyTopBar(
                 title = "Detail Tiket Digital",
                 onBackClick = onBackClick,
                 onShareClick = {
-                    val code = ticket?.ticketCode ?: "-"
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar("Detail tiket #$code siap dibagikan")
+                    val active = ticket ?: return@DeventraNavyTopBar
+                    val shareBody = buildString {
+                        appendLine("Tiket Deventra #${active.ticketCode}")
+                        appendLine("Acara: ${active.eventTitle}")
+                        appendLine("Jadwal: ${active.eventDateTime}")
+                        appendLine("Lokasi: ${active.eventLocation}")
+                        append("Status: ${active.status.label}")
+                    }
+                    val launched = DeventraShareHelper.sharePlainText(
+                        context = context,
+                        chooserTitle = "Bagikan Tiket",
+                        subject = "Tiket ${active.eventTitle}",
+                        text = shareBody
+                    )
+                    if (!launched) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Tidak ditemukan aplikasi berbagi di perangkat ini.")
+                        }
                     }
                 }
             )
@@ -137,7 +161,11 @@ fun DetailTiketDigitalScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(DeventraColors.DeepNavy)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                                )
+                            )
                             .padding(horizontal = spacing.spaceMd, vertical = 14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -146,21 +174,17 @@ fun DetailTiketDigitalScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            DeventraCrestLogo(size = 24.dp)
+                            DeventraCrestLogo(size = 24.dp, onDarkSurface = true)
                             Text(
                                 text = "DEVENTRA • E-TIKET UII",
                                 style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
-                                color = DeventraColors.OnPrimary
+                                color = Color.White
                             )
                         }
-                        Text(
-                            text = ticket.eventCategory.label,
-                            style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.TertiaryFixed
-                        )
+                        DeventraGoldHighlightBadge(text = ticket.eventCategory.label)
                     }
 
-                    // Bagian Atas Perforasi: Kode QR Unik
+                    // Bagian Atas Perforasi: Kode QR Unik (latar putih bersih kontras tinggi)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -176,7 +200,7 @@ fun DetailTiketDigitalScreen(
                         Text(
                             text = "#${ticket.ticketCode}",
                             style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
-                            color = DeventraColors.DeepNavy
+                            color = DeventraColors.NavyDeep
                         )
 
                         DeventraSemanticBadge(
@@ -201,7 +225,7 @@ fun DetailTiketDigitalScreen(
                         Text(
                             text = ticket.eventTitle,
                             style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
+                            color = DeventraColors.NavyDeep
                         )
                         Text(
                             text = ticket.organizer,
@@ -227,7 +251,7 @@ fun DetailTiketDigitalScreen(
                         .background(DeventraColors.InfoContainer)
                         .border(
                             width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.Info.copy(alpha = 0.35f),
+                            color = DeventraColors.NavyDeep.copy(alpha = 0.22f),
                             shape = DeventraShapes.Card
                         )
                         .padding(spacing.spaceMd),
@@ -235,9 +259,9 @@ fun DetailTiketDigitalScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Info,
+                        imageVector = Icons.Rounded.Info,
                         contentDescription = null,
-                        tint = DeventraColors.Info,
+                        tint = DeventraColors.NavyDeep,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(

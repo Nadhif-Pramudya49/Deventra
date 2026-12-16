@@ -24,14 +24,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.FlashOff
-import androidx.compose.material.icons.outlined.FlashOn
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.QrCodeScanner
-import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.FlashOff
+import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,10 +64,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -100,6 +102,11 @@ fun PemindaiQrScreen(
     var manualTicketInput by remember { mutableStateOf("") }
     var hasDispatchedScan by remember { mutableStateOf(false) }
 
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -131,9 +138,9 @@ fun PemindaiQrScreen(
                 title = "Pemindai QR Presensi",
                 onBackClick = onBackClick,
                 trailingIcon = if (uiState.isTorchEnabled) {
-                    Icons.Outlined.FlashOn
+                    Icons.Rounded.FlashOn
                 } else {
-                    Icons.Outlined.FlashOff
+                    Icons.Rounded.FlashOff
                 },
                 trailingContentDescription = "Lampu Kilat",
                 onTrailingClick = onToggleTorch
@@ -159,7 +166,7 @@ fun PemindaiQrScreen(
                         Text(
                             text = "Verifikasi Manual",
                             style = DeventraThemeTokens.typography.labelLg,
-                            color = DeventraColors.DeepNavy
+                            color = DeventraColors.NavyDeep
                         )
                         Text(
                             text = "Alternatif",
@@ -170,7 +177,7 @@ fun PemindaiQrScreen(
 
                     DeventraSecondaryButton(
                         text = "Masukkan ID Tiket Manual",
-                        leadingIcon = Icons.Outlined.Keyboard,
+                        leadingIcon = Icons.Rounded.Keyboard,
                         onClick = { showManualDialog = true }
                     )
 
@@ -180,10 +187,10 @@ fun PemindaiQrScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.WbSunny,
+                            imageVector = Icons.Rounded.WbSunny,
                             contentDescription = null,
                             tint = DeventraColors.OnSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.size(6.dp))
                         Text(
@@ -219,16 +226,14 @@ fun PemindaiQrScreen(
                     Text(
                         text = uiState.activeEvent.title,
                         style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy,
+                        color = DeventraColors.NavyDeep,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
                 Spacer(modifier = Modifier.size(10.dp))
-                DeventraStatusBadge(
-                    text = "${uiState.checkedInCount} / ${uiState.registeredCount} Presensi",
-                    containerColor = DeventraColors.PrimaryFixed,
-                    contentColor = DeventraColors.DeepNavy
+                DeventraGoldHighlightBadge(
+                    text = "${uiState.checkedInCount} / ${uiState.registeredCount} Presensi"
                 )
             }
             HorizontalDivider(color = DeventraColors.OutlineVariant)
@@ -299,11 +304,11 @@ fun PemindaiQrScreen(
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // Overlay Viewfinder
+                    // Overlay Viewfinder Muted Gold (minimalis agar QR tetap mudah dipindai)
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.35f)),
+                            .background(Color.Black.copy(alpha = 0.30f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(
@@ -316,9 +321,9 @@ fun PemindaiQrScreen(
                             ) {
                                 QrViewfinderOverlay(modifier = Modifier.fillMaxSize())
                                 Icon(
-                                    imageVector = Icons.Outlined.QrCodeScanner,
+                                    imageVector = Icons.Rounded.QrCodeScanner,
                                     contentDescription = null,
-                                    tint = Color.White.copy(alpha = 0.55f),
+                                    tint = Color.White.copy(alpha = 0.45f),
                                     modifier = Modifier.size(44.dp)
                                 )
                             }
@@ -349,16 +354,24 @@ fun PemindaiQrScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CameraAlt,
-                            contentDescription = null,
-                            tint = DeventraColors.DeepNavy,
-                            modifier = Modifier.size(40.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(CircleShape)
+                                .background(DeventraColors.GoldCream),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CameraAlt,
+                                contentDescription = null,
+                                tint = DeventraColors.NavyDeep,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
                         Text(
                             text = "Izin Kamera Diperlukan",
                             style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy,
+                            color = DeventraColors.NavyDeep,
                             textAlign = TextAlign.Center
                         )
                         Text(
@@ -421,7 +434,7 @@ fun PemindaiQrScreen(
                 ) {
                     Text(
                         text = "Validasi Tiket",
-                        color = DeventraColors.DeepNavy,
+                        color = DeventraColors.NavyDeep,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -435,7 +448,7 @@ private fun QrViewfinderOverlay(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val stroke = 4.dp.toPx()
         val cornerLen = 34.dp.toPx()
-        val gold = DeventraColors.MutedGoldAccent
+        val gold = DeventraColors.GoldMuted
         val w = size.width
         val h = size.height
 

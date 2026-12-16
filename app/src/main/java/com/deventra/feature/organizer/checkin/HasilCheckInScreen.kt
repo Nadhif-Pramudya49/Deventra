@@ -16,11 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.QrCodeScanner
-import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -29,14 +29,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraSemanticBadge
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -51,9 +55,15 @@ fun HasilCheckInScreen(
     onBackToManageEventClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotifications: Boolean = false
 ) {
     val spacing = DeventraThemeTokens.spacing
+
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -62,9 +72,10 @@ fun HasilCheckInScreen(
             DeventraNavyTopBar(
                 title = "Hasil Presensi",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Notifications,
+                trailingIcon = Icons.Rounded.Notifications,
                 trailingContentDescription = "Notifikasi",
-                onTrailingClick = onNotificationClick
+                onTrailingClick = onNotificationClick,
+                showTrailingBadge = hasUnreadNotifications
             )
         }
     ) { innerPadding ->
@@ -85,31 +96,31 @@ fun HasilCheckInScreen(
             } else {
                 val (icon, iconBg, iconTint, tone, badgeText) = when (result.type) {
                     CheckInResultType.BERHASIL -> Quintuple(
-                        Icons.Outlined.CheckCircle,
-                        DeventraColors.PrimaryFixed,
-                        DeventraColors.DeepNavy,
-                        SemanticTone.INFO,
+                        Icons.Rounded.CheckCircle,
+                        DeventraColors.SuccessContainer,
+                        DeventraColors.Success,
+                        SemanticTone.SUCCESS,
                         "Sudah Check-in"
                     )
                     CheckInResultType.SUDAH_CHECK_IN -> Quintuple(
-                        Icons.Outlined.WarningAmber,
-                        DeventraColors.TertiaryFixed,
-                        DeventraColors.OnTertiaryFixedVariant,
+                        Icons.Rounded.WarningAmber,
+                        DeventraColors.WarningContainer,
+                        DeventraColors.Warning,
                         SemanticTone.WARNING,
                         "Duplikat"
                     )
                     CheckInResultType.ACARA_TIDAK_COCOK,
                     CheckInResultType.TIKET_DIBATALKAN,
                     CheckInResultType.TIDAK_VALID -> Quintuple(
-                        Icons.Outlined.Cancel,
+                        Icons.Rounded.Cancel,
                         DeventraColors.ErrorContainer,
-                        DeventraColors.OnErrorContainer,
+                        DeventraColors.Error,
                         SemanticTone.ERROR,
                         "Ditolak"
                     )
                 }
 
-                // Kartu Hasil Presensi Utama
+                // Kartu Hasil Presensi Utama (permukaan putih bersih + warna status semantik tegas)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -142,7 +153,7 @@ fun HasilCheckInScreen(
                     Text(
                         text = result.title,
                         style = DeventraThemeTokens.typography.h1,
-                        color = DeventraColors.DeepNavy,
+                        color = DeventraColors.NavyDeep,
                         textAlign = TextAlign.Center
                     )
 
@@ -170,11 +181,7 @@ fun HasilCheckInScreen(
                                 style = DeventraThemeTokens.typography.bodyMd,
                                 color = DeventraColors.OnSurfaceVariant
                             )
-                            DeventraStatusBadge(
-                                text = "#${ticket.ticketCode}",
-                                containerColor = DeventraColors.SurfaceContainerLow,
-                                contentColor = DeventraColors.DeepNavy
-                            )
+                            DeventraGoldHighlightBadge(text = "#${ticket.ticketCode}")
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -211,7 +218,7 @@ fun HasilCheckInScreen(
 
             DeventraPrimaryButton(
                 text = "Pindai Tiket Berikutnya",
-                leadingIcon = Icons.Outlined.QrCodeScanner,
+                leadingIcon = Icons.Rounded.QrCodeScanner,
                 onClick = onScanNextClick
             )
 
@@ -220,16 +227,12 @@ fun HasilCheckInScreen(
                 onClick = onBackToManageEventClick
             )
 
-            Text(
-                text = "Panduan Status Validasi",
-                style = DeventraThemeTokens.typography.labelMd,
-                color = DeventraColors.OnSurfaceVariant
-            )
+            DeventraGoldAccentSectionHeader(title = "Panduan Status Validasi")
 
             StatusReferenceCard(
-                icon = Icons.Outlined.Cancel,
+                icon = Icons.Rounded.Cancel,
                 iconBg = DeventraColors.ErrorContainer,
-                iconTint = DeventraColors.OnErrorContainer,
+                iconTint = DeventraColors.Error,
                 title = "Tiket Tidak Valid",
                 subtitle = "Kode QR tidak dikenali atau tidak terdaftar pada acara ini.",
                 badgeText = "Ditolak",
@@ -237,9 +240,9 @@ fun HasilCheckInScreen(
             )
 
             StatusReferenceCard(
-                icon = Icons.Outlined.WarningAmber,
-                iconBg = DeventraColors.TertiaryFixed,
-                iconTint = DeventraColors.OnTertiaryFixedVariant,
+                icon = Icons.Rounded.WarningAmber,
+                iconBg = DeventraColors.WarningContainer,
+                iconTint = DeventraColors.Warning,
                 title = "Tiket Sudah Digunakan",
                 subtitle = "Peserta sudah tercatat hadir sebelumnya (cegah check-in ganda).",
                 badgeText = "Duplikat",
@@ -277,9 +280,9 @@ private fun CheckInKvRow(label: String, value: String) {
 
 @Composable
 private fun StatusReferenceCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    iconBg: androidx.compose.ui.graphics.Color,
-    iconTint: androidx.compose.ui.graphics.Color,
+    icon: ImageVector,
+    iconBg: Color,
+    iconTint: Color,
     title: String,
     subtitle: String,
     badgeText: String,
@@ -301,7 +304,7 @@ private fun StatusReferenceCard(
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(38.dp)
                 .clip(CircleShape)
                 .background(iconBg),
             contentAlignment = Alignment.Center
@@ -310,7 +313,7 @@ private fun StatusReferenceCard(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
         Column(modifier = Modifier.weight(1f)) {

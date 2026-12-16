@@ -16,7 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,7 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,10 +42,12 @@ import androidx.compose.ui.unit.dp
 import com.deventra.core.components.AdminNavTab
 import com.deventra.core.components.DeventraAdminBottomBar
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.ParticipantInitialAvatar
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
@@ -66,10 +72,14 @@ fun ManajemenPenggunaScreen(
     onNotificationClick: () -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (AdminNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotifications: Boolean = false
 ) {
     val spacing = DeventraThemeTokens.spacing
     val snackbarHostState = remember { SnackbarHostState() }
+    var pendingStatusToggleUser by remember { mutableStateOf<UserAccount?>(null) }
+    var pendingOrganizerToggleUser by remember { mutableStateOf<UserAccount?>(null) }
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(uiState.feedbackMessage) {
         uiState.feedbackMessage?.let {
@@ -86,9 +96,10 @@ fun ManajemenPenggunaScreen(
             DeventraNavyTopBar(
                 title = "Manajemen Pengguna",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Notifications,
+                trailingIcon = Icons.Rounded.Notifications,
                 trailingContentDescription = "Notifikasi",
-                onTrailingClick = onNotificationClick
+                onTrailingClick = onNotificationClick,
+                showTrailingBadge = hasUnreadNotifications
             )
         },
         bottomBar = {
@@ -105,6 +116,15 @@ fun ManajemenPenggunaScreen(
             contentPadding = PaddingValues(vertical = spacing.margin),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
+            item {
+                DeventraGoldAccentSectionHeader(
+                    title = "Direktori Pengguna",
+                    badgeText = "${uiState.users.size} Akun",
+                    badgeIcon = Icons.Rounded.Group,
+                    modifier = Modifier.padding(horizontal = spacing.margin)
+                )
+            }
+
             item {
                 Row(
                     modifier = Modifier
@@ -143,6 +163,15 @@ fun ManajemenPenggunaScreen(
             }
 
             item {
+                DeventraGoldAccentSectionHeader(
+                    title = "Direktori Pengguna",
+                    badgeText = "${uiState.users.size} Akun",
+                    badgeIcon = Icons.Rounded.Group,
+                    modifier = Modifier.padding(horizontal = spacing.margin)
+                )
+            }
+
+            item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -158,6 +187,15 @@ fun ManajemenPenggunaScreen(
                         )
                     }
                 }
+            }
+
+            item {
+                DeventraGoldAccentSectionHeader(
+                    title = "Direktori Pengguna",
+                    badgeText = "${uiState.users.size} Akun",
+                    badgeIcon = Icons.Rounded.Group,
+                    modifier = Modifier.padding(horizontal = spacing.margin)
+                )
             }
 
             item {
@@ -248,8 +286,13 @@ fun ManajemenPenggunaScreen(
                         color = DeventraColors.OnSurfaceVariant
                     )
                     HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.6f))
+                    val roleDisplay = when {
+                        selectedUser.role == UserRole.ADMIN -> "Administrator"
+                        isVerifiedOrganizer -> "Panitia Terverifikasi"
+                        else -> "Peserta"
+                    }
                     Text(
-                        text = "Peran Akun: ${selectedUser.role.name} • Status Akun: ${selectedUser.accountStatus.label}",
+                        text = "Peran Akun: $roleDisplay • Status Akun: ${selectedUser.accountStatus.label}",
                         style = DeventraThemeTokens.typography.labelMd,
                         color = DeventraColors.DeepNavy
                     )
@@ -263,7 +306,7 @@ fun ManajemenPenggunaScreen(
 
                     if (selectedUser.role != UserRole.ADMIN) {
                         Button(
-                            onClick = { onToggleOrganizerAccess(selectedUser) },
+                            onClick = { pendingOrganizerToggleUser = selectedUser },
                             modifier = Modifier.fillMaxWidth(),
                             shape = DeventraShapes.Control,
                             colors = ButtonDefaults.buttonColors(
@@ -281,7 +324,7 @@ fun ManajemenPenggunaScreen(
                             )
                         }
                         OutlinedButton(
-                            onClick = { onToggleUserStatus(selectedUser) },
+                            onClick = { pendingStatusToggleUser = selectedUser },
                             modifier = Modifier.fillMaxWidth(),
                             shape = DeventraShapes.Control
                         ) {
@@ -311,6 +354,107 @@ fun ManajemenPenggunaScreen(
             confirmButton = {
                 TextButton(onClick = onCloseUserDetail) {
                     Text("Tutup", color = DeventraColors.DeepNavy)
+                }
+            }
+        )
+    }
+
+    val confirmStatusUser = pendingStatusToggleUser
+    if (confirmStatusUser != null) {
+        val willDeactivate = confirmStatusUser.accountStatus == UserAccountStatus.AKTIF
+        AlertDialog(
+            onDismissRequest = { pendingStatusToggleUser = null },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            title = {
+                Text(
+                    text = if (willDeactivate) "Nonaktifkan Akun Pengguna?" else "Aktifkan Kembali Akun?",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.DeepNavy
+                )
+            },
+            text = {
+                Text(
+                    text = if (willDeactivate) {
+                        "Akun ${confirmStatusUser.name} (${confirmStatusUser.email}) tidak akan dapat masuk ke Deventra hingga diaktifkan kembali."
+                    } else {
+                        "Akun ${confirmStatusUser.name} akan kembali memiliki akses masuk ke Deventra."
+                    },
+                    style = DeventraThemeTokens.typography.bodyMd,
+                    color = DeventraColors.OnSurfaceVariant
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingStatusToggleUser = null }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingStatusToggleUser = null
+                        onToggleUserStatus(confirmStatusUser)
+                    },
+                    shape = DeventraShapes.Control,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (willDeactivate) DeventraColors.Error else DeventraColors.DeepNavy,
+                        contentColor = DeventraColors.OnPrimary
+                    )
+                ) {
+                    Text(
+                        text = if (willDeactivate) "Ya, Nonaktifkan" else "Ya, Aktifkan",
+                        style = DeventraThemeTokens.typography.labelMd
+                    )
+                }
+            }
+        )
+    }
+
+    val confirmOrgUser = pendingOrganizerToggleUser
+    if (confirmOrgUser != null) {
+        val currentlyOrg = confirmOrgUser.role == UserRole.PANITIA ||
+            confirmOrgUser.organizerStatus == OrganizerVerificationStatus.TERVERIFIKASI
+        AlertDialog(
+            onDismissRequest = { pendingOrganizerToggleUser = null },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            title = {
+                Text(
+                    text = if (currentlyOrg) "Cabut Izin Panitia?" else "Aktifkan Izin Panitia?",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.DeepNavy
+                )
+            },
+            text = {
+                Text(
+                    text = if (currentlyOrg) {
+                        "${confirmOrgUser.name} akan kehilangan akses Mode Panitia dan kembali ke peran Peserta."
+                    } else {
+                        "${confirmOrgUser.name} akan memperoleh izin Mode Panitia Terverifikasi untuk mengelola acara UII."
+                    },
+                    style = DeventraThemeTokens.typography.bodyMd,
+                    color = DeventraColors.OnSurfaceVariant
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingOrganizerToggleUser = null }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingOrganizerToggleUser = null
+                        onToggleOrganizerAccess(confirmOrgUser)
+                    },
+                    shape = DeventraShapes.Control,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (currentlyOrg) DeventraColors.Error else DeventraColors.DeepNavy,
+                        contentColor = DeventraColors.OnPrimary
+                    )
+                ) {
+                    Text(
+                        text = if (currentlyOrg) "Ya, Cabut Izin" else "Ya, Aktifkan Izin",
+                        style = DeventraThemeTokens.typography.labelMd
+                    )
                 }
             }
         )

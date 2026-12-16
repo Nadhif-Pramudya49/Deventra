@@ -19,15 +19,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.HowToReg
-import androidx.compose.material.icons.outlined.PersonAdd
-import androidx.compose.material.icons.outlined.Verified
-import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.HowToReg
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -35,15 +35,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldButton
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraOrganizerBottomBar
 import com.deventra.core.components.DeventraOrganizerBrandTopBar
-import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraQuotaProgressBar
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerKpiStatCard
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.SectionHeader
@@ -66,6 +71,7 @@ fun RingkasanPanitiaScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
     val organizer = uiState.organizer
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -92,95 +98,60 @@ fun RingkasanPanitiaScreen(
             contentPadding = PaddingValues(vertical = spacing.spaceMd),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
-            // Greeting
+            // Hero Panitia Deep Navy (Greeting + Status Terverifikasi + CTA Gold)
             item {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = spacing.margin),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = "Halo, ${organizer.name}",
-                        style = DeventraThemeTokens.typography.display,
-                        color = DeventraColors.DeepNavy
-                    )
-                    Text(
-                        text = "Panel Panitia • ${organizer.organizationName ?: organizer.faculty}",
-                        style = DeventraThemeTokens.typography.bodyMd,
-                        color = DeventraColors.OnSurfaceVariant
-                    )
-                }
-            }
-
-            // Status Verifikasi Card
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
                         .padding(horizontal = spacing.margin)
                         .clip(DeventraShapes.Card)
-                        .background(DeventraColors.SurfaceContainerLowest)
-                        .border(
-                            width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.OutlineVariant,
-                            shape = DeventraShapes.Card
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
                         )
                         .padding(spacing.spaceMd),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(DeventraShapes.Control)
-                            .background(DeventraColors.TertiaryFixed),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Verified,
-                            contentDescription = null,
-                            tint = DeventraColors.OnTertiaryFixedVariant,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "Status Verifikasi",
-                                style = DeventraThemeTokens.typography.labelLg,
-                                color = DeventraColors.DeepNavy
+                                text = "Halo, ${organizer.name}",
+                                style = DeventraThemeTokens.typography.h1,
+                                color = Color.White
                             )
-                            DeventraStatusBadge(
-                                text = "Terverifikasi",
-                                containerColor = DeventraColors.TertiaryFixed,
-                                contentColor = DeventraColors.OnTertiaryFixedVariant
+                            Text(
+                                text = "Panel Panitia • ${organizer.organizationName ?: organizer.faculty}",
+                                style = DeventraThemeTokens.typography.bodyMd,
+                                color = DeventraColors.GoldCream
                             )
                         }
-                        Text(
-                            text = "Anda dapat mempublikasikan dan mengelola presensi acara secara langsung.",
-                            style = DeventraThemeTokens.typography.bodyMd,
-                            color = DeventraColors.OnSurfaceVariant
+                        Spacer(modifier = Modifier.width(8.dp))
+                        DeventraGoldHighlightBadge(
+                            text = "Terverifikasi",
+                            leadingIcon = Icons.Rounded.Verified
                         )
                     }
-                }
-            }
 
-            // Tombol Buat Acara
-            item {
-                DeventraPrimaryButton(
-                    text = "Buat Acara Baru",
-                    leadingIcon = Icons.Outlined.Add,
-                    onClick = onCreateEventClick,
-                    modifier = Modifier.padding(horizontal = spacing.margin)
-                )
+                    Text(
+                        text = "Anda dapat mempublikasikan dan mengelola presensi acara kampus secara langsung.",
+                        style = DeventraThemeTokens.typography.bodyMd,
+                        color = Color.White.copy(alpha = 0.86f)
+                    )
+
+                    DeventraGoldButton(
+                        text = "Buat Acara Baru",
+                        leadingIcon = Icons.Rounded.Add,
+                        onClick = onCreateEventClick
+                    )
+                }
             }
 
             // Ringkasan Statistik
@@ -191,23 +162,19 @@ fun RingkasanPanitiaScreen(
                         .padding(horizontal = spacing.margin),
                     verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                 ) {
-                    Text(
-                        text = "Ringkasan Statistik",
-                        style = DeventraThemeTokens.typography.h2,
-                        color = DeventraColors.OnSurface
-                    )
+                    DeventraGoldAccentSectionHeader(title = "Ringkasan Statistik")
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                     ) {
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.EventAvailable,
+                            icon = Icons.Rounded.EventAvailable,
                             value = uiState.totalEventsCreated.toString(),
                             label = "Total Acara Dibuat",
                             modifier = Modifier.weight(1f)
                         )
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.Groups,
+                            icon = Icons.Rounded.Groups,
                             value = uiState.totalRegisteredParticipants.toString(),
                             label = "Total Peserta Terdaftar",
                             modifier = Modifier.weight(1f)
@@ -241,9 +208,10 @@ fun RingkasanPanitiaScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.HowToReg,
+                                    imageVector = Icons.Rounded.HowToReg,
                                     contentDescription = null,
-                                    tint = DeventraColors.DeepNavy
+                                    tint = DeventraColors.NavyDeep,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                             Column {
@@ -255,7 +223,7 @@ fun RingkasanPanitiaScreen(
                                 Text(
                                     text = "${uiState.totalAttendanceCount} (${uiState.attendancePercentage}%)",
                                     style = DeventraThemeTokens.typography.h2,
-                                    color = DeventraColors.DeepNavy
+                                    color = DeventraColors.NavyDeep
                                 )
                             }
                         }
@@ -287,10 +255,8 @@ fun RingkasanPanitiaScreen(
 
             // Aktivitas Terbaru
             item {
-                Text(
-                    text = "Aktivitas Terbaru",
-                    style = DeventraThemeTokens.typography.h2,
-                    color = DeventraColors.OnSurface,
+                DeventraGoldAccentSectionHeader(
+                    title = "Aktivitas Terbaru",
                     modifier = Modifier.padding(horizontal = spacing.margin)
                 )
             }
@@ -345,7 +311,7 @@ private fun OrganizerUpcomingEventCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Icon(
-                    imageVector = Icons.Outlined.CalendarToday,
+                    imageVector = Icons.Rounded.CalendarToday,
                     contentDescription = null,
                     tint = DeventraColors.OnSurfaceVariant,
                     modifier = Modifier.size(15.dp)
@@ -361,10 +327,10 @@ private fun OrganizerUpcomingEventCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.Groups,
+                    imageVector = Icons.Rounded.Groups,
                     contentDescription = null,
                     tint = DeventraColors.OnSurfaceVariant,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
@@ -391,10 +357,10 @@ private fun OrganizerUpcomingEventCard(
                 color = DeventraColors.DeepNavy
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
-                tint = DeventraColors.DeepNavy,
-                modifier = Modifier.size(18.dp)
+                tint = DeventraColors.NavyDeep,
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -406,9 +372,9 @@ private fun OrganizerActivityRowCard(
     modifier: Modifier = Modifier
 ) {
     val icon = if (activity.isCertificateEvent) {
-        Icons.Outlined.WorkspacePremium
+        Icons.Rounded.WorkspacePremium
     } else {
-        Icons.Outlined.PersonAdd
+        Icons.Rounded.PersonAdd
     }
     val bg = if (activity.isCertificateEvent) {
         DeventraColors.TertiaryFixed

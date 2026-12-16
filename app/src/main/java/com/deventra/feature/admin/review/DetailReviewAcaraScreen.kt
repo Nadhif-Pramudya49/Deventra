@@ -13,15 +13,16 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -38,12 +39,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
@@ -64,6 +69,11 @@ fun DetailReviewAcaraScreen(
     val spacing = DeventraThemeTokens.spacing
     val event = uiState.event
     val snackbarHostState = remember { SnackbarHostState() }
+
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
 
     LaunchedEffect(uiState.feedbackMessage) {
         uiState.feedbackMessage?.let {
@@ -112,9 +122,9 @@ fun DetailReviewAcaraScreen(
                                 contentPadding = PaddingValues(horizontal = 8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Close,
+                                    imageVector = Icons.Rounded.Close,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(4.dp))
                                 Text(
@@ -130,15 +140,15 @@ fun DetailReviewAcaraScreen(
                                     .height(DeventraThemeTokens.dimensions.buttonHeight),
                                 shape = DeventraShapes.Control,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = DeventraColors.DeepNavy,
+                                    containerColor = DeventraColors.NavyDeep,
                                     contentColor = DeventraColors.OnPrimary
                                 ),
                                 contentPadding = PaddingValues(horizontal = 10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.CheckCircle,
+                                    imageVector = Icons.Rounded.CheckCircle,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(6.dp))
                                 Text(
@@ -178,7 +188,8 @@ fun DetailReviewAcaraScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .imePadding(),
                 contentPadding = PaddingValues(spacing.margin),
                 verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
             ) {
@@ -203,8 +214,8 @@ fun DetailReviewAcaraScreen(
                         ) {
                             DeventraStatusBadge(
                                 text = event.category.label,
-                                containerColor = DeventraColors.SurfaceContainerLowest,
-                                contentColor = DeventraColors.DeepNavy
+                                containerColor = DeventraColors.NavyDeep,
+                                contentColor = Color.White
                             )
                             DeventraSemanticBadge(text = statusLabel, tone = statusTone)
                         }
@@ -215,7 +226,7 @@ fun DetailReviewAcaraScreen(
                     Text(
                         text = event.title,
                         style = DeventraThemeTokens.typography.h1,
-                        color = DeventraColors.DeepNavy
+                        color = DeventraColors.NavyDeep
                     )
                 }
 
@@ -238,13 +249,14 @@ fun DetailReviewAcaraScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(DeventraShapes.Control)
-                                .background(DeventraColors.TertiaryFixed),
+                                .background(DeventraColors.GoldCream),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.VerifiedUser,
+                                imageVector = Icons.Rounded.VerifiedUser,
                                 contentDescription = null,
-                                tint = DeventraColors.OnTertiaryFixedVariant
+                                tint = DeventraColors.NavyDeep,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
@@ -267,11 +279,7 @@ fun DetailReviewAcaraScreen(
                                 }
                             )
                         }
-                        DeventraStatusBadge(
-                            text = "Admin",
-                            containerColor = DeventraColors.TertiaryFixed,
-                            contentColor = DeventraColors.OnTertiaryFixedVariant
-                        )
+                        DeventraGoldHighlightBadge(text = "Tinjauan Admin")
                     }
                 }
 
@@ -289,11 +297,7 @@ fun DetailReviewAcaraScreen(
                             .padding(spacing.spaceMd),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Jadwal, Lokasi & Kuota",
-                            style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
-                        )
+                        DeventraGoldAccentSectionHeader(title = "Jadwal, Lokasi & Kuota")
                         DetailKeyValue("Waktu Pelaksanaan", event.dateTime)
                         DetailKeyValue("Lokasi Kegiatan", event.location)
                         DetailKeyValue("Kuota Peserta", "${event.registeredCount} / ${event.totalQuota} Peserta")
@@ -316,11 +320,7 @@ fun DetailReviewAcaraScreen(
                             .padding(spacing.spaceMd),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = "Deskripsi Acara",
-                            style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
-                        )
+                        DeventraGoldAccentSectionHeader(title = "Deskripsi Acara")
                         Text(
                             text = event.description.ifBlank { "Belum ada deskripsi rinci yang disertakan." },
                             style = DeventraThemeTokens.typography.bodyMd,
@@ -344,11 +344,7 @@ fun DetailReviewAcaraScreen(
                                 .padding(spacing.spaceMd),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = "Riwayat Moderasi",
-                                style = DeventraThemeTokens.typography.h3,
-                                color = DeventraColors.DeepNavy
-                            )
+                            DeventraGoldAccentSectionHeader(title = "Riwayat Moderasi")
                             if (event.moderatedBy != null) {
                                 DetailKeyValue(
                                     "Dimoderasi Oleh",
@@ -382,7 +378,7 @@ fun DetailReviewAcaraScreen(
                                 onValueChange = onNotesChange,
                                 label = "Keputusan & Catatan Moderasi (Wajib diisi jika menolak)",
                                 placeholder = "Tuliskan alasan penolakan atau catatan verifikasi...",
-                                leadingIcon = Icons.Outlined.Description,
+                                leadingIcon = Icons.Rounded.Description,
                                 errorMessage = uiState.notesError,
                                 imeAction = ImeAction.Done
                             )

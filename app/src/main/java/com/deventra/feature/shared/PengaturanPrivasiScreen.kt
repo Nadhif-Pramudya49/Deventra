@@ -7,16 +7,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Recommend
-import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Recommend
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,8 +29,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsSwitchRow
@@ -53,6 +56,11 @@ fun PengaturanPrivasiScreen(
     val spacing = DeventraThemeTokens.spacing
     val prefs = uiState.prefs
 
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -67,13 +75,16 @@ fun PengaturanPrivasiScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(spacing.margin),
-            verticalArrangement = Arrangement.spacedBy(spacing.spaceLg)
+            verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
+            DeventraGoldAccentSectionHeader(title = "Privasi & Keamanan")
+
             SettingsGroupCard(title = "Kontrol Data & Visibilitas") {
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.Visibility,
+                    icon = Icons.Rounded.Visibility,
                     title = "Tampilkan Nama di Daftar Peserta",
                     subtitle = "Panitia acara dapat melihat nama dan NIM Anda saat presensi.",
                     checked = prefs.showInAttendeeList,
@@ -82,7 +93,7 @@ fun PengaturanPrivasiScreen(
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.History,
+                    icon = Icons.Rounded.History,
                     title = "Riwayat Keikutsertaan untuk Panitia",
                     subtitle = "Izinkan penyelenggara melihat rekam keikutsertaan acara terkait.",
                     checked = prefs.shareHistoryWithOrganizers,
@@ -91,7 +102,7 @@ fun PengaturanPrivasiScreen(
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.Recommend,
+                    icon = Icons.Rounded.Recommend,
                     title = "Rekomendasi Acara Personal",
                     subtitle = "Sesuaikan saran kegiatan kampus berdasarkan minat fakultas Anda.",
                     checked = prefs.personalizedRecommendations,
@@ -112,7 +123,7 @@ fun PengaturanPrivasiScreen(
                         onValueChange = onOldPasswordChange,
                         label = "Kata Sandi Saat Ini",
                         placeholder = "Masukkan kata sandi saat ini",
-                        leadingIcon = Icons.Outlined.Lock,
+                        leadingIcon = Icons.Rounded.Lock,
                         isPassword = true,
                         errorMessage = uiState.oldPasswordError,
                         keyboardType = KeyboardType.Password,
@@ -123,7 +134,7 @@ fun PengaturanPrivasiScreen(
                         onValueChange = onNewPasswordChange,
                         label = "Kata Sandi Baru",
                         placeholder = "Minimal 8 karakter",
-                        leadingIcon = Icons.Outlined.Lock,
+                        leadingIcon = Icons.Rounded.Lock,
                         isPassword = true,
                         errorMessage = uiState.newPasswordError,
                         keyboardType = KeyboardType.Password,
@@ -134,7 +145,7 @@ fun PengaturanPrivasiScreen(
                         onValueChange = onConfirmPasswordChange,
                         label = "Konfirmasi Kata Sandi Baru",
                         placeholder = "Ulangi kata sandi baru",
-                        leadingIcon = Icons.Outlined.Lock,
+                        leadingIcon = Icons.Rounded.Lock,
                         isPassword = true,
                         errorMessage = uiState.confirmPasswordError,
                         keyboardType = KeyboardType.Password,
@@ -154,10 +165,10 @@ fun PengaturanPrivasiScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.CheckCircle,
+                                imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = null,
                                 tint = DeventraColors.Success,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = uiState.passwordMessage,

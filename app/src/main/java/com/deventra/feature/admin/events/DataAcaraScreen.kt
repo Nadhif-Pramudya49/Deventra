@@ -11,20 +11,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.EventNote
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.PendingActions
-import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.automirrored.rounded.EventNote
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.PendingActions
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -37,13 +38,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerKpiStatCard
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
@@ -69,6 +74,8 @@ fun DataAcaraScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
 
+    DeventraStatusBarIconEffect(lightIcons = true)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -91,6 +98,10 @@ fun DataAcaraScreen(
                     modifier = Modifier.padding(horizontal = spacing.margin),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    DeventraGoldAccentSectionHeader(
+                        title = "Ringkasan Data Acara",
+                        badgeText = "${uiState.totalEvents} Acara"
+                    )
                     Text(
                         text = "Pantau seluruh acara akademik, organisasi, dan kemahasiswaan UII.",
                         style = DeventraThemeTokens.typography.bodyMd,
@@ -101,13 +112,13 @@ fun DataAcaraScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.EventNote,
+                            icon = Icons.AutoMirrored.Rounded.EventNote,
                             value = uiState.totalEvents.toString(),
                             label = "Total Acara Terdaftar",
                             modifier = Modifier.weight(1f)
                         )
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.CheckCircle,
+                            icon = Icons.Rounded.CheckCircle,
                             value = uiState.publishedEvents.toString(),
                             label = "Dipublikasikan",
                             modifier = Modifier.weight(1f),
@@ -120,7 +131,7 @@ fun DataAcaraScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.PendingActions,
+                            icon = Icons.Rounded.PendingActions,
                             value = uiState.pendingReviewEvents.toString(),
                             label = "Menunggu Tinjauan",
                             modifier = Modifier.weight(1f),
@@ -128,7 +139,7 @@ fun DataAcaraScreen(
                             iconContainerColor = DeventraColors.WarningContainer
                         )
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.Groups,
+                            icon = Icons.Rounded.Groups,
                             value = uiState.totalRegistrations.toString(),
                             label = "Total Partisipasi",
                             modifier = Modifier.weight(1f)
@@ -163,7 +174,7 @@ fun DataAcaraScreen(
                         ) {
                             TextButton(onClick = onResetFilters) {
                                 Icon(
-                                    imageVector = Icons.Outlined.RestartAlt,
+                                    imageVector = Icons.Rounded.RestartAlt,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -292,8 +303,8 @@ private fun AdminMobileEventDataCard(
         ) {
             DeventraStatusBadge(
                 text = event.category.label,
-                containerColor = DeventraColors.SurfaceContainer,
-                contentColor = DeventraColors.DeepNavy
+                containerColor = DeventraColors.PrimaryFixed,
+                contentColor = DeventraColors.NavyDeep
             )
             DeventraSemanticBadge(text = statusLabel, tone = statusTone)
         }
@@ -301,7 +312,7 @@ private fun AdminMobileEventDataCard(
         Text(
             text = event.title,
             style = DeventraThemeTokens.typography.h3,
-            color = DeventraColors.DeepNavy,
+            color = DeventraColors.NavyDeep,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -312,10 +323,10 @@ private fun AdminMobileEventDataCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Business,
+                    imageVector = Icons.Rounded.Business,
                     contentDescription = null,
                     tint = DeventraColors.Secondary,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = event.organizer,
@@ -328,10 +339,10 @@ private fun AdminMobileEventDataCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.CalendarToday,
+                    imageVector = Icons.Rounded.CalendarToday,
                     contentDescription = null,
-                    tint = DeventraColors.OnSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
+                    tint = DeventraColors.NavyDeep,
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = event.dateTime,
@@ -344,10 +355,10 @@ private fun AdminMobileEventDataCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.LocationOn,
+                    imageVector = Icons.Rounded.LocationOn,
                     contentDescription = null,
-                    tint = DeventraColors.OnSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
+                    tint = DeventraColors.NavyDeep,
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = event.location,
@@ -370,7 +381,7 @@ private fun AdminMobileEventDataCard(
                 Text(
                     text = "${event.registeredCount} / ${event.totalQuota}",
                     style = DeventraThemeTokens.typography.labelMd,
-                    color = DeventraColors.DeepNavy
+                    color = DeventraColors.NavyDeep
                 )
             }
             LinearProgressIndicator(
@@ -379,40 +390,47 @@ private fun AdminMobileEventDataCard(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(DeventraShapes.Pill),
-                color = DeventraColors.DeepNavy,
+                color = DeventraColors.NavyDeep,
                 trackColor = DeventraColors.SurfaceContainer
             )
         }
 
+        val isPendingReview = event.publishStatus == EventPublishStatus.MENUNGGU_TINJAUAN
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             OutlinedButton(
                 onClick = onDetailClick,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
                 shape = DeventraShapes.Control,
-                contentPadding = PaddingValues(vertical = 8.dp)
+                contentPadding = PaddingValues(vertical = 10.dp)
             ) {
-                Text("Lihat Detail", style = DeventraThemeTokens.typography.labelMd)
+                Text(
+                    text = "Lihat Detail",
+                    style = DeventraThemeTokens.typography.labelMd,
+                    color = DeventraColors.NavyDeep
+                )
             }
             Button(
                 onClick = onDetailClick,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
                 shape = DeventraShapes.Control,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = DeventraColors.DeepNavy,
-                    contentColor = DeventraColors.OnPrimary
+                    containerColor = if (isPendingReview) DeventraColors.GoldMuted else DeventraColors.NavyDeep,
+                    contentColor = if (isPendingReview) DeventraColors.NavyDeep else Color.White
                 ),
-                contentPadding = PaddingValues(vertical = 8.dp)
+                contentPadding = PaddingValues(vertical = 10.dp)
             ) {
                 Text(
-                    text = if (event.publishStatus == EventPublishStatus.MENUNGGU_TINJAUAN) {
-                        "Moderasi"
-                    } else {
-                        "Tinjau"
-                    },
-                    style = DeventraThemeTokens.typography.labelMd
+                    text = if (isPendingReview) "Moderasi" else "Tinjau",
+                    style = DeventraThemeTokens.typography.labelMd.copy(
+                        fontWeight = if (isPendingReview) FontWeight.Bold else FontWeight.SemiBold
+                    )
                 )
             }
         }

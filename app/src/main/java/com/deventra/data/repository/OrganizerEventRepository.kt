@@ -11,10 +11,12 @@ import com.deventra.data.model.EventAttendanceSummary
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.EventPublishStatus
 import com.deventra.data.model.FacultyAttendanceBreakdown
+import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.OrganizerActivityItem
 import com.deventra.data.model.OrganizerEventFormInput
 import com.deventra.data.model.TicketStatus
 import com.deventra.data.model.UserAccount
+import com.deventra.data.model.UserRole
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -137,15 +139,43 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
     }
 
     override fun getEventsForOrganizer(organizerId: String): List<EventItem> {
+        val catalogById = ParticipantEventRepository.events.value.associateBy { it.id }
         val synced = _managedEvents.value.map { base ->
-            ParticipantEventRepository.events.value.firstOrNull { it.id == base.id } ?: base
+            if (base.publishStatus == EventPublishStatus.DIPUBLIKASIKAN) {
+                val live = catalogById[base.id]
+                if (live != null) {
+                    base.copy(
+                        registeredCount = live.registeredCount,
+                        statusLabel = live.statusLabel
+                    )
+                } else {
+                    base
+                }
+            } else {
+                base
+            }
         }
         return synced.filter { it.organizerId == organizerId }
     }
 
     override fun getEventById(eventId: String): EventItem? {
+        val managed = _managedEvents.value.firstOrNull { it.id == eventId }
+        if (managed != null) {
+            return if (managed.publishStatus == EventPublishStatus.DIPUBLIKASIKAN) {
+                val live = ParticipantEventRepository.events.value.firstOrNull { it.id == eventId }
+                if (live != null) {
+                    managed.copy(
+                        registeredCount = live.registeredCount,
+                        statusLabel = live.statusLabel
+                    )
+                } else {
+                    managed
+                }
+            } else {
+                managed
+            }
+        }
         return ParticipantEventRepository.events.value.firstOrNull { it.id == eventId }
-            ?: _managedEvents.value.firstOrNull { it.id == eventId }
     }
 
     override fun createEvent(
@@ -161,12 +191,12 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
 
         val seq = eventSequence.incrementAndGet()
         val publishStatus = if (form.publishDirectly) {
-            EventPublishStatus.DIPUBLIKASIKAN
+            EventPublishStatus.MENUNGGU_TINJAUAN
         } else {
             EventPublishStatus.DRAF
         }
-        val statusLabel = if (publishStatus == EventPublishStatus.DIPUBLIKASIKAN) {
-            "Tersedia"
+        val statusLabel = if (publishStatus == EventPublishStatus.MENUNGGU_TINJAUAN) {
+            "Menunggu Tinjauan"
         } else {
             "Draf"
         }
@@ -191,17 +221,18 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             isCompleted = false,
             organizerId = organizer.id,
             publishStatus = publishStatus,
-            additionalNotes = form.additionalNotes.trim()
+            additionalNotes = form.additionalNotes.trim(),
+            registrationDeadlineEpochMillis = form.registrationDeadlineEpochMillis
         )
 
         _managedEvents.update { current -> listOf(newEvent) + current }
-        if (publishStatus == EventPublishStatus.DIPUBLIKASIKAN) {
-            ParticipantEventRepository.syncEventToParticipantCatalog(newEvent)
+        if (publishStatus == EventPublishStatus.MENUNGGU_TINJAUAN) {
+            notifyAdminsOfEventSubmission(newEvent)
         }
         appendActivity(
             organizer.id,
-            if (publishStatus == EventPublishStatus.DIPUBLIKASIKAN) {
-                "Acara baru \"${newEvent.title}\" dipublikasikan"
+            if (publishStatus == EventPublishStatus.MENUNGGU_TINJAUAN) {
+                "Pengajuan acara \"${newEvent.title}\" dikirim untuk tinjauan Admin"
             } else {
                 "Draf acara \"${newEvent.title}\" disimpan"
             }
@@ -227,8 +258,9 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
 
         val nextStatus = when {
             existing.isCompleted -> EventPublishStatus.SELESAI
-            form.publishDirectly -> EventPublishStatus.DIPUBLIKASIKAN
-            else -> EventPublishStatus.DRAF
+            !form.publishDirectly -> EventPublishStatus.DRAF
+            existing.publishStatus == EventPublishStatus.DIPUBLIKASIKAN -> EventPublishStatus.DIPUBLIKASIKAN
+            else -> EventPublishStatus.MENUNGGU_TINJAUAN
         }
         val nextLabel = when (nextStatus) {
             EventPublishStatus.SELESAI -> "Selesai"
@@ -254,30 +286,79 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             additionalNotes = form.additionalNotes.trim(),
             localImageRes = form.localImageRes,
             publishStatus = nextStatus,
-            statusLabel = nextLabel
+            statusLabel = nextLabel,
+            registrationDeadlineEpochMillis = form.registrationDeadlineEpochMillis
         )
 
         _managedEvents.update { list -> list.map { if (it.id == eventId) updated else it } }
         if (nextStatus == EventPublishStatus.DIPUBLIKASIKAN) {
             ParticipantEventRepository.syncEventToParticipantCatalog(updated)
+        } else {
+            ParticipantEventRepository.removeEventFromParticipantCatalog(eventId)
         }
-        appendActivity(organizer.id, "Detail acara \"${updated.title}\" diperbarui")
+        if (nextStatus == EventPublishStatus.MENUNGGU_TINJAUAN &&
+            existing.publishStatus != EventPublishStatus.MENUNGGU_TINJAUAN
+        ) {
+            notifyAdminsOfEventSubmission(updated)
+        }
+        appendActivity(
+            organizer.id,
+            if (nextStatus == EventPublishStatus.MENUNGGU_TINJAUAN) {
+                "Acara \"${updated.title}\" diajukan kembali untuk tinjauan Admin"
+            } else {
+                "Detail acara \"${updated.title}\" diperbarui"
+            }
+        )
         return Result.success(updated)
     }
 
-    fun applyAdminModeration(
+    fun applyAdminModerationValidated(
         eventId: String,
         approve: Boolean,
         reason: String?,
         adminName: String,
         moderatedAt: String
-    ): EventItem? {
-        val existing = getEventById(eventId) ?: return null
+    ): Result<EventItem> {
+        val existing = getEventById(eventId)
+            ?: return Result.failure(IllegalArgumentException("Acara tidak ditemukan."))
+
+        if (approve) {
+            when (existing.publishStatus) {
+                EventPublishStatus.DRAF -> return Result.failure(
+                    IllegalStateException("Acara berstatus Draf belum diajukan panitia dan tidak dapat disetujui.")
+                )
+                EventPublishStatus.SELESAI -> return Result.failure(
+                    IllegalStateException("Acara yang sudah selesai tidak dapat dimoderasi.")
+                )
+                EventPublishStatus.DIPUBLIKASIKAN -> return Result.failure(
+                    IllegalStateException("Acara ini sudah berstatus Dipublikasikan.")
+                )
+                EventPublishStatus.MENUNGGU_TINJAUAN,
+                EventPublishStatus.DITOLAK -> Unit
+            }
+        } else {
+            when (existing.publishStatus) {
+                EventPublishStatus.DRAF -> return Result.failure(
+                    IllegalStateException("Acara berstatus Draf belum diajukan untuk moderasi.")
+                )
+                EventPublishStatus.SELESAI -> return Result.failure(
+                    IllegalStateException("Acara yang sudah selesai tidak dapat ditolak.")
+                )
+                EventPublishStatus.DITOLAK -> return Result.failure(
+                    IllegalStateException("Acara ini sudah berstatus Ditolak.")
+                )
+                EventPublishStatus.MENUNGGU_TINJAUAN,
+                EventPublishStatus.DIPUBLIKASIKAN -> Unit
+            }
+        }
+
+        val wasPublished = existing.publishStatus == EventPublishStatus.DIPUBLIKASIKAN
+        val cleanedReason = reason.orEmpty().trim()
         val updated = if (approve) {
             existing.copy(
                 publishStatus = EventPublishStatus.DIPUBLIKASIKAN,
                 statusLabel = if (existing.isQuotaFull) "Kuota Penuh" else "Tersedia",
-                moderationNotes = reason.orEmpty().trim(),
+                moderationNotes = cleanedReason,
                 moderatedBy = adminName,
                 moderatedAt = moderatedAt
             )
@@ -285,7 +366,7 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             existing.copy(
                 publishStatus = EventPublishStatus.DITOLAK,
                 statusLabel = "Ditolak",
-                moderationNotes = reason.orEmpty().trim(),
+                moderationNotes = cleanedReason,
                 moderatedBy = adminName,
                 moderatedAt = moderatedAt
             )
@@ -306,8 +387,68 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
         } else {
             ParticipantEventRepository.removeEventFromParticipantCatalog(eventId)
             appendActivity(updated.organizerId, "Pengajuan acara \"${updated.title}\" ditolak Admin: ${updated.moderationNotes}")
+            if (wasPublished) {
+                notifyAffectedParticipantsOfTakedown(updated, cleanedReason)
+            }
         }
-        return updated
+        return Result.success(updated)
+    }
+
+    fun applyAdminModeration(
+        eventId: String,
+        approve: Boolean,
+        reason: String?,
+        adminName: String,
+        moderatedAt: String
+    ): EventItem? {
+        return applyAdminModerationValidated(
+            eventId = eventId,
+            approve = approve,
+            reason = reason,
+            adminName = adminName,
+            moderatedAt = moderatedAt
+        ).getOrNull()
+    }
+
+    private fun notifyAdminsOfEventSubmission(event: EventItem) {
+        val admins = LocalSessionRepository.allUsers.value.filter { it.role == UserRole.ADMIN }
+        admins.forEach { admin ->
+            val seq = attendanceSequence.incrementAndGet()
+            LocalSessionRepository.addNotification(
+                NotificationItem(
+                    id = "notif-org-sub-$seq",
+                    recipientId = admin.id,
+                    audienceRole = UserRole.ADMIN,
+                    title = "Pengajuan Acara Menunggu Tinjauan",
+                    message = "${event.organizer} mengajukan acara \"${event.title}\" untuk moderasi publikasi.",
+                    timeAgo = "Baru saja",
+                    category = "Moderasi Acara",
+                    isRead = false
+                )
+            )
+        }
+    }
+
+    private fun notifyAffectedParticipantsOfTakedown(event: EventItem, reason: String) {
+        val affectedParticipantIds = ParticipantEventRepository.getTicketsForEvent(event.id)
+            .filter { it.status != TicketStatus.DIBATALKAN }
+            .map { it.participantId }
+            .distinct()
+        affectedParticipantIds.forEach { participantId ->
+            val seq = attendanceSequence.incrementAndGet()
+            LocalSessionRepository.addNotification(
+                NotificationItem(
+                    id = "notif-takedown-$seq",
+                    recipientId = participantId,
+                    audienceRole = UserRole.PESERTA,
+                    title = "Pemberitahuan Penarikan Acara",
+                    message = "Acara \"${event.title}\" ditarik dari publikasi oleh Administrator: $reason",
+                    timeAgo = "Baru saja",
+                    category = "Moderasi Acara",
+                    isRead = false
+                )
+            )
+        }
     }
 
     override fun getAttendeesForEvent(eventId: String): List<DigitalTicket> {

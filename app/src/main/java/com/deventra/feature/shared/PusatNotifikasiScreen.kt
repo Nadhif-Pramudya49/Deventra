@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,8 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,8 +31,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraTheme
@@ -48,6 +51,11 @@ fun PusatNotifikasiScreen(
     modifier: Modifier = Modifier
 ) {
     val spacing = DeventraThemeTokens.spacing
+
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -90,22 +98,23 @@ fun PusatNotifikasiScreen(
                     if (uiState.unreadCount > 0) {
                         Row(
                             modifier = Modifier
+                                .heightIn(min = 48.dp)
                                 .clip(DeventraShapes.Small)
                                 .clickable(onClick = onMarkAllReadClick)
-                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                                .padding(horizontal = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.DoneAll,
+                                imageVector = Icons.Rounded.DoneAll,
                                 contentDescription = null,
-                                tint = DeventraColors.Secondary,
+                                tint = DeventraColors.NavyDeep,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Tandai Dibaca",
                                 style = DeventraThemeTokens.typography.labelMd,
-                                color = DeventraColors.Secondary
+                                color = DeventraColors.NavyDeep
                             )
                         }
                     }
@@ -128,16 +137,24 @@ fun PusatNotifikasiScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.NotificationsNone,
-                            contentDescription = null,
-                            tint = DeventraColors.OnSurfaceVariant,
-                            modifier = Modifier.size(36.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(60.dp)
+                                .clip(CircleShape)
+                                .background(DeventraColors.GoldCream),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.NotificationsNone,
+                                contentDescription = null,
+                                tint = DeventraColors.NavyDeep,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
                         Text(
                             text = "Tidak ada notifikasi baru",
                             style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.OnSurface
+                            color = DeventraColors.NavyDeep
                         )
                         Text(
                             text = "Seluruh pemberitahuan acara dan tiket Anda telah dibaca.",
@@ -170,7 +187,12 @@ private fun NotificationCard(
     val bgColor = if (item.isRead) {
         DeventraColors.SurfaceContainerLowest
     } else {
-        DeventraColors.PrimaryFixed.copy(alpha = 0.35f)
+        DeventraColors.PrimaryFixed.copy(alpha = 0.30f)
+    }
+    val borderColor = if (item.isRead) {
+        DeventraColors.OutlineVariant
+    } else {
+        DeventraColors.NavyDeep.copy(alpha = 0.25f)
     }
 
     Column(
@@ -180,7 +202,7 @@ private fun NotificationCard(
             .background(bgColor)
             .border(
                 width = DeventraThemeTokens.dimensions.borderWidth,
-                color = DeventraColors.OutlineVariant,
+                color = borderColor,
                 shape = DeventraShapes.Card
             )
             .clickable(onClick = onClick)
@@ -192,7 +214,11 @@ private fun NotificationCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            DeventraStatusBadge(text = item.category)
+            if (!item.isRead) {
+                DeventraGoldHighlightBadge(text = item.category)
+            } else {
+                DeventraStatusBadge(text = item.category)
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -207,7 +233,7 @@ private fun NotificationCard(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(DeventraColors.Error)
+                            .background(DeventraColors.GoldMuted)
                     )
                 }
             }
@@ -216,7 +242,7 @@ private fun NotificationCard(
         Text(
             text = item.title,
             style = DeventraThemeTokens.typography.labelLg,
-            color = DeventraColors.OnSurface
+            color = DeventraColors.NavyDeep
         )
         Text(
             text = item.message,

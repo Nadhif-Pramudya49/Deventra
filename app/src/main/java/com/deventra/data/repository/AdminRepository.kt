@@ -366,13 +366,13 @@ object LocalAdminRepository : AdminRepository {
     ): Result<EventItem> {
         val authorizedAdmin = requireAdmin(admin).getOrElse { return Result.failure(it) }
         val now = formatCurrentTimestamp()
-        val updated = LocalOrganizerEventRepository.applyAdminModeration(
+        val updated = LocalOrganizerEventRepository.applyAdminModerationValidated(
             eventId = eventId,
             approve = true,
             reason = notes.trim(),
             adminName = authorizedAdmin.name,
             moderatedAt = now
-        ) ?: return Result.failure(IllegalArgumentException("Acara tidak ditemukan."))
+        ).getOrElse { return Result.failure(it) }
 
         LocalSessionRepository.addNotification(
             NotificationItem(
@@ -409,13 +409,13 @@ object LocalAdminRepository : AdminRepository {
             return Result.failure(IllegalArgumentException("Alasan penolakan acara minimal 5 karakter wajib diisi."))
         }
         val now = formatCurrentTimestamp()
-        val updated = LocalOrganizerEventRepository.applyAdminModeration(
+        val updated = LocalOrganizerEventRepository.applyAdminModerationValidated(
             eventId = eventId,
             approve = false,
             reason = cleanedReason,
             adminName = authorizedAdmin.name,
             moderatedAt = now
-        ) ?: return Result.failure(IllegalArgumentException("Acara tidak ditemukan."))
+        ).getOrElse { return Result.failure(it) }
 
         LocalSessionRepository.addNotification(
             NotificationItem(

@@ -1,6 +1,8 @@
 package com.deventra.feature.admin.analytics
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import com.deventra.core.export.DeventraCsvExporter
 import com.deventra.data.model.AdminAuditActionType
 import com.deventra.data.model.AdminAuditLog
 import com.deventra.data.model.TicketStatus
@@ -170,6 +172,24 @@ class LaporanAnalitikViewModel(
 
     fun selectAuditFilter(filter: AuditFilterType) {
         selectedFilter.value = filter
+    }
+
+    fun exportAuditCsv(context: Context) {
+        val state = _uiState.value
+        val fileName = DeventraCsvExporter.sanitizeFileName("Laporan_Audit_Admin", "Deventra_UII")
+        val csv = DeventraCsvExporter.buildAdminAuditCsv(state.auditLogs)
+        DeventraCsvExporter.saveCsvFile(
+            context = context,
+            fileName = fileName,
+            csvContent = csv,
+            rowCount = state.auditLogs.size
+        ).onSuccess { saved ->
+            val sizeKb = ((saved.byteSize + 1023) / 1024).coerceAtLeast(1)
+            exportFeedback.value =
+                "CSV (${saved.rowCount} log audit) tersimpan di ${saved.displayPath} ($sizeKb KB)"
+        }.onFailure { err ->
+            exportFeedback.value = "Gagal mengekspor laporan: ${err.message ?: "kesalahan penyimpanan"}"
+        }
     }
 
     fun notifyExportReport() {

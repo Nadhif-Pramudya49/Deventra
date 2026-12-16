@@ -12,8 +12,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
-                scrim = Color.WHITE,
-                darkScrim = Color.WHITE
+                scrim = Color.TRANSPARENT,
+                darkScrim = Color.TRANSPARENT
             ),
             navigationBarStyle = SystemBarStyle.light(
                 scrim = Color.WHITE,

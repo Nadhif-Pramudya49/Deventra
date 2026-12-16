@@ -17,13 +17,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.QrCodeScanner
-import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.rounded.Assessment
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,13 +31,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldButton
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraOrganizerBottomBar
-import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraQuotaProgressBar
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerMenuActionCard
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.designsystem.DeventraColors
@@ -58,6 +62,8 @@ fun DetailPengelolaanAcaraScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
     val event = uiState.event
+
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -109,10 +115,8 @@ fun DetailPengelolaanAcaraScreen(
                         contentDescription = event.title,
                         modifier = Modifier.fillMaxSize()
                     )
-                    DeventraStatusBadge(
+                    DeventraGoldHighlightBadge(
                         text = event.publishStatus.label,
-                        containerColor = DeventraColors.SurfaceContainerLowest.copy(alpha = 0.94f),
-                        contentColor = DeventraColors.DeepNavy,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(10.dp)
@@ -122,16 +126,16 @@ fun DetailPengelolaanAcaraScreen(
                 Text(
                     text = event.title,
                     style = DeventraThemeTokens.typography.h2,
-                    color = DeventraColors.DeepNavy
+                    color = DeventraColors.NavyDeep
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Outlined.CalendarToday,
+                            imageVector = Icons.Rounded.CalendarToday,
                             contentDescription = null,
-                            tint = DeventraColors.OnSurfaceVariant,
-                            modifier = Modifier.size(15.dp)
+                            tint = DeventraColors.NavyDeep,
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -142,10 +146,10 @@ fun DetailPengelolaanAcaraScreen(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Outlined.LocationOn,
+                            imageVector = Icons.Rounded.LocationOn,
                             contentDescription = null,
-                            tint = DeventraColors.OnSurfaceVariant,
-                            modifier = Modifier.size(15.dp)
+                            tint = DeventraColors.NavyDeep,
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -178,7 +182,7 @@ fun DetailPengelolaanAcaraScreen(
                     MiniStatTile(
                         label = "Terdaftar",
                         value = uiState.registeredCount.toString(),
-                        valueColor = DeventraColors.DeepNavy,
+                        valueColor = DeventraColors.NavyDeep,
                         modifier = Modifier.weight(1f)
                     )
                     MiniStatTile(
@@ -202,7 +206,7 @@ fun DetailPengelolaanAcaraScreen(
                     Text(
                         text = "${uiState.fillPercent}% Kuota Terisi (${uiState.registeredCount}/${event.totalQuota})",
                         style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.DeepNavy
+                        color = DeventraColors.NavyDeep
                     )
                     Text(
                         text = "${event.totalQuota} Maks",
@@ -217,43 +221,62 @@ fun DetailPengelolaanAcaraScreen(
                 )
             }
 
-            // Tombol Pemindai QR
-            DeventraPrimaryButton(
-                text = "Buka Pemindai QR",
-                leadingIcon = Icons.Outlined.QrCodeScanner,
-                onClick = { onOpenQrScannerClick(event.id) }
-            )
+            // Kartu Aksi Cepat Pemindai QR Navy & Gold
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(DeventraShapes.Card)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                        )
+                    )
+                    .padding(spacing.spaceMd),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Operasional Hari-H Presensi",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = Color.White
+                )
+                Text(
+                    text = "${uiState.checkedInCount} dari ${uiState.registeredCount} peserta terdaftar telah melakukan check-in QR.",
+                    style = DeventraThemeTokens.typography.caption,
+                    color = Color.White.copy(alpha = 0.85f)
+                )
+                DeventraGoldButton(
+                    text = "Buka Pemindai QR",
+                    leadingIcon = Icons.Rounded.QrCodeScanner,
+                    onClick = { onOpenQrScannerClick(event.id) }
+                )
+            }
 
             // Menu Pengelolaan
-            Text(
-                text = "Menu Pengelolaan",
-                style = DeventraThemeTokens.typography.h3,
-                color = DeventraColors.DeepNavy
-            )
+            DeventraGoldAccentSectionHeader(title = "Menu Pengelolaan")
 
             OrganizerMenuActionCard(
-                icon = Icons.Outlined.EditNote,
+                icon = Icons.Rounded.EditNote,
                 title = "Edit Acara",
                 subtitle = "Ubah detail, jadwal, lokasi, atau kuota",
                 onClick = { onEditEventClick(event.id) }
             )
 
             OrganizerMenuActionCard(
-                icon = Icons.Outlined.Groups,
+                icon = Icons.Rounded.Groups,
                 title = "Daftar Peserta",
                 subtitle = "${uiState.registeredCount} peserta terdaftar • Cari & filter presensi",
                 onClick = { onOpenParticipantsClick(event.id) }
             )
 
             OrganizerMenuActionCard(
-                icon = Icons.Outlined.Assessment,
+                icon = Icons.Rounded.Assessment,
                 title = "Laporan Kehadiran",
                 subtitle = "Statistik kehadiran & ekspor laporan",
                 onClick = { onOpenAttendanceReportClick(event.id) }
             )
 
             OrganizerMenuActionCard(
-                icon = Icons.Outlined.WorkspacePremium,
+                icon = Icons.Rounded.WorkspacePremium,
                 title = "Kelola Sertifikat",
                 subtitle = "Atur kelayakan hadir, terbitkan & buat PDF",
                 onClick = { onOpenCertificatesClick(event.id) }

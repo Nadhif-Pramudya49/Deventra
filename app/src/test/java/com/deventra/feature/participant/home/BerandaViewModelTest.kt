@@ -63,4 +63,16 @@ class BerandaViewModelTest {
         assertEquals(EventCategory.SEMUA, resetState.selectedCategory)
         assertTrue(resetState.hasAnyVisibleEvents)
     }
+
+    @Test
+    fun selectingWorkshopOrEmptyCategory_keepsHeroBannerVisible() {
+        val viewModel = BerandaViewModel()
+
+        viewModel.onCategorySelected(EventCategory.WORKSHOP)
+        assertEquals(3, viewModel.uiState.value.featuredBannerEvents.size)
+
+        viewModel.onCategorySelected(EventCategory.SENI_BUDAYA)
+        assertEquals(3, viewModel.uiState.value.featuredBannerEvents.size)
+        assertFalse(viewModel.uiState.value.hasAnyVisibleEvents)
+    }
 }

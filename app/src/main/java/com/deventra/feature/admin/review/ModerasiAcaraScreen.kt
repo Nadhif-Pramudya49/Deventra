@@ -20,11 +20,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -33,9 +34,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,10 +50,12 @@ import com.deventra.core.components.AdminSegmentedReviewTabs
 import com.deventra.core.components.DeventraAdminBottomBar
 import com.deventra.core.components.DeventraCategoryChip
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -68,10 +75,13 @@ fun ModerasiAcaraScreen(
     onClearFeedback: () -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (AdminNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotifications: Boolean = false
 ) {
     val spacing = DeventraThemeTokens.spacing
     val snackbarHostState = remember { SnackbarHostState() }
+    var pendingQuickApproveEvent by remember { mutableStateOf<EventItem?>(null) }
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(uiState.feedbackMessage) {
         uiState.feedbackMessage?.let {
@@ -88,9 +98,10 @@ fun ModerasiAcaraScreen(
             DeventraNavyTopBar(
                 title = "Tinjauan & Moderasi",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Notifications,
+                trailingIcon = Icons.Rounded.Notifications,
                 trailingContentDescription = "Notifikasi",
-                onTrailingClick = onNotificationClick
+                onTrailingClick = onNotificationClick,
+                showTrailingBadge = hasUnreadNotifications
             )
         },
         bottomBar = {
@@ -112,6 +123,10 @@ fun ModerasiAcaraScreen(
                     modifier = Modifier.padding(horizontal = spacing.margin),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    DeventraGoldAccentSectionHeader(
+                        title = "Moderasi Acara",
+                        badgeText = "${uiState.pendingCount} Menunggu"
+                    )
                     AdminSegmentedReviewTabs(
                         selectedIndex = 1,
                         onSelectTab = { index -> if (index == 0) onSwitchToVerifikasiClick() }
@@ -180,7 +195,7 @@ fun ModerasiAcaraScreen(
                     ModerationEventCard(
                         event = event,
                         onDetailClick = { onEventClick(event.id) },
-                        onQuickApproveClick = { onQuickApproveClick(event.id) },
+                        onQuickApproveClick = { pendingQuickApproveEvent = event },
                         modifier = Modifier.padding(horizontal = spacing.margin)
                     )
                 }
@@ -188,6 +203,48 @@ fun ModerasiAcaraScreen(
 
             item { Spacer(modifier = Modifier.height(8.dp)) }
         }
+    }
+
+    val confirmTarget = pendingQuickApproveEvent
+    if (confirmTarget != null) {
+        AlertDialog(
+            onDismissRequest = { pendingQuickApproveEvent = null },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            title = {
+                Text(
+                    text = "Setujui & Publikasikan Acara?",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.DeepNavy
+                )
+            },
+            text = {
+                Text(
+                    text = "Acara \"${confirmTarget.title}\" oleh ${confirmTarget.organizer} akan langsung dipublikasikan ke katalog seluruh Peserta UII.",
+                    style = DeventraThemeTokens.typography.bodyMd,
+                    color = DeventraColors.OnSurfaceVariant
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingQuickApproveEvent = null }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingQuickApproveEvent = null
+                        onQuickApproveClick(confirmTarget.id)
+                    },
+                    shape = DeventraShapes.Control,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = DeventraColors.DeepNavy,
+                        contentColor = DeventraColors.OnPrimary
+                    )
+                ) {
+                    Text("Ya, Publikasikan", style = DeventraThemeTokens.typography.labelMd)
+                }
+            }
+        )
     }
 }
 
@@ -258,10 +315,10 @@ private fun ModerationEventCard(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.Business,
+                imageVector = Icons.Rounded.Business,
                 contentDescription = null,
                 tint = DeventraColors.Secondary,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(16.dp)
             )
             Text(
                 text = event.organizer,
@@ -270,10 +327,10 @@ private fun ModerationEventCard(
             )
             if (event.isOrganizerVerified) {
                 Icon(
-                    imageVector = Icons.Outlined.Verified,
+                    imageVector = Icons.Rounded.Verified,
                     contentDescription = "Panitia Terverifikasi",
                     tint = DeventraColors.MutedGoldAccent,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -283,10 +340,10 @@ private fun ModerationEventCard(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.CalendarToday,
+                imageVector = Icons.Rounded.CalendarToday,
                 contentDescription = null,
                 tint = DeventraColors.OnSurfaceVariant,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(16.dp)
             )
             Text(
                 text = "${event.dateTime} • ${event.location}",
@@ -319,9 +376,9 @@ private fun ModerationEventCard(
                     contentPadding = PaddingValues(vertical = 10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CheckCircle,
+                        imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     Text("Setujui", style = DeventraThemeTokens.typography.labelMd)

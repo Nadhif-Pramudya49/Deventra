@@ -11,17 +11,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Mail
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -43,7 +44,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
+import com.deventra.core.config.AppEnvironmentConfig
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraTheme
@@ -51,7 +54,7 @@ import com.deventra.core.designsystem.DeventraThemeTokens
 import com.deventra.data.model.UserRole
 
 /**
- * Layar Masuk (Login) sesuai docs/stitch-reference/login/.
+ * Layar Masuk (Login) selaras Institutional Premium Navy & Gold.
  */
 @Composable
 fun LoginScreen(
@@ -63,173 +66,162 @@ fun LoginScreen(
     onForgotPasswordClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onSelectDemoRole: (UserRole) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allowDemoQuickLogin: Boolean = AppEnvironmentConfig.allowDemoQuickLogin
 ) {
     val spacing = DeventraThemeTokens.spacing
     var showDemoDialog by remember { mutableStateOf(false) }
+
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(DeventraColors.Background)
-            .statusBarsPadding()
             .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.margin, vertical = spacing.spaceXl),
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Spacer(modifier = Modifier.height(spacing.spaceMd))
-
-            // Brand Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(DeventraShapes.Card)
-                        .background(DeventraColors.DeepNavy),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.School,
-                        contentDescription = "Logo Deventra",
-                        tint = DeventraColors.OnPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Column {
-                    Text(
-                        text = "Deventra",
-                        style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
-                        color = DeventraColors.Primary
-                    )
-                    Text(
-                        text = "Universitas Islam Indonesia",
-                        style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant
-                    )
-                }
-            }
+            AuthNavyBrandHeader(
+                title = "Masuk ke Deventra",
+                subtitle = "Gunakan akun mahasiswa atau panitia UII Anda untuk melanjutkan."
+            )
 
             Spacer(modifier = Modifier.height(spacing.spaceLg))
 
-            Text(
-                text = "Masuk ke Deventra",
-                style = DeventraThemeTokens.typography.h1,
-                color = DeventraColors.Primary
-            )
-            Spacer(modifier = Modifier.height(spacing.spaceSm))
-            Text(
-                text = "Gunakan akun mahasiswa UII Anda untuk melanjutkan.",
-                style = DeventraThemeTokens.typography.bodyMd,
-                color = DeventraColors.OnSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(spacing.spaceXl))
-
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                DeventraTextField(
-                    value = uiState.email,
-                    onValueChange = onEmailChange,
-                    label = "Email UII",
-                    placeholder = "nama@students.uii.ac.id",
-                    leadingIcon = Icons.Outlined.Mail,
-                    errorMessage = uiState.emailError,
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
-                )
-
-                DeventraTextField(
-                    value = uiState.password,
-                    onValueChange = onPasswordChange,
-                    label = "Kata Sandi",
-                    placeholder = "Masukkan kata sandi",
-                    leadingIcon = Icons.Outlined.Lock,
-                    isPassword = true,
-                    errorMessage = uiState.passwordError,
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                    onImeAction = onLoginClick
-                )
-            }
-
-            Spacer(modifier = Modifier.height(spacing.spaceSm))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.margin)
+                    .clip(DeventraShapes.Large)
+                    .background(DeventraColors.SurfaceContainerLowest)
+                    .border(
+                        width = DeventraThemeTokens.dimensions.borderWidth,
+                        color = DeventraColors.OutlineVariant,
+                        shape = DeventraShapes.Large
+                    )
+                    .padding(20.dp)
             ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)) {
+                    DeventraTextField(
+                        value = uiState.email,
+                        onValueChange = onEmailChange,
+                        label = "Email UII",
+                        placeholder = "nama@students.uii.ac.id",
+                        leadingIcon = Icons.Rounded.Mail,
+                        errorMessage = uiState.emailError,
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    )
+
+                    DeventraTextField(
+                        value = uiState.password,
+                        onValueChange = onPasswordChange,
+                        label = "Kata Sandi",
+                        placeholder = "Masukkan kata sandi",
+                        leadingIcon = Icons.Rounded.Lock,
+                        isPassword = true,
+                        errorMessage = uiState.passwordError,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                        onImeAction = onLoginClick
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(spacing.spaceSm))
+
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .clip(DeventraShapes.Small)
-                        .clickable { onRememberMeChange(!uiState.rememberMe) }
-                        .padding(vertical = 4.dp, horizontal = 2.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Checkbox(
-                        checked = uiState.rememberMe,
-                        onCheckedChange = onRememberMeChange,
-                        colors = CheckboxDefaults.colors(
-                            checkedColor = DeventraColors.DeepNavy,
-                            uncheckedColor = DeventraColors.OutlineVariant
-                        ),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Ingat saya",
-                        style = DeventraThemeTokens.typography.bodyMd,
-                        color = DeventraColors.OnSurfaceVariant
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(DeventraShapes.Small)
+                            .clickable { onRememberMeChange(!uiState.rememberMe) }
+                            .padding(end = 8.dp)
+                    ) {
+                        Checkbox(
+                            checked = uiState.rememberMe,
+                            onCheckedChange = onRememberMeChange,
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = DeventraColors.NavyDeep,
+                                uncheckedColor = DeventraColors.OutlineVariant
+                            ),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Ingat saya",
+                            style = DeventraThemeTokens.typography.bodyMd,
+                            color = DeventraColors.OnSurfaceVariant
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(DeventraShapes.Small)
+                            .clickable(onClick = onForgotPasswordClick)
+                            .padding(horizontal = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Lupa kata sandi?",
+                            style = DeventraThemeTokens.typography.labelLg,
+                            color = DeventraColors.NavyDeep
+                        )
+                    }
                 }
 
-                Text(
-                    text = "Lupa kata sandi?",
-                    style = DeventraThemeTokens.typography.labelLg,
-                    color = DeventraColors.OnSecondaryFixedVariant,
-                    modifier = Modifier
-                        .clip(DeventraShapes.Small)
-                        .clickable(onClick = onForgotPasswordClick)
-                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                if (!uiState.generalError.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(spacing.spaceSm))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(DeventraShapes.Control)
+                            .background(DeventraColors.ErrorContainer)
+                            .border(1.dp, DeventraColors.Error, DeventraShapes.Control)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WarningAmber,
+                            contentDescription = null,
+                            tint = DeventraColors.OnErrorContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = uiState.generalError,
+                            style = DeventraThemeTokens.typography.caption,
+                            color = DeventraColors.OnErrorContainer
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(spacing.spaceMd))
+
+                DeventraPrimaryButton(
+                    text = "Masuk",
+                    onClick = onLoginClick
                 )
             }
-
-            if (!uiState.generalError.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(spacing.spaceMd))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(DeventraShapes.Control)
-                        .background(DeventraColors.ErrorContainer)
-                        .border(1.dp, DeventraColors.Error, DeventraShapes.Control)
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        text = uiState.generalError,
-                        style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnErrorContainer
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(spacing.spaceLg))
-
-            DeventraPrimaryButton(
-                text = "Masuk",
-                onClick = onLoginClick
-            )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = spacing.spaceXl),
+                .padding(horizontal = spacing.margin, vertical = spacing.spaceLg),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
+            verticalArrangement = Arrangement.spacedBy(spacing.spaceXs)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -241,30 +233,42 @@ fun LoginScreen(
                     color = DeventraColors.OnSurfaceVariant
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "Daftar sekarang",
-                    style = DeventraThemeTokens.typography.labelLg,
-                    color = DeventraColors.DeepNavy,
+                Box(
                     modifier = Modifier
+                        .heightIn(min = 48.dp)
                         .clip(DeventraShapes.Small)
                         .clickable(onClick = onRegisterClick)
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                )
+                        .padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Daftar sekarang",
+                        style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                        color = DeventraColors.NavyDeep
+                    )
+                }
             }
 
-            Text(
-                text = "Akun Uji Demo Akademik",
-                style = DeventraThemeTokens.typography.caption,
-                color = DeventraColors.Secondary,
-                modifier = Modifier
-                    .clip(DeventraShapes.Small)
-                    .clickable { showDemoDialog = true }
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
+            if (allowDemoQuickLogin) {
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(DeventraShapes.Small)
+                        .clickable { showDemoDialog = true }
+                        .padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Akun Uji Demo Akademik",
+                        style = DeventraThemeTokens.typography.labelMd,
+                        color = DeventraColors.Secondary
+                    )
+                }
+            }
         }
     }
 
-    if (showDemoDialog) {
+    if (allowDemoQuickLogin && showDemoDialog) {
         AlertDialog(
             onDismissRequest = { showDemoDialog = false },
             containerColor = DeventraColors.SurfaceContainerLowest,
@@ -272,7 +276,7 @@ fun LoginScreen(
                 Text(
                     text = "Pilih Akun Uji Akademik",
                     style = DeventraThemeTokens.typography.h3,
-                    color = DeventraColors.Primary
+                    color = DeventraColors.NavyDeep
                 )
             },
             text = {
@@ -307,7 +311,7 @@ fun LoginScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showDemoDialog = false }) {
-                    Text("Tutup", color = DeventraColors.DeepNavy)
+                    Text("Tutup", color = DeventraColors.NavyDeep, fontWeight = FontWeight.Bold)
                 }
             }
         )

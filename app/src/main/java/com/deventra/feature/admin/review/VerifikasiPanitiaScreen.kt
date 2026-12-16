@@ -19,10 +19,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -42,9 +42,11 @@ import com.deventra.core.components.AdminNavTab
 import com.deventra.core.components.AdminSegmentedReviewTabs
 import com.deventra.core.components.DeventraAdminBottomBar
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraSemanticBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.ParticipantInitialAvatar
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
@@ -64,10 +66,12 @@ fun VerifikasiPanitiaScreen(
     onClearFeedback: () -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (AdminNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotifications: Boolean = false
 ) {
     val spacing = DeventraThemeTokens.spacing
     val snackbarHostState = remember { SnackbarHostState() }
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(uiState.feedbackMessage) {
         uiState.feedbackMessage?.let {
@@ -84,9 +88,10 @@ fun VerifikasiPanitiaScreen(
             DeventraNavyTopBar(
                 title = "Tinjauan & Moderasi",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Notifications,
+                trailingIcon = Icons.Rounded.Notifications,
                 trailingContentDescription = "Notifikasi",
-                onTrailingClick = onNotificationClick
+                onTrailingClick = onNotificationClick,
+                showTrailingBadge = hasUnreadNotifications
             )
         },
         bottomBar = {
@@ -108,6 +113,10 @@ fun VerifikasiPanitiaScreen(
                     modifier = Modifier.padding(horizontal = spacing.margin),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    DeventraGoldAccentSectionHeader(
+                        title = "Verifikasi Panitia",
+                        badgeText = "${uiState.pendingCount} Menunggu"
+                    )
                     AdminSegmentedReviewTabs(
                         selectedIndex = 0,
                         onSelectTab = { index -> if (index == 1) onSwitchToModerasiClick() }
@@ -242,7 +251,7 @@ private fun VerificationApplicationCard(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.Business,
+                imageVector = Icons.Rounded.Business,
                 contentDescription = null,
                 tint = DeventraColors.Secondary,
                 modifier = Modifier.size(16.dp)
@@ -259,10 +268,10 @@ private fun VerificationApplicationCard(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.Description,
+                imageVector = Icons.Rounded.Description,
                 contentDescription = null,
                 tint = DeventraColors.OnSurfaceVariant,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(16.dp)
             )
             Text(
                 text = "${app.documentFileName} • Diajukan ${app.submittedAt}",
@@ -287,9 +296,9 @@ private fun VerificationApplicationCard(
                 ) {
                     Text("Tinjau Berkas", style = DeventraThemeTokens.typography.labelMd)
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             } else {

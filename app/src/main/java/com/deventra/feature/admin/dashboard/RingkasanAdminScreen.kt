@@ -16,16 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.ConfirmationNumber
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.FactCheck
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.PendingActions
-import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Assessment
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.ConfirmationNumber
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.PendingActions
+import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +47,9 @@ import com.deventra.core.components.AdminNavTab
 import com.deventra.core.components.AdminQuickNavCard
 import com.deventra.core.components.DeventraAdminBottomBar
 import com.deventra.core.components.DeventraAdminBrandTopBar
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerKpiStatCard
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -65,6 +69,7 @@ fun RingkasanAdminScreen(
     modifier: Modifier = Modifier
 ) {
     val spacing = DeventraThemeTokens.spacing
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -91,32 +96,44 @@ fun RingkasanAdminScreen(
             contentPadding = PaddingValues(spacing.margin),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
+            // Hero Banner Administrator Deep Navy
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(DeventraShapes.Card)
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
+                        )
+                        .padding(spacing.spaceMd),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Akses Terotorisasi",
+                            text = "Akses Terotorisasi UII",
                             style = DeventraThemeTokens.typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                            color = DeventraColors.Secondary
+                            color = DeventraColors.GoldCream
                         )
-                        DeventraStatusBadge(
+                        DeventraGoldHighlightBadge(
                             text = "Mode Admin",
-                            containerColor = DeventraColors.TertiaryFixed,
-                            contentColor = DeventraColors.OnTertiaryFixedVariant
+                            leadingIcon = Icons.Rounded.AdminPanelSettings
                         )
                     }
                     Text(
                         text = "Selamat Datang, ${uiState.admin?.name ?: "Admin Deventra"}",
                         style = DeventraThemeTokens.typography.h1,
-                        color = DeventraColors.DeepNavy
+                        color = Color.White
                     )
                     Text(
                         text = "Ringkasan operasional, verifikasi panitia, moderasi acara, dan tata kelola UII.",
                         style = DeventraThemeTokens.typography.bodyMd,
-                        color = DeventraColors.OnSurfaceVariant
+                        color = Color.White.copy(alpha = 0.86f)
                     )
                 }
             }
@@ -128,18 +145,18 @@ fun RingkasanAdminScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.Group,
+                            icon = Icons.Rounded.Group,
                             value = uiState.totalUsers.toString(),
                             label = "Total Pengguna (${uiState.participantCount} Peserta)",
                             modifier = Modifier.weight(1f)
                         )
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.VerifiedUser,
+                            icon = Icons.Rounded.VerifiedUser,
                             value = uiState.verifiedOrganizerCount.toString(),
                             label = "Panitia Terverifikasi",
                             modifier = Modifier.weight(1f),
                             iconTint = DeventraColors.OnTertiaryFixedVariant,
-                            iconContainerColor = DeventraColors.TertiaryFixed
+                            iconContainerColor = DeventraColors.GoldCream
                         )
                     }
                     Row(
@@ -147,7 +164,7 @@ fun RingkasanAdminScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.EventAvailable,
+                            icon = Icons.Rounded.EventAvailable,
                             value = uiState.publishedEventsCount.toString(),
                             label = "Acara Dipublikasikan",
                             modifier = Modifier.weight(1f),
@@ -155,28 +172,24 @@ fun RingkasanAdminScreen(
                             iconContainerColor = DeventraColors.SuccessContainer
                         )
                         OrganizerKpiStatCard(
-                            icon = Icons.Outlined.ConfirmationNumber,
+                            icon = Icons.Rounded.ConfirmationNumber,
                             value = uiState.totalRegistrations.toString(),
                             label = "Total Pendaftaran",
                             modifier = Modifier.weight(1f),
-                            valueColor = DeventraColors.DeepNavy
+                            valueColor = DeventraColors.NavyDeep
                         )
                     }
                 }
             }
 
             item {
-                Text(
-                    text = "Tugas Menunggu Tindakan",
-                    style = DeventraThemeTokens.typography.h2,
-                    color = DeventraColors.DeepNavy
-                )
+                DeventraGoldAccentSectionHeader(title = "Tugas Menunggu Tindakan")
             }
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     AdminPendingActionCard(
-                        icon = Icons.Outlined.VerifiedUser,
+                        icon = Icons.Rounded.VerifiedUser,
                         title = "Verifikasi Panitia Menunggu",
                         count = uiState.pendingVerificationsCount,
                         badgeLabel = "Perlu Tinjauan",
@@ -185,23 +198,19 @@ fun RingkasanAdminScreen(
                         onReviewClick = onOpenVerifikasiPanitiaClick
                     )
                     AdminPendingActionCard(
-                        icon = Icons.Outlined.PendingActions,
+                        icon = Icons.Rounded.PendingActions,
                         title = "Pengajuan Acara Menunggu Tinjauan",
                         count = uiState.pendingEventsCount,
                         badgeLabel = "Moderasi",
                         accentContainer = DeventraColors.PrimaryFixed,
-                        accentTint = DeventraColors.DeepNavy,
+                        accentTint = DeventraColors.NavyDeep,
                         onReviewClick = onOpenModerasiAcaraClick
                     )
                 }
             }
 
             item {
-                Text(
-                    text = "Navigasi Cepat",
-                    style = DeventraThemeTokens.typography.h2,
-                    color = DeventraColors.DeepNavy
-                )
+                DeventraGoldAccentSectionHeader(title = "Navigasi Cepat")
             }
 
             item {
@@ -211,14 +220,14 @@ fun RingkasanAdminScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         AdminQuickNavCard(
-                            icon = Icons.Outlined.FactCheck,
+                            icon = Icons.AutoMirrored.Rounded.FactCheck,
                             title = "Verifikasi Panitia",
                             subtitle = "${uiState.pendingVerificationsCount} menunggu",
                             onClick = onOpenVerifikasiPanitiaClick,
                             modifier = Modifier.weight(1f)
                         )
                         AdminQuickNavCard(
-                            icon = Icons.Outlined.EventAvailable,
+                            icon = Icons.Rounded.EventAvailable,
                             title = "Moderasi Acara",
                             subtitle = "${uiState.pendingEventsCount} pengajuan",
                             onClick = onOpenModerasiAcaraClick,
@@ -230,14 +239,14 @@ fun RingkasanAdminScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         AdminQuickNavCard(
-                            icon = Icons.Outlined.TableChart,
+                            icon = Icons.Rounded.TableChart,
                             title = "Data Acara",
                             subtitle = "${uiState.totalEventsCount} total acara",
                             onClick = onOpenDataAcaraClick,
                             modifier = Modifier.weight(1f)
                         )
                         AdminQuickNavCard(
-                            icon = Icons.Outlined.Category,
+                            icon = Icons.Rounded.Category,
                             title = "Kategori Acara",
                             subtitle = "${uiState.activeCategoriesCount} aktif",
                             onClick = onOpenKategoriAcaraClick,
@@ -249,20 +258,20 @@ fun RingkasanAdminScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         AdminQuickNavCard(
-                            icon = Icons.Outlined.Group,
+                            icon = Icons.Rounded.Group,
                             title = "Manajemen Pengguna",
                             subtitle = "${uiState.totalUsers} akun UII",
                             onClick = onOpenManajemenPenggunaClick,
                             modifier = Modifier.weight(1f)
                         )
                         AdminQuickNavCard(
-                            icon = Icons.Outlined.Assessment,
+                            icon = Icons.Rounded.Assessment,
                             title = "Laporan & Audit",
                             subtitle = "${uiState.recentAuditLogs.size}+ log aktivitas",
                             onClick = onOpenLaporanAnalitikClick,
                             modifier = Modifier.weight(1f),
-                            iconTint = DeventraColors.OnTertiaryFixedVariant,
-                            iconBg = DeventraColors.TertiaryFixed
+                            iconTint = DeventraColors.NavyDeep,
+                            iconBg = DeventraColors.GoldCream
                         )
                     }
                 }
@@ -274,14 +283,13 @@ fun RingkasanAdminScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Aktivitas Platform Terbaru",
-                        style = DeventraThemeTokens.typography.h2,
-                        color = DeventraColors.DeepNavy
+                    DeventraGoldAccentSectionHeader(
+                        title = "Aktivitas Platform Terbaru",
+                        modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = "Lihat Semua",
-                        style = DeventraThemeTokens.typography.labelMd,
+                        style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.SemiBold),
                         color = DeventraColors.Secondary,
                         modifier = Modifier.clickable(onClick = onOpenLaporanAnalitikClick)
                     )
@@ -373,9 +381,9 @@ private fun AdminPendingActionCard(
                 style = DeventraThemeTokens.typography.labelMd
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }

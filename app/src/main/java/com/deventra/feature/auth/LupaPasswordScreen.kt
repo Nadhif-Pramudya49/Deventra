@@ -11,31 +11,32 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.LockReset
-import androidx.compose.material.icons.outlined.Mail
-import androidx.compose.material.icons.outlined.MarkEmailRead
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.LockReset
+import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.MarkEmailRead
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraPrimaryButton
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -43,7 +44,7 @@ import com.deventra.core.designsystem.DeventraTheme
 import com.deventra.core.designsystem.DeventraThemeTokens
 
 /**
- * Layar Lupa Kata Sandi sesuai docs/stitch-reference/lupa_password/.
+ * Layar Lupa Kata Sandi selaras Institutional Premium Navy & Gold.
  */
 @Composable
 fun LupaPasswordScreen(
@@ -55,87 +56,26 @@ fun LupaPasswordScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
 
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(DeventraColors.Background)
-            .statusBarsPadding()
             .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.margin),
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Top Back Navigation
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-            ) {
-                IconButton(
-                    onClick = onBackToLoginClick,
-                    modifier = Modifier.align(Alignment.CenterStart)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Kembali",
-                        tint = DeventraColors.OnSurface
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.align(Alignment.Center),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.School,
-                        contentDescription = null,
-                        tint = DeventraColors.Primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = "Deventra",
-                        style = DeventraThemeTokens.typography.labelLg,
-                        color = DeventraColors.Primary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(spacing.spaceMd))
-
-            // Institutional Header
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(DeventraShapes.Card)
-                    .background(DeventraColors.PrimaryFixed)
-                    .border(
-                        width = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.OutlineVariant,
-                        shape = DeventraShapes.Card
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LockReset,
-                    contentDescription = null,
-                    tint = DeventraColors.Primary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(spacing.spaceMd))
-
-            Text(
-                text = "Lupa Kata Sandi",
-                style = DeventraThemeTokens.typography.h1,
-                color = DeventraColors.OnSurface
-            )
-            Spacer(modifier = Modifier.height(spacing.spaceSm))
-            Text(
-                text = "Masukkan alamat email UII Anda yang terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.",
-                style = DeventraThemeTokens.typography.bodyMd,
-                color = DeventraColors.OnSurfaceVariant
+            AuthNavyBrandHeader(
+                title = "Lupa Kata Sandi",
+                subtitle = "Masukkan alamat email UII Anda yang terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.",
+                showBackButton = true,
+                onBackClick = onBackToLoginClick
             )
 
             Spacer(modifier = Modifier.height(spacing.spaceLg))
@@ -144,23 +84,56 @@ fun LupaPasswordScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(DeventraShapes.Card)
+                    .padding(horizontal = spacing.margin)
+                    .clip(DeventraShapes.Large)
                     .background(DeventraColors.SurfaceContainerLowest)
                     .border(
                         width = DeventraThemeTokens.dimensions.borderWidth,
                         color = DeventraColors.OutlineVariant,
-                        shape = DeventraShapes.Card
+                        shape = DeventraShapes.Large
                     )
-                    .padding(spacing.spaceMd),
-                verticalArrangement = Arrangement.spacedBy(spacing.spaceLg)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
             ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(DeventraShapes.Control)
+                            .background(DeventraColors.GoldCream),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.LockReset,
+                            contentDescription = null,
+                            tint = DeventraColors.NavyDeep,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = "Pemulihan Akun UII",
+                            style = DeventraThemeTokens.typography.h3,
+                            color = DeventraColors.NavyDeep
+                        )
+                        Text(
+                            text = "Verifikasi alamat email kampus terdaftar",
+                            style = DeventraThemeTokens.typography.caption,
+                            color = DeventraColors.OnSurfaceVariant
+                        )
+                    }
+                }
+
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.spaceXs)) {
                     DeventraTextField(
                         value = uiState.email,
                         onValueChange = onEmailChange,
                         label = "Email UII",
                         placeholder = "nama@students.uii.ac.id",
-                        leadingIcon = Icons.Outlined.Mail,
+                        leadingIcon = Icons.Rounded.Mail,
                         errorMessage = uiState.emailError,
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Done,
@@ -184,11 +157,12 @@ fun LupaPasswordScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = spacing.margin)
                         .clip(DeventraShapes.Card)
                         .background(DeventraColors.PrimaryFixed)
                         .border(
                             width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.OutlineVariant,
+                            color = DeventraColors.NavyDeep.copy(alpha = 0.25f),
                             shape = DeventraShapes.Card
                         )
                         .padding(spacing.spaceMd),
@@ -196,9 +170,9 @@ fun LupaPasswordScreen(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.MarkEmailRead,
+                        imageVector = Icons.Rounded.MarkEmailRead,
                         contentDescription = null,
-                        tint = DeventraColors.Primary,
+                        tint = DeventraColors.NavyDeep,
                         modifier = Modifier
                             .padding(top = 2.dp)
                             .size(20.dp)
@@ -207,7 +181,7 @@ fun LupaPasswordScreen(
                         Text(
                             text = "Tautan Pemulihan Terkirim",
                             style = DeventraThemeTokens.typography.labelLg,
-                            color = DeventraColors.OnPrimaryFixed
+                            color = DeventraColors.NavyDeep
                         )
                         Text(
                             text = "Instruksi pengaturan ulang kata sandi telah dikirim ke ${uiState.submittedEmail}. Silakan periksa kotak masuk atau folder spam Anda.",
@@ -223,27 +197,28 @@ fun LupaPasswordScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = spacing.spaceXl),
+                .padding(horizontal = spacing.margin, vertical = spacing.spaceXl),
             contentAlignment = Alignment.Center
         ) {
             Row(
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
                     .clip(DeventraShapes.Medium)
                     .clickable(onClick = onBackToLoginClick)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = null,
-                    tint = DeventraColors.DeepNavy,
-                    modifier = Modifier.size(18.dp)
+                    tint = DeventraColors.NavyDeep,
+                    modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(spacing.spaceXs))
                 Text(
                     text = "Kembali ke Halaman Masuk",
-                    style = DeventraThemeTokens.typography.labelLg,
-                    color = DeventraColors.DeepNavy
+                    style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                    color = DeventraColors.NavyDeep
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.deventra.feature.participant.explore
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,32 +20,49 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.LaptopMac
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.deventra.core.components.DeventraBrandTopBar
+import androidx.compose.ui.unit.sp
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraDarkBrandTopBar
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraFilterChipDropdown
 import com.deventra.core.components.DeventraParticipantBottomBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSearchBar
-import com.deventra.core.components.DeventraSemanticBadge
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.ParticipantNavTab
-import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -52,6 +70,11 @@ import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
 
+/**
+ * Layar Jelajahi Acara sesuai referensi Gambar 3: Top Bar Deep Navy, tajuk beraksen emas,
+ * badge acara aktif krem-emas, chip kategori berikon, filter tanggal & lokasi, dan kartu acara
+ * berpanel bawah Deep Navy dengan tombol CTA Muted Gold.
+ */
 @Composable
 fun JelajahiAcaraScreen(
     uiState: JelajahiUiState,
@@ -65,13 +88,16 @@ fun JelajahiAcaraScreen(
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    DeventraStatusBarIconEffect(lightIcons = true)
+
     val spacing = DeventraThemeTokens.spacing
+    val deepNavy = Color(0xFF0B2752)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
         topBar = {
-            DeventraBrandTopBar(
+            DeventraDarkBrandTopBar(
                 hasUnreadNotifications = uiState.unreadNotificationCount > 0,
                 onNotificationClick = onNotificationClick
             )
@@ -90,6 +116,7 @@ fun JelajahiAcaraScreen(
             contentPadding = PaddingValues(vertical = spacing.spaceMd),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
+            // Section Title + Gold Accent Strip + Active Count Pill
             item {
                 Row(
                     modifier = Modifier
@@ -98,19 +125,53 @@ fun JelajahiAcaraScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Jelajahi Acara",
-                        style = DeventraThemeTokens.typography.h1,
-                        color = DeventraColors.DeepNavy
-                    )
-                    DeventraStatusBadge(
-                        text = "${uiState.events.size} Acara Aktif",
-                        containerColor = DeventraColors.PrimaryFixed,
-                        contentColor = DeventraColors.DeepNavy
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(4.dp)
+                                .height(24.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE3BE76))
+                        )
+                        Text(
+                            text = "Jelajahi Acara",
+                            style = DeventraThemeTokens.typography.h1.copy(
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = deepNavy
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Color(0xFFF6E3B4))
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.CalendarToday,
+                            contentDescription = null,
+                            tint = deepNavy,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "${uiState.events.size} Acara Aktif",
+                            style = DeventraThemeTokens.typography.labelMd.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = deepNavy
+                        )
+                    }
                 }
             }
 
+            // Search Bar
             item {
                 DeventraSearchBar(
                     query = uiState.searchQuery,
@@ -120,6 +181,7 @@ fun JelajahiAcaraScreen(
                 )
             }
 
+            // Category Chips with Icons
             item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = spacing.margin),
@@ -129,12 +191,14 @@ fun JelajahiAcaraScreen(
                         DeventraCategoryChip(
                             label = category.label,
                             selected = category == uiState.selectedCategory,
+                            leadingIcon = categoryIcon(category),
                             onClick = { onCategorySelected(category) }
                         )
                     }
                 }
             }
 
+            // Date & Location Dropdown Filters
             item {
                 Row(
                     modifier = Modifier
@@ -147,6 +211,7 @@ fun JelajahiAcaraScreen(
                         options = EventDateFilter.entries.map { it.label },
                         onSelected = onDateFilterSelected,
                         isActiveFilter = uiState.selectedDateFilter != EventDateFilter.SEMUA,
+                        leadingIcon = Icons.Outlined.CalendarToday,
                         modifier = Modifier.weight(1f)
                     )
                     DeventraFilterChipDropdown(
@@ -154,11 +219,13 @@ fun JelajahiAcaraScreen(
                         options = uiState.locationOptions,
                         onSelected = onLocationSelected,
                         isActiveFilter = uiState.selectedLocation != "Semua Lokasi",
+                        leadingIcon = Icons.Outlined.LocationOn,
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
 
+            // Event Cards or Empty State
             if (uiState.events.isEmpty()) {
                 item {
                     ExploreEmptyStateCard(
@@ -182,6 +249,16 @@ fun JelajahiAcaraScreen(
     }
 }
 
+private fun categoryIcon(category: EventCategory): ImageVector = when (category) {
+    EventCategory.SEMUA -> Icons.Outlined.Layers
+    EventCategory.SEMINAR -> Icons.Outlined.Mic
+    EventCategory.WORKSHOP -> Icons.Outlined.LaptopMac
+    EventCategory.KOMPETISI -> Icons.Outlined.EmojiEvents
+    EventCategory.TALKSHOW -> Icons.Outlined.Forum
+    EventCategory.FESTIVAL -> Icons.Outlined.Celebration
+    EventCategory.SENI_BUDAYA -> Icons.Outlined.Palette
+}
+
 @Composable
 private fun ExploreEventCard(
     event: EventItem,
@@ -189,21 +266,23 @@ private fun ExploreEventCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val spacing = DeventraThemeTokens.spacing
-    val borderWidth = DeventraThemeTokens.dimensions.borderWidth
+    val deepNavy = Color(0xFF0B2752)
+    val deepNavyDarker = Color(0xFF071C3E)
+    val warmGold = Color(0xFFE3BE76)
+    val warmCream = Color(0xFFF6E3B4)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(DeventraShapes.Card)
-            .background(DeventraColors.SurfaceContainerLowest)
-            .border(borderWidth, DeventraColors.OutlineVariant, DeventraShapes.Card)
+            .clip(RoundedCornerShape(20.dp))
+            .background(deepNavy)
             .clickable(onClick = onClick)
     ) {
+        // Poster Header with Category & Registration Status Badges + Curved Gold Accent
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 9f)
+                .aspectRatio(16f / 9.4f)
                 .background(DeventraColors.SurfaceContainer)
         ) {
             DeventraEventImage(
@@ -212,121 +291,249 @@ private fun ExploreEventCard(
                 contentDescription = event.title,
                 modifier = Modifier.fillMaxSize()
             )
-            DeventraStatusBadge(
-                text = event.category.label,
-                containerColor = DeventraColors.SurfaceContainerLowest.copy(alpha = 0.94f),
-                contentColor = DeventraColors.DeepNavy,
+
+            // Bottom subtle navy & gold sweep transitioning into lower navy panel
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val w = size.width
+                val h = size.height
+                val goldSweep = Path().apply {
+                    moveTo(w * 0.62f, h)
+                    cubicTo(
+                        w * 0.78f, h - 8.dp.toPx(),
+                        w * 0.90f, h - 24.dp.toPx(),
+                        w, h - 38.dp.toPx()
+                    )
+                    lineTo(w, h)
+                    close()
+                }
+                drawPath(
+                    path = goldSweep,
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(Color(0xFFC99D4A), Color(0xFFE6C378))
+                    )
+                )
+
+                val navyCut = Path().apply {
+                    moveTo(w * 0.68f, h)
+                    cubicTo(
+                        w * 0.82f, h - 4.dp.toPx(),
+                        w * 0.92f, h - 14.dp.toPx(),
+                        w, h - 24.dp.toPx()
+                    )
+                    lineTo(w, h + 1.dp.toPx())
+                    close()
+                }
+                drawPath(path = navyCut, color = deepNavy)
+            }
+
+            // Category Pill (Top-Left)
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp)
-            )
+                    .clip(CircleShape)
+                    .background(deepNavy)
+                    .padding(horizontal = 14.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    text = event.category.label,
+                    style = DeventraThemeTokens.typography.labelMd.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = Color.White
+                )
+            }
+
+            // Registered / Quota Full Pill (Top-Right)
             when {
                 isAlreadyRegistered -> {
-                    DeventraSemanticBadge(
-                        text = "Terdaftar",
-                        tone = SemanticTone.SUCCESS,
+                    Row(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(12.dp)
-                    )
+                            .clip(CircleShape)
+                            .background(warmCream)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Check,
+                            contentDescription = null,
+                            tint = deepNavy,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "Terdaftar",
+                            style = DeventraThemeTokens.typography.labelMd.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = deepNavy
+                        )
+                    }
                 }
 
                 event.isQuotaFull -> {
-                    DeventraSemanticBadge(
-                        text = "Kuota Penuh",
-                        tone = SemanticTone.ERROR,
+                    Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(12.dp)
-                    )
+                            .clip(CircleShape)
+                            .background(DeventraColors.ErrorContainer)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "Kuota Penuh",
+                            style = DeventraThemeTokens.typography.labelMd.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = DeventraColors.OnErrorContainer
+                        )
+                    }
                 }
             }
         }
 
-        Column(
+        // Deep Navy Information Panel
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(spacing.spaceMd),
-            verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(deepNavy, deepNavyDarker)
+                    )
+                )
         ) {
-            Text(
-                text = event.title,
-                style = DeventraThemeTokens.typography.h3,
-                color = DeventraColors.OnSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Text(
-                text = event.organizer,
-                style = DeventraThemeTokens.typography.labelMd,
-                color = DeventraColors.Secondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.CalendarToday,
-                        contentDescription = null,
-                        tint = DeventraColors.Primary,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = event.dateTime,
-                        style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.LocationOn,
-                        contentDescription = null,
-                        tint = DeventraColors.Primary,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = event.location,
-                        style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            Canvas(modifier = Modifier.matchParentSize()) {
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.04f),
+                    radius = size.width * 0.42f,
+                    center = androidx.compose.ui.geometry.Offset(size.width * 0.88f, size.height * 0.72f)
+                )
             }
 
-            HorizontalDivider(
-                thickness = DeventraThemeTokens.dimensions.borderWidth,
-                color = DeventraColors.OutlineVariant.copy(alpha = 0.65f)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = if (event.isQuotaFull) {
-                        "Kuota Penuh (${event.totalQuota}/${event.totalQuota})"
-                    } else {
-                        "Sisa ${event.remainingQuota} kuota"
-                    },
-                    style = DeventraThemeTokens.typography.labelMd,
-                    color = if (event.isQuotaFull) DeventraColors.Error else DeventraColors.OnSurfaceVariant
+                    text = event.title,
+                    style = DeventraThemeTokens.typography.h2.copy(
+                        fontSize = 19.sp,
+                        lineHeight = 25.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
 
-                Text(
-                    text = "Lihat Detail →",
-                    style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
-                    color = DeventraColors.DeepNavy
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ExploreMetadataLine(
+                        icon = Icons.Outlined.AccountBalance,
+                        text = event.organizer
+                    )
+                    ExploreMetadataLine(
+                        icon = Icons.Outlined.CalendarToday,
+                        text = event.dateTime
+                    )
+                    ExploreMetadataLine(
+                        icon = Icons.Outlined.LocationOn,
+                        text = event.location
+                    )
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(top = 2.dp),
+                    thickness = 1.dp,
+                    color = Color.White.copy(alpha = 0.16f)
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.12f))
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Groups,
+                            contentDescription = null,
+                            tint = if (event.isQuotaFull) Color(0xFFFCA5A5) else Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = if (event.isQuotaFull) {
+                                "Kuota Penuh (${event.totalQuota}/${event.totalQuota})"
+                            } else {
+                                "Sisa ${event.remainingQuota} kuota"
+                            },
+                            style = DeventraThemeTokens.typography.labelMd.copy(
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = if (event.isQuotaFull) Color(0xFFFCA5A5) else Color.White
+                        )
+                    }
+
+                    Surface(
+                        onClick = onClick,
+                        shape = CircleShape,
+                        color = warmGold
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "Lihat Detail",
+                                style = DeventraThemeTokens.typography.labelMd.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = deepNavy
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = deepNavy,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun ExploreMetadataLine(
+    icon: ImageVector,
+    text: String
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.85f),
+            modifier = Modifier.size(15.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = DeventraThemeTokens.typography.bodyMd.copy(fontSize = 13.sp),
+            color = Color.White.copy(alpha = 0.90f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

@@ -18,13 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.ConfirmationNumber
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.ConfirmationNumber
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -38,20 +39,26 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraQuotaProgressBar
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.core.share.DeventraShareHelper
 import kotlinx.coroutines.launch
 
 @Composable
@@ -67,6 +74,9 @@ fun DetailAcaraScreen(
     val existingTicket = uiState.existingTicket
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -77,8 +87,24 @@ fun DetailAcaraScreen(
                 title = "Detail Acara",
                 onBackClick = onBackClick,
                 onShareClick = {
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar("Tautan \"${event.title}\" berhasil disalin")
+                    val shareBody = buildString {
+                        appendLine(event.title)
+                        appendLine("Penyelenggara: ${event.organizer}")
+                        appendLine("Jadwal: ${event.dateTime}")
+                        appendLine("Lokasi: ${event.location}")
+                        appendLine("Sisa Kuota: ${event.remainingQuota}/${event.totalQuota}")
+                        append("Daftar melalui aplikasi Deventra UII.")
+                    }
+                    val launched = DeventraShareHelper.sharePlainText(
+                        context = context,
+                        chooserTitle = "Bagikan Acara",
+                        subject = event.title,
+                        text = shareBody
+                    )
+                    if (!launched) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Tidak ditemukan aplikasi berbagi di perangkat ini.")
+                        }
                     }
                 }
             )
@@ -123,7 +149,7 @@ fun DetailAcaraScreen(
                                 }
                                 DeventraPrimaryButton(
                                     text = "Lihat Tiket Digital",
-                                    leadingIcon = Icons.Outlined.ConfirmationNumber,
+                                    leadingIcon = Icons.Rounded.ConfirmationNumber,
                                     onClick = { onOpenTicketClick(existingTicket.id) }
                                 )
                             }
@@ -189,12 +215,12 @@ fun DetailAcaraScreen(
                 horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DeventraStatusBadge(text = event.category.label)
                 DeventraStatusBadge(
-                    text = event.priceLabel,
-                    containerColor = DeventraColors.TertiaryFixed,
-                    contentColor = DeventraColors.OnTertiaryFixedVariant
+                    text = event.category.label,
+                    containerColor = DeventraColors.NavyDeep,
+                    contentColor = Color.White
                 )
+                DeventraGoldHighlightBadge(text = event.priceLabel)
                 if (existingTicket != null) {
                     DeventraSemanticBadge(
                         text = "Terdaftar",
@@ -211,7 +237,7 @@ fun DetailAcaraScreen(
             Text(
                 text = event.title,
                 style = DeventraThemeTokens.typography.h1,
-                color = DeventraColors.DeepNavy
+                color = DeventraColors.NavyDeep
             )
 
             // Kartu Penyelenggara
@@ -233,14 +259,14 @@ fun DetailAcaraScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(DeventraShapes.Control)
-                        .background(DeventraColors.DeepNavy),
+                        .background(DeventraColors.NavyDeep),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.AccountBalance,
+                        imageVector = Icons.Rounded.AccountBalance,
                         contentDescription = null,
-                        tint = DeventraColors.OnPrimary,
-                        modifier = Modifier.size(22.dp)
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -257,13 +283,15 @@ fun DetailAcaraScreen(
                 }
                 if (event.isOrganizerVerified) {
                     Icon(
-                        imageVector = Icons.Outlined.Verified,
+                        imageVector = Icons.Rounded.Verified,
                         contentDescription = "Terverifikasi",
-                        tint = DeventraColors.MutedGold,
-                        modifier = Modifier.size(22.dp)
+                        tint = DeventraColors.GoldMuted,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
+
+            DeventraGoldAccentSectionHeader(title = "Informasi Acara")
 
             // Kartu Metadata Jadwal, Lokasi, Batas, dan Kuota
             Column(
@@ -280,33 +308,33 @@ fun DetailAcaraScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 MetadataRow(
-                    icon = Icons.Outlined.CalendarToday,
+                    icon = Icons.Rounded.CalendarToday,
                     label = "Tanggal & Waktu",
                     value = event.dateTime
                 )
                 HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.6f))
                 MetadataRow(
-                    icon = Icons.Outlined.LocationOn,
+                    icon = Icons.Rounded.LocationOn,
                     label = "Lokasi Pelaksanaan",
                     value = event.location
                 )
                 HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.6f))
                 MetadataRow(
-                    icon = Icons.Outlined.EventAvailable,
+                    icon = Icons.Rounded.EventAvailable,
                     label = "Batas Pendaftaran",
                     value = event.registrationDeadline
                 )
                 HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.6f))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MetadataRow(
-                        icon = Icons.Outlined.Group,
+                        icon = Icons.Rounded.Group,
                         label = "Kuota Peserta",
                         value = if (event.isQuotaFull) {
                             "Kuota penuh (${event.registeredCount}/${event.totalQuota} peserta)"
                         } else {
                             "Sisa ${event.remainingQuota} dari ${event.totalQuota} kuota"
                         },
-                        valueColor = if (event.isQuotaFull) DeventraColors.Error else DeventraColors.DeepNavy
+                        valueColor = if (event.isQuotaFull) DeventraColors.Error else DeventraColors.NavyDeep
                     )
                     DeventraQuotaProgressBar(
                         registeredCount = event.registeredCount,
@@ -314,6 +342,8 @@ fun DetailAcaraScreen(
                     )
                 }
             }
+
+            DeventraGoldAccentSectionHeader(title = "Deskripsi Acara")
 
             // Deskripsi Acara
             Column(
@@ -330,26 +360,33 @@ fun DetailAcaraScreen(
                 verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
             ) {
                 Text(
-                    text = "Deskripsi Acara",
-                    style = DeventraThemeTokens.typography.h3,
-                    color = DeventraColors.DeepNavy
-                )
-                Text(
                     text = event.description.ifBlank {
                         "Kegiatan akademik dan kemahasiswaan Universitas Islam Indonesia terbuka bagi sivitas akademika."
                     },
                     style = DeventraThemeTokens.typography.bodyMd,
                     color = DeventraColors.OnSurfaceVariant
                 )
-                HorizontalDivider(
-                    color = DeventraColors.OutlineVariant.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
-                Text(
-                    text = "Benefit Peserta: E-Sertifikat resmi UII & pengakuan ${event.skpPoints}.",
-                    style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Medium),
-                    color = DeventraColors.Primary
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(DeventraShapes.Control)
+                        .background(DeventraColors.GoldCream)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WorkspacePremium,
+                        contentDescription = null,
+                        tint = DeventraColors.NavyDeep,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Benefit Peserta: E-Sertifikat resmi UII & pengakuan ${event.skpPoints}.",
+                        style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.SemiBold),
+                        color = DeventraColors.NavyDeep
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(spacing.spaceSm))
@@ -362,21 +399,27 @@ private fun MetadataRow(
     icon: ImageVector,
     label: String,
     value: String,
-    valueColor: androidx.compose.ui.graphics.Color = DeventraColors.OnSurface
+    valueColor: Color = DeventraColors.OnSurface
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = DeventraColors.DeepNavy,
+        Box(
             modifier = Modifier
-                .padding(top = 2.dp)
-                .size(20.dp)
-        )
+                .size(32.dp)
+                .clip(DeventraShapes.Control)
+                .background(DeventraColors.PrimaryFixed),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = DeventraColors.NavyDeep,
+                modifier = Modifier.size(16.dp)
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,69 +54,15 @@ fun DeventraAdminBrandTopBar(
     onAvatarClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = DeventraColors.DeepNavy,
-        shadowElevation = DeventraThemeTokens.elevation.topBar
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .height(DeventraThemeTokens.dimensions.navyTopBarHeight)
-                .padding(horizontal = DeventraThemeTokens.spacing.margin),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                DeventraCrestLogo(size = 28.dp)
-                Text(
-                    text = "Deventra",
-                    style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
-                    color = DeventraColors.OnPrimary
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                IconButton(onClick = onNotificationClick) {
-                    Box {
-                        Icon(
-                            imageVector = Icons.Outlined.Notifications,
-                            contentDescription = "Notifikasi",
-                            tint = DeventraColors.OnPrimary
-                        )
-                        if (hasUnreadNotifications) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = (-1).dp, y = 1.dp)
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(DeventraColors.MutedGoldAccent)
-                            )
-                        }
-                    }
-                }
-
-                DeventraEventImage(
-                    posterUrl = avatarUrl,
-                    localImageRes = R.drawable.avatar_ahmad_fauzan,
-                    contentDescription = "Profil Admin",
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .border(1.5.dp, DeventraColors.MutedGoldAccent, CircleShape)
-                        .clickable(onClick = onAvatarClick)
-                )
-            }
-        }
-    }
+    DeventraRoleBrandTopBar(
+        hasUnreadNotifications = hasUnreadNotifications,
+        onNotificationClick = onNotificationClick,
+        modifier = modifier,
+        subtitle = "Universitas Islam Indonesia",
+        avatarUrl = avatarUrl,
+        avatarContentDescription = "Profil Admin",
+        onAvatarClick = onAvatarClick
+    )
 }
 
 /**
@@ -216,9 +163,10 @@ fun AdminSegmentedReviewTabs(
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = 48.dp)
                     .clip(DeventraShapes.Small)
                     .background(
-                        if (selected) DeventraColors.SurfaceContainerLowest else Color.Transparent
+                        if (selected) DeventraColors.NavyDeep else Color.Transparent
                     )
                     .clickable { onSelectTab(index) }
                     .padding(vertical = 10.dp, horizontal = 8.dp),
@@ -229,7 +177,7 @@ fun AdminSegmentedReviewTabs(
                     style = DeventraThemeTokens.typography.labelMd.copy(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                     ),
-                    color = if (selected) DeventraColors.DeepNavy else DeventraColors.OnSurfaceVariant,
+                    color = if (selected) Color.White else DeventraColors.OnSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

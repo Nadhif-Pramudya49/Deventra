@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ConfirmationNumber
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ConfirmationNumber
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,8 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsSwitchRow
 import com.deventra.core.designsystem.DeventraColors
@@ -48,6 +50,11 @@ fun PengaturanNotifikasiScreen(
     val spacing = DeventraThemeTokens.spacing
     val prefs = uiState.prefs
 
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -64,11 +71,13 @@ fun PengaturanNotifikasiScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(spacing.margin),
-            verticalArrangement = Arrangement.spacedBy(spacing.spaceLg)
+            verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
+            DeventraGoldAccentSectionHeader(title = "Preferensi Notifikasi")
+
             SettingsGroupCard(title = "Notifikasi Kegiatan & Tiket") {
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.EventAvailable,
+                    icon = Icons.Rounded.EventAvailable,
                     title = "Acara Kampus Terbaru",
                     subtitle = "Info seminar, workshop, dan kompetisi baru di UII.",
                     checked = prefs.newEvents,
@@ -77,7 +86,7 @@ fun PengaturanNotifikasiScreen(
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.Schedule,
+                    icon = Icons.Rounded.Schedule,
                     title = "Pengingat Jadwal Acara",
                     subtitle = "Pengingat otomatis H-1 dan 1 jam sebelum acara dimulai.",
                     checked = prefs.scheduleReminders,
@@ -86,7 +95,7 @@ fun PengaturanNotifikasiScreen(
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.ConfirmationNumber,
+                    icon = Icons.Rounded.ConfirmationNumber,
                     title = "Status Pendaftaran & Tiket",
                     subtitle = "Konfirmasi tiket digital dan pembaruan status presensi.",
                     checked = prefs.registrationStatus,
@@ -95,7 +104,7 @@ fun PengaturanNotifikasiScreen(
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.WorkspacePremium,
+                    icon = Icons.Rounded.WorkspacePremium,
                     title = "Penerbitan E-Sertifikat",
                     subtitle = "Pemberitahuan ketika sertifikat resmi siap diunduh.",
                     checked = prefs.certificateIssued,
@@ -104,7 +113,7 @@ fun PengaturanNotifikasiScreen(
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Outlined.Campaign,
+                    icon = Icons.Rounded.Campaign,
                     title = "Pengumuman Resmi Kampus",
                     subtitle = "Berita dan imbauan dari Kemahasiswaan Universitas Islam Indonesia.",
                     checked = prefs.campusAnnouncements,
@@ -127,7 +136,7 @@ fun PengaturanNotifikasiScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CheckCircle,
+                        imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = null,
                         tint = DeventraColors.Success,
                         modifier = Modifier.size(20.dp)

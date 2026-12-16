@@ -9,16 +9,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,15 +27,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.deventra.R
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraMultilineTextField
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -42,7 +48,7 @@ import com.deventra.core.designsystem.DeventraTheme
 import com.deventra.core.designsystem.DeventraThemeTokens
 
 /**
- * Halaman Edit Profil konsisten dengan Design System Deventra.
+ * Halaman Edit Profil selaras Institutional Premium Navy & Gold.
  */
 @Composable
 fun EditProfilScreen(
@@ -56,6 +62,11 @@ fun EditProfilScreen(
     modifier: Modifier = Modifier
 ) {
     val spacing = DeventraThemeTokens.spacing
+
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -71,20 +82,20 @@ fun EditProfilScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(spacing.margin),
-            verticalArrangement = Arrangement.spacedBy(spacing.spaceLg)
+            verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
-            // Avatar Header Card
+            // Avatar Header Card Deep Navy
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(DeventraShapes.Card)
-                    .background(DeventraColors.SurfaceContainerLowest)
-                    .border(
-                        width = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.OutlineVariant,
-                        shape = DeventraShapes.Card
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                        )
                     )
                     .padding(spacing.spaceMd),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -101,21 +112,19 @@ fun EditProfilScreen(
                     modifier = Modifier
                         .size(80.dp)
                         .clip(CircleShape)
-                        .border(1.dp, DeventraColors.OutlineVariant, CircleShape)
+                        .border(2.dp, DeventraColors.GoldMuted, CircleShape)
                 )
-                Text(
-                    text = "Data Akademik Terverifikasi UII",
-                    style = DeventraThemeTokens.typography.labelMd,
-                    color = DeventraColors.DeepNavy
-                )
+                DeventraGoldHighlightBadge(text = "Data Akademik Terverifikasi UII")
                 Text(
                     text = "NIM ${uiState.nim} • ${uiState.email}",
                     style = DeventraThemeTokens.typography.caption,
-                    color = DeventraColors.OnSurfaceVariant
+                    color = Color.White.copy(alpha = 0.85f)
                 )
             }
 
-            // Editable Form Card
+            DeventraGoldAccentSectionHeader(title = "Informasi Pribadi")
+
+            // Editable Form Card (permukaan putih)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -134,7 +143,7 @@ fun EditProfilScreen(
                     onValueChange = onNameChange,
                     label = "Nama Lengkap",
                     placeholder = "Masukkan nama lengkap",
-                    leadingIcon = Icons.Outlined.Person,
+                    leadingIcon = Icons.Rounded.Person,
                     errorMessage = uiState.nameError,
                     imeAction = ImeAction.Next
                 )
@@ -144,7 +153,7 @@ fun EditProfilScreen(
                     onValueChange = onFacultyChange,
                     label = "Fakultas / Program Studi",
                     placeholder = "Contoh: Fakultas Teknologi Industri",
-                    leadingIcon = Icons.Outlined.AccountBalance,
+                    leadingIcon = Icons.Rounded.AccountBalance,
                     errorMessage = uiState.facultyError,
                     imeAction = ImeAction.Next
                 )
@@ -154,7 +163,7 @@ fun EditProfilScreen(
                     onValueChange = onPhoneChange,
                     label = "Nomor Telepon",
                     placeholder = "0812-xxxx-xxxx",
-                    leadingIcon = Icons.Outlined.Phone,
+                    leadingIcon = Icons.Rounded.Phone,
                     errorMessage = uiState.phoneError,
                     keyboardType = KeyboardType.Phone,
                     imeAction = ImeAction.Next
@@ -181,7 +190,7 @@ fun EditProfilScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CheckCircle,
+                        imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = null,
                         tint = DeventraColors.Success,
                         modifier = Modifier.size(20.dp)

@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import com.deventra.core.components.DeventraQrMatrixGenerator
 import com.deventra.data.model.CertificateItem
@@ -267,6 +268,7 @@ object CertificatePdfManager {
         return lines
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun saveWithMediaStore(
         context: Context,
         fileName: String,

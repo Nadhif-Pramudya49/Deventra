@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -159,9 +160,10 @@ fun DeventraSegmentedTabs(
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = 48.dp)
                     .clip(DeventraShapes.Medium)
                     .background(
-                        if (selected) DeventraColors.SurfaceContainerLowest else Color.Transparent
+                        if (selected) DeventraColors.NavyDeep else Color.Transparent
                     )
                     .clickable { onTabSelected(index) }
                     .padding(vertical = 10.dp),
@@ -172,7 +174,7 @@ fun DeventraSegmentedTabs(
                     style = DeventraThemeTokens.typography.labelLg.copy(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                     ),
-                    color = if (selected) DeventraColors.DeepNavy else DeventraColors.OnSurfaceVariant,
+                    color = if (selected) Color.White else DeventraColors.OnSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -220,37 +222,51 @@ fun DeventraFilterChipDropdown(
     options: List<String>,
     onSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isActiveFilter: Boolean = false
+    isActiveFilter: Boolean = false,
+    leadingIcon: ImageVector? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val bgColor = if (isActiveFilter) DeventraColors.PrimaryFixed else DeventraColors.SurfaceContainerLowest
-    val borderColor = if (isActiveFilter) DeventraColors.Primary else DeventraColors.OutlineVariant
-    val textColor = if (isActiveFilter) DeventraColors.Primary else DeventraColors.OnSurface
+    val bgColor = if (isActiveFilter) Color(0xFFE7EEF6) else DeventraColors.SurfaceContainerLowest
+    val borderColor = if (isActiveFilter) Color(0xFF0B2752) else Color(0xFFE2E8F0)
+    val textColor = if (isActiveFilter) Color(0xFF0B2752) else DeventraColors.OnSurface
 
     Box(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(DeventraShapes.Control)
+                .clip(DeventraShapes.Pill)
                 .background(bgColor)
                 .border(
                     width = DeventraThemeTokens.dimensions.borderWidth,
                     color = borderColor,
-                    shape = DeventraShapes.Control
+                    shape = DeventraShapes.Pill
                 )
                 .clickable { expanded = true }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = selectedValue,
-                style = DeventraThemeTokens.typography.labelMd,
-                color = textColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
-            )
+            ) {
+                if (leadingIcon != null) {
+                    Icon(
+                        imageVector = leadingIcon,
+                        contentDescription = null,
+                        tint = if (isActiveFilter) Color(0xFF0B2752) else DeventraColors.OnSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                Text(
+                    text = selectedValue,
+                    style = DeventraThemeTokens.typography.labelMd,
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Outlined.KeyboardArrowDown,

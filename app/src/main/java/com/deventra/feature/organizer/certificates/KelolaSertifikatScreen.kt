@@ -18,13 +18,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.FactCheck
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Verified
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,11 +52,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCrestLogo
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraSemanticBadge
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SavedCertificatePdfDialog
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
@@ -85,12 +86,15 @@ fun KelolaSertifikatScreen(
     onClearFeedback: () -> Unit,
     onNotificationClick: () -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotifications: Boolean = false
 ) {
     val spacing = DeventraThemeTokens.spacing
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     fun generateRealPdf(cert: CertificateItem) {
         if (uiState.isExportingPdf) return
@@ -139,9 +143,10 @@ fun KelolaSertifikatScreen(
             DeventraNavyTopBar(
                 title = "Kelola Sertifikat",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Notifications,
+                trailingIcon = Icons.Rounded.Notifications,
                 trailingContentDescription = "Notifikasi",
-                onTrailingClick = onNotificationClick
+                onTrailingClick = onNotificationClick,
+                showTrailingBadge = hasUnreadNotifications
             )
         }
     ) { innerPadding ->
@@ -168,22 +173,10 @@ fun KelolaSertifikatScreen(
                         .padding(spacing.spaceMd),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Template Sertifikat",
-                            style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
-                        )
-                        DeventraStatusBadge(
-                            text = "Aktif",
-                            containerColor = DeventraColors.PrimaryFixed,
-                            contentColor = DeventraColors.DeepNavy
-                        )
-                    }
+                    DeventraGoldAccentSectionHeader(
+                        title = "Template Sertifikat",
+                        badgeText = "Aktif"
+                    )
 
                     // Miniatur Bingkai Resmi
                     Column(
@@ -191,7 +184,7 @@ fun KelolaSertifikatScreen(
                             .fillMaxWidth()
                             .clip(DeventraShapes.Card)
                             .background(DeventraColors.Background)
-                            .border(1.5.dp, DeventraColors.DeepNavy, DeventraShapes.Card)
+                            .border(1.5.dp, DeventraColors.NavyDeep, DeventraShapes.Card)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -209,7 +202,7 @@ fun KelolaSertifikatScreen(
                                     Text(
                                         text = "Universitas Islam Indonesia",
                                         style = DeventraThemeTokens.typography.labelMd,
-                                        color = DeventraColors.DeepNavy
+                                        color = DeventraColors.NavyDeep
                                     )
                                     Text(
                                         text = "Deventra Ecosystem • QR Terverifikasi",
@@ -219,24 +212,24 @@ fun KelolaSertifikatScreen(
                                 }
                             }
                             Icon(
-                                imageVector = Icons.Outlined.Verified,
+                                imageVector = Icons.Rounded.Verified,
                                 contentDescription = null,
-                                tint = DeventraColors.MutedGold,
-                                modifier = Modifier.size(22.dp)
+                                tint = DeventraColors.GoldMuted,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
-                        HorizontalDivider(color = DeventraColors.MutedGold.copy(alpha = 0.5f))
+                        HorizontalDivider(color = DeventraColors.GoldMuted.copy(alpha = 0.55f))
                         Text(
                             text = "E-SERTIFIKAT KEIKUTSERTAAN",
                             style = DeventraThemeTokens.typography.caption.copy(fontWeight = FontWeight.Bold),
-                            color = DeventraColors.MutedGold,
+                            color = DeventraColors.Secondary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Text(
                             text = uiState.event.title,
                             style = DeventraThemeTokens.typography.labelLg,
-                            color = DeventraColors.DeepNavy,
+                            color = DeventraColors.NavyDeep,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -244,7 +237,7 @@ fun KelolaSertifikatScreen(
 
                     DeventraSecondaryButton(
                         text = "Pratinjau Template",
-                        leadingIcon = Icons.Outlined.Visibility,
+                        leadingIcon = Icons.Rounded.Visibility,
                         onClick = onOpenTemplatePreview
                     )
                 }
@@ -279,9 +272,9 @@ fun KelolaSertifikatScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.FactCheck,
+                                imageVector = Icons.AutoMirrored.Rounded.FactCheck,
                                 contentDescription = null,
-                                tint = DeventraColors.DeepNavy,
+                                tint = DeventraColors.NavyDeep,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -289,7 +282,7 @@ fun KelolaSertifikatScreen(
                             Text(
                                 text = "${uiState.eligibleCount} Peserta Memenuhi Syarat",
                                 style = DeventraThemeTokens.typography.h3,
-                                color = DeventraColors.DeepNavy
+                                color = DeventraColors.NavyDeep
                             )
                             Text(
                                 text = if (uiState.requireCheckIn) {
@@ -327,7 +320,7 @@ fun KelolaSertifikatScreen(
                             checked = uiState.requireCheckIn,
                             onCheckedChange = onToggleRequireCheckIn,
                             colors = SwitchDefaults.colors(
-                                checkedTrackColor = DeventraColors.DeepNavy,
+                                checkedTrackColor = DeventraColors.NavyDeep,
                                 checkedThumbColor = DeventraColors.OnPrimary
                             )
                         )
@@ -335,7 +328,7 @@ fun KelolaSertifikatScreen(
 
                     DeventraPrimaryButton(
                         text = "Terbitkan Semua Sertifikat",
-                        leadingIcon = Icons.Outlined.WorkspacePremium,
+                        leadingIcon = Icons.Rounded.WorkspacePremium,
                         enabled = uiState.eligibleCount > 0,
                         onClick = onIssueAllEligible
                     )
@@ -344,24 +337,11 @@ fun KelolaSertifikatScreen(
 
             // Header Daftar Peserta
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = spacing.margin),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Daftar Peserta",
-                        style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy
-                    )
-                    Text(
-                        text = "${uiState.eligibleCount} memenuhi syarat",
-                        style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant
-                    )
-                }
+                DeventraGoldAccentSectionHeader(
+                    title = "Daftar Peserta",
+                    badgeText = "${uiState.eligibleCount} memenuhi syarat",
+                    modifier = Modifier.padding(horizontal = spacing.margin)
+                )
             }
 
             items(uiState.rows, key = { it.ticket.id }) { row ->
@@ -496,15 +476,15 @@ private fun CertificateEligibilityRowCard(
                 IconButton(
                     onClick = onOpenSavedPdfClick,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(DeventraShapes.Control)
-                        .background(DeventraColors.DeepNavy)
+                        .background(DeventraColors.NavyDeep)
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                         contentDescription = "Buka PDF",
                         tint = DeventraColors.OnPrimary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -514,7 +494,7 @@ private fun CertificateEligibilityRowCard(
                     onClick = onGeneratePdfClick,
                     enabled = !isExporting,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(DeventraShapes.Control)
                         .border(
                             width = DeventraThemeTokens.dimensions.borderWidth,
@@ -523,9 +503,9 @@ private fun CertificateEligibilityRowCard(
                         )
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Download,
+                        imageVector = Icons.Rounded.Download,
                         contentDescription = "Buat & Unduh PDF",
-                        tint = DeventraColors.DeepNavy,
+                        tint = DeventraColors.NavyDeep,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -537,12 +517,12 @@ private fun CertificateEligibilityRowCard(
                     enabled = row.isEligible,
                     shape = DeventraShapes.Control,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = DeventraColors.DeepNavy,
+                        containerColor = DeventraColors.NavyDeep,
                         contentColor = DeventraColors.OnPrimary,
                         disabledContainerColor = DeventraColors.SurfaceContainerHigh,
                         disabledContentColor = DeventraColors.OnSurfaceVariant
                     ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Text(
                         text = "Terbitkan",

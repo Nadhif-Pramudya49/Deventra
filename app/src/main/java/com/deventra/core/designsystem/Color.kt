@@ -6,8 +6,12 @@ object DeventraColors {
     // Brand & Accent
     val Primary = Color(0xFF002043)
     val OnPrimary = Color(0xFFFFFFFF)
-    val PrimaryContainer = Color(0xFF17365D)
+    val PrimaryContainer = Color(0xFF0B2752)
     val DeepNavy = PrimaryContainer
+    val NavyDeep = Color(0xFF0B2752)
+    val NavyDark = Color(0xFF071C3E)
+    val GoldMuted = Color(0xFFE3BE76)
+    val GoldCream = Color(0xFFF6E3B4)
     val OnPrimaryContainer = Color(0xFF84A0CD)
     val InversePrimary = Color(0xFFACC8F7)
 
@@ -40,10 +44,10 @@ object DeventraColors {
     val OnTertiaryFixedVariant = Color(0xFF5B4315)
 
     // Surfaces & Neutrals (Strict Light Mode)
-    val Background = Color(0xFFF8F9FB)
+    val Background = Color(0xFFF7F8FA)
     val OnBackground = Color(0xFF191C1E)
-    val Surface = Color(0xFFF8F9FB)
-    val SurfaceBright = Color(0xFFF8F9FB)
+    val Surface = Color(0xFFF7F8FA)
+    val SurfaceBright = Color(0xFFF7F8FA)
     val SurfaceDim = Color(0xFFD9DADC)
     val SurfaceContainerLowest = Color(0xFFFFFFFF)
     val SurfaceContainerLow = Color(0xFFF2F4F6)

@@ -15,13 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Assessment
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
@@ -35,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.deventra.R
 import com.deventra.core.components.AdminNavTab
@@ -42,7 +45,8 @@ import com.deventra.core.components.DeventraAdminBottomBar
 import com.deventra.core.components.DeventraAdminBrandTopBar
 import com.deventra.core.components.DeventraDangerButton
 import com.deventra.core.components.DeventraEventImage
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsMenuRow
 import com.deventra.core.designsystem.DeventraColors
@@ -67,6 +71,7 @@ fun ProfilAdminScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
     var showLogoutDialog by remember { mutableStateOf(false) }
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -94,22 +99,11 @@ fun ProfilAdminScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Profil Administrator",
-                        style = DeventraThemeTokens.typography.h1,
-                        color = DeventraColors.DeepNavy
-                    )
-                    DeventraStatusBadge(
-                        text = "Mode Admin Aktif",
-                        containerColor = DeventraColors.TertiaryFixed,
-                        contentColor = DeventraColors.OnTertiaryFixedVariant
-                    )
-                }
+                DeventraGoldAccentSectionHeader(
+                    title = "Profil Administrator",
+                    badgeText = "Mode Admin Aktif",
+                    badgeIcon = Icons.Rounded.AdminPanelSettings
+                )
             }
 
             item {
@@ -117,11 +111,10 @@ fun ProfilAdminScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(DeventraShapes.Card)
-                        .background(DeventraColors.SurfaceContainerLowest)
-                        .border(
-                            width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.OutlineVariant,
-                            shape = DeventraShapes.Card
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
                         )
                         .padding(spacing.spaceMd),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -141,32 +134,33 @@ fun ProfilAdminScreen(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
+                                .border(2.dp, DeventraColors.GoldMuted, CircleShape)
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = admin.name,
                                 style = DeventraThemeTokens.typography.h3,
-                                color = DeventraColors.DeepNavy
+                                color = Color.White
                             )
                             Text(
                                 text = admin.faculty,
                                 style = DeventraThemeTokens.typography.labelMd,
-                                color = DeventraColors.Secondary
+                                color = DeventraColors.GoldCream
                             )
                             Text(
                                 text = admin.email,
                                 style = DeventraThemeTokens.typography.caption,
-                                color = DeventraColors.OnSurfaceVariant
+                                color = Color.White.copy(alpha = 0.80f)
                             )
                         }
                     }
 
-                    HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.6f))
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.16f))
 
                     Text(
                         text = "Hak akses Administrator ditetapkan oleh sistem otorisasi Universitas Islam Indonesia.",
                         style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant
+                        color = Color.White.copy(alpha = 0.84f)
                     )
                 }
             }
@@ -174,19 +168,19 @@ fun ProfilAdminScreen(
             item {
                 SettingsGroupCard(title = "Modul Pengelolaan Platform") {
                     SettingsMenuRow(
-                        icon = Icons.Outlined.TableChart,
+                        icon = Icons.Rounded.TableChart,
                         title = "Manajemen Data Acara",
                         subtitle = "Pantau seluruh acara & status publikasi",
                         onClick = onOpenDataAcaraClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.Category,
+                        icon = Icons.Rounded.Category,
                         title = "Kategori Acara",
                         subtitle = "Tambah, ubah, dan kelola status kategori",
                         onClick = onOpenKategoriAcaraClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.Assessment,
+                        icon = Icons.Rounded.Assessment,
                         title = "Laporan, Analitik & Log Audit",
                         subtitle = "Statistik platform & riwayat tindakan admin",
                         onClick = onOpenLaporanAnalitikClick,
@@ -198,17 +192,17 @@ fun ProfilAdminScreen(
             item {
                 SettingsGroupCard(title = "Akun & Preferensi") {
                     SettingsMenuRow(
-                        icon = Icons.Outlined.Edit,
+                        icon = Icons.Rounded.Edit,
                         title = "Edit Profil",
                         onClick = onEditProfileClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.NotificationsActive,
+                        icon = Icons.Rounded.NotificationsActive,
                         title = "Pengaturan Notifikasi",
                         onClick = onNotificationSettingsClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.AutoMirrored.Outlined.HelpOutline,
+                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
                         title = "Bantuan & Dukungan",
                         onClick = onHelpSupportClick,
                         showDivider = false
@@ -220,7 +214,7 @@ fun ProfilAdminScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 DeventraDangerButton(
                     text = "Keluar",
-                    leadingIcon = Icons.AutoMirrored.Outlined.Logout,
+                    leadingIcon = Icons.AutoMirrored.Rounded.Logout,
                     onClick = { showLogoutDialog = true }
                 )
             }

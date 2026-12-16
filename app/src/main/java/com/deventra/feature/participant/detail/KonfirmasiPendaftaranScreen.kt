@@ -3,6 +3,7 @@ package com.deventra.feature.participant.detail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,10 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ConfirmationNumber
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ConfirmationNumber
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -27,14 +28,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldButton
+import com.deventra.core.components.DeventraGoldHighlightBadge
+import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraStatusBadge
-import com.deventra.core.components.DeventraWhiteBackTopBar
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -53,11 +60,13 @@ fun KonfirmasiPendaftaranScreen(
     val participant = uiState.participant
     val confirmedTicket = uiState.confirmedTicket
 
+    DeventraStatusBarIconEffect(lightIcons = true)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
         topBar = {
-            DeventraWhiteBackTopBar(
+            DeventraNavyTopBar(
                 title = "Konfirmasi Pendaftaran",
                 onBackClick = onBackClick
             )
@@ -84,35 +93,36 @@ fun KonfirmasiPendaftaranScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(DeventraShapes.Card)
-                        .background(DeventraColors.InfoContainer)
-                        .border(
-                            width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.Info.copy(alpha = 0.35f),
-                            shape = DeventraShapes.Card
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
                         )
                         .padding(spacing.spaceMd),
                     verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Info,
+                        imageVector = Icons.Rounded.Info,
                         contentDescription = null,
-                        tint = DeventraColors.Info,
+                        tint = DeventraColors.GoldMuted,
                         modifier = Modifier.size(20.dp)
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = "Langkah Terakhir",
                             style = DeventraThemeTokens.typography.labelLg,
-                            color = DeventraColors.DeepNavy
+                            color = Color.White
                         )
                         Text(
                             text = "Periksa ringkasan acara dan data peserta Anda sebelum menerbitkan tiket digital.",
                             style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnSurfaceVariant
+                            color = Color.White.copy(alpha = 0.85f)
                         )
                     }
                 }
+
+                DeventraGoldAccentSectionHeader(title = "Ringkasan Acara")
 
                 // Ringkasan Acara
                 Column(
@@ -128,11 +138,6 @@ fun KonfirmasiPendaftaranScreen(
                         .padding(spacing.spaceMd),
                     verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                 ) {
-                    Text(
-                        text = "Ringkasan Acara",
-                        style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy
-                    )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -150,11 +155,15 @@ fun KonfirmasiPendaftaranScreen(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            DeventraStatusBadge(text = event.category.label)
+                            DeventraStatusBadge(
+                                text = event.category.label,
+                                containerColor = DeventraColors.PrimaryFixed,
+                                contentColor = DeventraColors.NavyDeep
+                            )
                             Text(
                                 text = event.title,
                                 style = DeventraThemeTokens.typography.labelLg,
-                                color = DeventraColors.OnSurface
+                                color = DeventraColors.NavyDeep
                             )
                             Text(
                                 text = event.dateTime,
@@ -170,6 +179,8 @@ fun KonfirmasiPendaftaranScreen(
                     }
                 }
 
+                DeventraGoldAccentSectionHeader(title = "Informasi Peserta")
+
                 // Informasi Peserta
                 Column(
                     modifier = Modifier
@@ -184,11 +195,6 @@ fun KonfirmasiPendaftaranScreen(
                         .padding(spacing.spaceMd),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = "Informasi Peserta",
-                        style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy
-                    )
                     SummaryKeyValueRow(label = "Nama Lengkap", value = participant.name)
                     HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.5f))
                     SummaryKeyValueRow(label = "NIM / ID UII", value = participant.nim)
@@ -197,6 +203,8 @@ fun KonfirmasiPendaftaranScreen(
                     HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.5f))
                     SummaryKeyValueRow(label = "Fakultas / Unit", value = participant.faculty)
                 }
+
+                DeventraGoldAccentSectionHeader(title = "Detail Pendaftaran")
 
                 // Detail Pendaftaran
                 Column(
@@ -212,11 +220,6 @@ fun KonfirmasiPendaftaranScreen(
                         .padding(spacing.spaceMd),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = "Detail Pendaftaran",
-                        style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy
-                    )
                     SummaryKeyValueRow(label = "Kategori Tiket", value = "Peserta Reguler")
                     HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.5f))
                     SummaryKeyValueRow(label = "Biaya Pendaftaran", value = event.priceLabel)
@@ -247,10 +250,10 @@ fun KonfirmasiPendaftaranScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Outlined.WarningAmber,
+                                imageVector = Icons.Rounded.WarningAmber,
                                 contentDescription = null,
                                 tint = DeventraColors.OnErrorContainer,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
@@ -262,7 +265,7 @@ fun KonfirmasiPendaftaranScreen(
                         uiState.existingTicket?.let { ticket ->
                             DeventraPrimaryButton(
                                 text = "Buka Tiket Digital",
-                                leadingIcon = Icons.Outlined.ConfirmationNumber,
+                                leadingIcon = Icons.Rounded.ConfirmationNumber,
                                 onClick = { onOpenDigitalTicket(ticket.id) }
                             )
                         }
@@ -333,16 +336,25 @@ private fun RegistrationSuccessCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
     ) {
-        Icon(
-            imageVector = Icons.Outlined.CheckCircle,
-            contentDescription = null,
-            tint = DeventraColors.Success,
-            modifier = Modifier.size(56.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(DeventraShapes.Large)
+                .background(DeventraColors.GoldCream),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = DeventraColors.Success,
+                modifier = Modifier.size(36.dp)
+            )
+        }
+        DeventraGoldHighlightBadge(text = "Tiket Terbit")
         Text(
             text = "Pendaftaran Berhasil!",
             style = DeventraThemeTokens.typography.h1,
-            color = DeventraColors.DeepNavy,
+            color = DeventraColors.NavyDeep,
             textAlign = TextAlign.Center
         )
         Text(
@@ -355,25 +367,29 @@ private fun RegistrationSuccessCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(DeventraShapes.Control)
-                .background(DeventraColors.SurfaceContainerLow)
-                .padding(14.dp),
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                    )
+                )
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = "KODE TIKET DIGITAL",
-                style = DeventraThemeTokens.typography.caption,
-                color = DeventraColors.OnSurfaceVariant
+                style = DeventraThemeTokens.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                color = DeventraColors.GoldCream
             )
             Text(
                 text = "#$ticketCode",
                 style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
-                color = DeventraColors.DeepNavy
+                color = Color.White
             )
         }
-        DeventraPrimaryButton(
+        DeventraGoldButton(
             text = "Lihat Tiket Digital",
-            leadingIcon = Icons.Outlined.ConfirmationNumber,
+            leadingIcon = Icons.Rounded.ConfirmationNumber,
             onClick = onOpenDigitalTicket
         )
         DeventraSecondaryButton(

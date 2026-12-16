@@ -20,10 +20,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.EventBusy
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -38,12 +38,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCategoryChip
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraOrganizerBottomBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
@@ -67,6 +69,7 @@ fun AcaraSayaScreen(
     modifier: Modifier = Modifier
 ) {
     val spacing = DeventraThemeTokens.spacing
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -75,7 +78,7 @@ fun AcaraSayaScreen(
             DeventraNavyTopBar(
                 title = "Acara Saya",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Add,
+                trailingIcon = Icons.Rounded.Add,
                 trailingContentDescription = "Buat Acara",
                 onTrailingClick = onCreateEventClick
             )
@@ -94,6 +97,14 @@ fun AcaraSayaScreen(
             contentPadding = PaddingValues(vertical = spacing.spaceMd),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
+            item {
+                DeventraGoldAccentSectionHeader(
+                    title = "Kelola Acara Kampus",
+                    badgeText = "${uiState.events.size} Acara",
+                    modifier = Modifier.padding(horizontal = spacing.margin)
+                )
+            }
+
             item {
                 DeventraSearchBar(
                     query = uiState.searchQuery,
@@ -136,7 +147,7 @@ fun AcaraSayaScreen(
                         verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.EventBusy,
+                            imageVector = Icons.Rounded.EventBusy,
                             contentDescription = null,
                             tint = DeventraColors.Secondary,
                             modifier = Modifier.size(40.dp)
@@ -258,10 +269,10 @@ private fun OrganizerManagedEventCard(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.Outlined.CalendarToday,
+                imageVector = Icons.Rounded.CalendarToday,
                 contentDescription = null,
                 tint = DeventraColors.OnSurfaceVariant,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
@@ -280,7 +291,7 @@ private fun OrganizerManagedEventCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.Groups,
+                    imageVector = Icons.Rounded.Groups,
                     contentDescription = null,
                     tint = DeventraColors.OnSurfaceVariant,
                     modifier = Modifier.size(16.dp)

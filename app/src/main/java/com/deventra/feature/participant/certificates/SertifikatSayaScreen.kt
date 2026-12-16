@@ -18,11 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Verified
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -38,6 +37,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,10 +46,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.deventra.core.components.DeventraCrestLogo
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
+import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraSemanticBadge
-import com.deventra.core.components.DeventraWhiteBackTopBar
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SavedCertificatePdfDialog
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
@@ -80,6 +84,8 @@ fun SertifikatSayaScreen(
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    DeventraStatusBarIconEffect(lightIcons = true)
+
     fun handleSaveAndVerifyPdf(cert: CertificateItem) {
         if (uiState.isExportingPdf) return
         val ownedCert = onStartPdfExport(cert.id) ?: return
@@ -95,7 +101,6 @@ fun SertifikatSayaScreen(
                     saved.byteSize
                 )
             }.onFailure { err ->
-                onDownloadPdfClick(ownedCert.id)
                 onPdfError("Gagal menyimpan PDF: ${err.message ?: "kesalahan penyimpanan"}")
             }
         }
@@ -130,10 +135,9 @@ fun SertifikatSayaScreen(
         containerColor = DeventraColors.Background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            DeventraWhiteBackTopBar(
+            DeventraNavyTopBar(
                 title = "Sertifikat Saya",
-                onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.WorkspacePremium
+                onBackClick = onBackClick
             )
         }
     ) { innerPadding ->
@@ -151,7 +155,11 @@ fun SertifikatSayaScreen(
                         .fillMaxWidth()
                         .padding(horizontal = spacing.margin)
                         .clip(DeventraShapes.Card)
-                        .background(DeventraColors.DeepNavy)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
+                        )
                         .padding(spacing.spaceMd),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -162,28 +170,36 @@ fun SertifikatSayaScreen(
                     ) {
                         Text(
                             text = "Portofolio Akademik UII",
-                            style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.TertiaryFixed
+                            style = DeventraThemeTokens.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                            color = DeventraColors.GoldCream
                         )
                         Text(
                             text = "${uiState.certificates.size} Sertifikat Tersedia",
                             style = DeventraThemeTokens.typography.h2,
-                            color = DeventraColors.OnPrimary
+                            color = Color.White
                         )
                         Text(
                             text = "Terverifikasi sistem presensi kegiatan Deventra UII",
                             style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnPrimaryContainer
+                            color = Color.White.copy(alpha = 0.85f)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Icon(
-                        imageVector = Icons.Outlined.Verified,
+                        imageVector = Icons.Rounded.Verified,
                         contentDescription = null,
-                        tint = DeventraColors.MutedGold,
+                        tint = DeventraColors.GoldMuted,
                         modifier = Modifier.size(40.dp)
                     )
                 }
+            }
+
+            item {
+                DeventraGoldAccentSectionHeader(
+                    title = "Daftar E-Sertifikat",
+                    badgeText = "${uiState.certificates.size} dokumen",
+                    modifier = Modifier.padding(horizontal = spacing.margin)
+                )
             }
 
             items(uiState.certificates, key = { it.id }) { cert ->
@@ -263,17 +279,13 @@ private fun CertificateCard(
                     )
                 }
             }
-            Text(
-                text = certificate.facultySkpLabel,
-                style = DeventraThemeTokens.typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                color = DeventraColors.DeepNavy
-            )
+            DeventraGoldHighlightBadge(text = certificate.facultySkpLabel)
         }
 
         Text(
             text = certificate.eventTitle,
             style = DeventraThemeTokens.typography.h3,
-            color = DeventraColors.OnSurface
+            color = DeventraColors.NavyDeep
         )
 
         Text(
@@ -307,21 +319,21 @@ private fun CertificateCard(
         ) {
             DeventraSecondaryButton(
                 text = "Pratinjau",
-                leadingIcon = Icons.Outlined.Visibility,
+                leadingIcon = Icons.Rounded.Visibility,
                 onClick = onPreviewClick,
                 modifier = Modifier.weight(1f)
             )
             if (hasSavedPdf) {
                 DeventraPrimaryButton(
                     text = "Buka PDF",
-                    leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                    leadingIcon = Icons.AutoMirrored.Rounded.OpenInNew,
                     onClick = onOpenSavedPdfClick,
                     modifier = Modifier.weight(1f)
                 )
             } else {
                 DeventraPrimaryButton(
                     text = if (isExporting) "Menyimpan..." else "Unduh PDF",
-                    leadingIcon = Icons.Outlined.Download,
+                    leadingIcon = Icons.Rounded.Download,
                     enabled = !isExporting,
                     onClick = onDownloadClick,
                     modifier = Modifier.weight(1f)
@@ -461,14 +473,14 @@ private fun CertificatePreviewModal(
                 if (hasSavedPdf) {
                     DeventraPrimaryButton(
                         text = "Buka PDF",
-                        leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                        leadingIcon = Icons.AutoMirrored.Rounded.OpenInNew,
                         onClick = onOpenSavedPdfClick,
                         modifier = Modifier.weight(1f)
                     )
                 } else {
                     DeventraPrimaryButton(
                         text = "Unduh PDF",
-                        leadingIcon = Icons.Outlined.Download,
+                        leadingIcon = Icons.Rounded.Download,
                         onClick = onDownloadClick,
                         modifier = Modifier.weight(1f)
                     )

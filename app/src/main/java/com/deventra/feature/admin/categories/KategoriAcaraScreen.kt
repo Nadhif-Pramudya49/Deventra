@@ -10,16 +10,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,9 +42,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -67,6 +70,11 @@ fun KategoriAcaraScreen(
     val spacing = DeventraThemeTokens.spacing
     val snackbarHostState = remember { SnackbarHostState() }
 
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
+
     LaunchedEffect(uiState.feedbackMessage) {
         uiState.feedbackMessage?.let {
             snackbarHostState.showSnackbar(it)
@@ -82,7 +90,7 @@ fun KategoriAcaraScreen(
             DeventraNavyTopBar(
                 title = "Kategori Acara",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Add,
+                trailingIcon = Icons.Rounded.Add,
                 trailingContentDescription = "Tambah Kategori Baru",
                 onTrailingClick = onAddClick
             )
@@ -96,20 +104,15 @@ fun KategoriAcaraScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "${uiState.totalCount} Kategori Terdaftar • ${uiState.activeCount} Aktif",
-                        style = DeventraThemeTokens.typography.labelMd,
-                        color = DeventraColors.OnSurfaceVariant
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    DeventraGoldAccentSectionHeader(
+                        title = "Daftar Kategori",
+                        badgeText = "${uiState.activeCount}/${uiState.totalCount} Aktif"
                     )
-                    DeventraStatusBadge(
-                        text = "Mode Admin",
-                        containerColor = DeventraColors.PrimaryFixed,
-                        contentColor = DeventraColors.DeepNavy
+                    Text(
+                        text = "${uiState.totalCount} kategori terdaftar pada ekosistem Deventra UII",
+                        style = DeventraThemeTokens.typography.caption,
+                        color = DeventraColors.OnSurfaceVariant
                     )
                 }
             }
@@ -117,7 +120,7 @@ fun KategoriAcaraScreen(
             item {
                 DeventraPrimaryButton(
                     text = "Tambah Kategori Baru",
-                    leadingIcon = Icons.Outlined.Add,
+                    leadingIcon = Icons.Rounded.Add,
                     onClick = onAddClick
                 )
             }
@@ -156,14 +159,14 @@ fun KategoriAcaraScreen(
                         onValueChange = onNameInputChange,
                         label = "Nama Kategori",
                         placeholder = "Contoh: Kuliah Umum",
-                        leadingIcon = Icons.Outlined.Category
+                        leadingIcon = Icons.Rounded.Category
                     )
                     DeventraTextField(
                         value = uiState.descriptionInput,
                         onValueChange = onDescriptionInputChange,
                         label = "Deskripsi Singkat",
                         placeholder = "Deskripsi cakupan kegiatan...",
-                        leadingIcon = Icons.Outlined.Description,
+                        leadingIcon = Icons.Rounded.Description,
                         errorMessage = uiState.dialogError,
                         imeAction = ImeAction.Done
                     )
@@ -179,7 +182,7 @@ fun KategoriAcaraScreen(
                     onClick = onSaveDialog,
                     shape = DeventraShapes.Control,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = DeventraColors.DeepNavy,
+                        containerColor = DeventraColors.NavyDeep,
                         contentColor = DeventraColors.OnPrimary
                     )
                 ) {
@@ -223,13 +226,9 @@ private fun CategoryManagementCard(
                     Text(
                         text = cfg.name,
                         style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy
+                        color = DeventraColors.NavyDeep
                     )
-                    DeventraStatusBadge(
-                        text = "${item.eventCount} Acara",
-                        containerColor = DeventraColors.PrimaryFixed,
-                        contentColor = DeventraColors.DeepNavy
-                    )
+                    DeventraGoldHighlightBadge(text = "${item.eventCount} Acara")
                 }
                 Text(
                     text = cfg.description,
@@ -242,7 +241,7 @@ private fun CategoryManagementCard(
                 onCheckedChange = onToggleActive,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = DeventraColors.OnPrimary,
-                    checkedTrackColor = DeventraColors.DeepNavy
+                    checkedTrackColor = DeventraColors.NavyDeep
                 )
             )
         }
@@ -261,23 +260,29 @@ private fun CategoryManagementCard(
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onEditClick) {
+                TextButton(
+                    onClick = onEditClick,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
                     Icon(
-                        imageVector = Icons.Outlined.Edit,
+                        imageVector = Icons.Rounded.Edit,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = DeventraColors.DeepNavy
+                        tint = DeventraColors.NavyDeep
                     )
                     Spacer(modifier = Modifier.size(4.dp))
                     Text(
                         text = "Edit",
                         style = DeventraThemeTokens.typography.labelMd,
-                        color = DeventraColors.DeepNavy
+                        color = DeventraColors.NavyDeep
                     )
                 }
-                TextButton(onClick = { onToggleActive(!cfg.isActive) }) {
+                TextButton(
+                    onClick = { onToggleActive(!cfg.isActive) },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
                     Icon(
-                        imageVector = Icons.Outlined.PowerSettingsNew,
+                        imageVector = Icons.Rounded.PowerSettingsNew,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                         tint = if (cfg.isActive) DeventraColors.Error else DeventraColors.Success

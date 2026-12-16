@@ -4,23 +4,26 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.PendingActions
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.PendingActions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,13 +31,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraMultilineTextField
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -63,6 +70,11 @@ fun PengajuanVerifikasiPanitiaScreen(
         "Surat_Tugas_BEM_FTI.pdf"
     )
 
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -77,38 +89,46 @@ fun PengajuanVerifikasiPanitiaScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(spacing.margin),
-            verticalArrangement = Arrangement.spacedBy(spacing.spaceLg)
+            verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
-            // Status Banner
+            // Status Banner Deep Navy
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(DeventraShapes.Card)
-                    .background(DeventraColors.SurfaceContainerLowest)
-                    .border(
-                        width = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.OutlineVariant,
-                        shape = DeventraShapes.Card
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                        )
                     )
                     .padding(spacing.spaceMd),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.PendingActions,
-                    contentDescription = null,
-                    tint = DeventraColors.MutedGold,
-                    modifier = Modifier.size(28.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(DeventraShapes.Control)
+                        .background(DeventraColors.GoldCream),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PendingActions,
+                        contentDescription = null,
+                        tint = DeventraColors.NavyDeep,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     val statusLabel = when (uiState.status) {
                         OrganizerVerificationStatus.BELUM_MENGAJUKAN -> "Belum Mengajukan"
-                        OrganizerVerificationStatus.MENUNGGU -> "Menunggu Tinjauan Admin"
+                        OrganizerVerificationStatus.MENUNGGU -> "Menunggu Tinjauan"
                         OrganizerVerificationStatus.TERVERIFIKASI -> "Terverifikasi"
                         OrganizerVerificationStatus.DITOLAK -> "Perlu Pengajuan Ulang"
                     }
@@ -120,23 +140,21 @@ fun PengajuanVerifikasiPanitiaScreen(
                         Text(
                             text = "Status Izin Panitia",
                             style = DeventraThemeTokens.typography.labelLg,
-                            color = DeventraColors.OnSurface
+                            color = Color.White
                         )
-                        DeventraStatusBadge(
-                            text = statusLabel,
-                            containerColor = DeventraColors.TertiaryFixed,
-                            contentColor = DeventraColors.OnTertiaryFixedVariant
-                        )
+                        DeventraGoldHighlightBadge(text = statusLabel)
                     }
                     Text(
                         text = "Mode Panitia hanya dapat dibuka setelah admin memverifikasi surat tugas atau SK organisasi resmi di UII.",
                         style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant
+                        color = Color.White.copy(alpha = 0.85f)
                     )
                 }
             }
 
-            // Form Card
+            DeventraGoldAccentSectionHeader(title = "Formulir Pengajuan")
+
+            // Form Card (permukaan putih)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -155,7 +173,7 @@ fun PengajuanVerifikasiPanitiaScreen(
                     onValueChange = onOrganizationChange,
                     label = "Nama Organisasi / UKM / Lembaga",
                     placeholder = "Contoh: BEM Fakultas Teknologi Industri UII",
-                    leadingIcon = Icons.Outlined.Groups,
+                    leadingIcon = Icons.Rounded.Groups,
                     errorMessage = uiState.organizationError,
                     imeAction = ImeAction.Next
                 )
@@ -165,7 +183,7 @@ fun PengajuanVerifikasiPanitiaScreen(
                     onValueChange = onPositionChange,
                     label = "Jabatan",
                     placeholder = "Contoh: Ketua Panitia / Sekretaris Acara",
-                    leadingIcon = Icons.Outlined.Badge,
+                    leadingIcon = Icons.Rounded.Badge,
                     errorMessage = uiState.positionError,
                     imeAction = ImeAction.Next
                 )
@@ -175,7 +193,7 @@ fun PengajuanVerifikasiPanitiaScreen(
                     onValueChange = onFacultyUnitChange,
                     label = "Fakultas / Unit Pembina",
                     placeholder = "Contoh: Fakultas Teknologi Industri",
-                    leadingIcon = Icons.Outlined.AccountBalance,
+                    leadingIcon = Icons.Rounded.AccountBalance,
                     errorMessage = uiState.facultyUnitError,
                     imeAction = ImeAction.Next
                 )
@@ -191,31 +209,36 @@ fun PengajuanVerifikasiPanitiaScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clip(DeventraShapes.Control)
                                 .background(
                                     if (selected) DeventraColors.PrimaryFixed else DeventraColors.SurfaceContainerLow
                                 )
                                 .border(
-                                    width = 1.dp,
-                                    color = if (selected) DeventraColors.Primary else DeventraColors.OutlineVariant,
+                                    width = if (selected) 1.5.dp else 1.dp,
+                                    color = if (selected) DeventraColors.NavyDeep else DeventraColors.OutlineVariant,
                                     shape = DeventraShapes.Control
                                 )
                                 .clickable { onDocumentSelected(docName) }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Description,
+                                imageVector = Icons.Rounded.Description,
                                 contentDescription = null,
-                                tint = DeventraColors.Primary,
-                                modifier = Modifier.size(18.dp)
+                                tint = DeventraColors.NavyDeep,
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = docName,
                                 style = DeventraThemeTokens.typography.bodyMd,
-                                color = DeventraColors.OnSurface
+                                color = DeventraColors.OnSurface,
+                                modifier = Modifier.weight(1f)
                             )
+                            if (selected) {
+                                DeventraGoldHighlightBadge(text = "Dipilih")
+                            }
                         }
                     }
                 }
@@ -241,7 +264,7 @@ fun PengajuanVerifikasiPanitiaScreen(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CheckCircle,
+                        imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = null,
                         tint = DeventraColors.Success,
                         modifier = Modifier.size(20.dp)

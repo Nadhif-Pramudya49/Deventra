@@ -1,5 +1,6 @@
 package com.deventra.feature.organizer.report
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,13 +19,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -38,20 +39,26 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldButton
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
-import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraQuotaProgressBar
 import com.deventra.core.components.DeventraSemanticBadge
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerKpiStatCard
 import com.deventra.core.components.ParticipantInitialAvatar
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.core.share.DeventraShareHelper
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.TicketStatus
 import kotlinx.coroutines.launch
@@ -61,7 +68,7 @@ import java.util.Locale
 fun LaporanKehadiranScreen(
     uiState: LaporanKehadiranUiState,
     onFilterSelected: (ReportAttendanceFilter) -> Unit,
-    onExportReportClick: () -> Unit,
+    onExportReportClick: (Context) -> Unit,
     onClearExportMessage: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -70,6 +77,9 @@ fun LaporanKehadiranScreen(
     val summary = uiState.summary
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(uiState.exportMessage) {
         if (!uiState.exportMessage.isNullOrBlank()) {
@@ -87,9 +97,25 @@ fun LaporanKehadiranScreen(
                 title = "Laporan Kehadiran",
                 onBackClick = onBackClick,
                 onShareClick = {
-                    coroutineScope.launch {
-                        val title = summary?.event?.title ?: "Acara"
-                        snackbarHostState.showSnackbar("Ringkasan laporan \"$title\" siap dibagikan")
+                    val active = summary ?: return@DeventraNavyTopBar
+                    val pct = String.format(Locale.US, "%.1f%%", active.attendancePercentage)
+                    val text = buildString {
+                        appendLine("Laporan Kehadiran: ${active.event.title}")
+                        appendLine("Penyelenggara: ${active.event.organizer}")
+                        appendLine("Total Terdaftar: ${active.totalRegistered}")
+                        appendLine("Hadir: ${active.totalCheckedIn} ($pct)")
+                        append("Belum Hadir: ${active.totalNotCheckedIn}")
+                    }
+                    val launched = DeventraShareHelper.sharePlainText(
+                        context = context,
+                        chooserTitle = "Bagikan Laporan Kehadiran",
+                        subject = "Laporan Kehadiran - ${active.event.title}",
+                        text = text
+                    )
+                    if (!launched) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Tidak ditemukan aplikasi berbagi di perangkat ini.")
+                        }
                     }
                 }
             )
@@ -123,40 +149,39 @@ fun LaporanKehadiranScreen(
                 contentPadding = PaddingValues(vertical = spacing.spaceMd),
                 verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
             ) {
-                // Header Acara
+                // Header Acara Deep Navy
                 item {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = spacing.margin)
                             .clip(DeventraShapes.Card)
-                            .background(DeventraColors.SurfaceContainerLowest)
-                            .border(
-                                width = DeventraThemeTokens.dimensions.borderWidth,
-                                color = DeventraColors.OutlineVariant,
-                                shape = DeventraShapes.Card
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                                )
                             )
                             .padding(spacing.spaceMd),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        DeventraStatusBadge(text = summary.event.category.label)
+                        DeventraGoldHighlightBadge(text = summary.event.category.label)
                         Text(
                             text = summary.event.title,
                             style = DeventraThemeTokens.typography.h2,
-                            color = DeventraColors.DeepNavy
+                            color = Color.White
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Outlined.CalendarToday,
+                                imageVector = Icons.Rounded.CalendarToday,
                                 contentDescription = null,
-                                tint = DeventraColors.OnSurfaceVariant,
-                                modifier = Modifier.size(15.dp)
+                                tint = DeventraColors.GoldCream,
+                                modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = summary.event.dateTime,
                                 style = DeventraThemeTokens.typography.caption,
-                                color = DeventraColors.OnSurfaceVariant
+                                color = Color.White.copy(alpha = 0.85f)
                             )
                         }
                     }
@@ -175,13 +200,13 @@ fun LaporanKehadiranScreen(
                             horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                         ) {
                             OrganizerKpiStatCard(
-                                icon = Icons.Outlined.Groups,
+                                icon = Icons.Rounded.Groups,
                                 value = summary.totalRegistered.toString(),
                                 label = "Total Pendaftar",
                                 modifier = Modifier.weight(1f)
                             )
                             OrganizerKpiStatCard(
-                                icon = Icons.Outlined.CheckCircle,
+                                icon = Icons.Rounded.CheckCircle,
                                 value = summary.totalCheckedIn.toString(),
                                 label = "Total Hadir",
                                 valueColor = DeventraColors.Secondary,
@@ -194,13 +219,13 @@ fun LaporanKehadiranScreen(
                             horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                         ) {
                             OrganizerKpiStatCard(
-                                icon = Icons.Outlined.BarChart,
+                                icon = Icons.Rounded.BarChart,
                                 value = pctFormatted,
                                 label = "Persentase Kehadiran",
                                 modifier = Modifier.weight(1f)
                             )
                             OrganizerKpiStatCard(
-                                icon = Icons.Outlined.Cancel,
+                                icon = Icons.Rounded.Cancel,
                                 value = summary.totalNotCheckedIn.toString(),
                                 label = "Belum Hadir",
                                 valueColor = DeventraColors.Error,
@@ -228,22 +253,10 @@ fun LaporanKehadiranScreen(
                             .padding(spacing.spaceMd),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Visualisasi Kehadiran",
-                                style = DeventraThemeTokens.typography.h3,
-                                color = DeventraColors.DeepNavy
-                            )
-                            DeventraStatusBadge(
-                                text = "${summary.totalCheckedIn} / ${summary.totalRegistered}",
-                                containerColor = DeventraColors.PrimaryFixed,
-                                contentColor = DeventraColors.DeepNavy
-                            )
-                        }
+                        DeventraGoldAccentSectionHeader(
+                            title = "Visualisasi Kehadiran",
+                            badgeText = "${summary.totalCheckedIn} / ${summary.totalRegistered}"
+                        )
 
                         DeventraQuotaProgressBar(
                             registeredCount = summary.totalCheckedIn,
@@ -255,12 +268,12 @@ fun LaporanKehadiranScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             LegendItem(
-                                dotColor = DeventraColors.DeepNavy,
+                                dotColor = DeventraColors.NavyDeep,
                                 title = "Hadir ($pctFormatted)",
                                 subtitle = "${summary.totalCheckedIn} Peserta"
                             )
                             LegendItem(
-                                dotColor = DeventraColors.SurfaceContainerHigh,
+                                dotColor = DeventraColors.GoldMuted,
                                 title = "Belum Hadir ($notCheckedPctFormatted)",
                                 subtitle = "${summary.totalNotCheckedIn} Peserta"
                             )
@@ -285,11 +298,7 @@ fun LaporanKehadiranScreen(
                                 .padding(spacing.spaceMd),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                text = "Ringkasan Kehadiran per Fakultas",
-                                style = DeventraThemeTokens.typography.h3,
-                                color = DeventraColors.DeepNavy
-                            )
+                            DeventraGoldAccentSectionHeader(title = "Kehadiran per Fakultas")
                             summary.facultyBreakdown.forEachIndexed { idx, row ->
                                 if (idx > 0) {
                                     HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.5f))
@@ -308,14 +317,14 @@ fun LaporanKehadiranScreen(
                                             modifier = Modifier
                                                 .size(32.dp)
                                                 .clip(DeventraShapes.Control)
-                                                .background(DeventraColors.SurfaceContainerLow),
+                                                .background(DeventraColors.PrimaryFixed),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Outlined.School,
+                                                imageVector = Icons.Rounded.School,
                                                 contentDescription = null,
-                                                tint = DeventraColors.DeepNavy,
-                                                modifier = Modifier.size(18.dp)
+                                                tint = DeventraColors.NavyDeep,
+                                                modifier = Modifier.size(16.dp)
                                             )
                                         }
                                         Text(
@@ -327,7 +336,7 @@ fun LaporanKehadiranScreen(
                                     Text(
                                         text = "${row.checkedInCount}",
                                         style = DeventraThemeTokens.typography.h3.copy(fontWeight = FontWeight.Bold),
-                                        color = DeventraColors.DeepNavy
+                                        color = DeventraColors.NavyDeep
                                     )
                                 }
                             }
@@ -343,11 +352,7 @@ fun LaporanKehadiranScreen(
                             .padding(horizontal = spacing.margin),
                         verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                     ) {
-                        Text(
-                            text = "Daftar Status Kehadiran Peserta",
-                            style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
-                        )
+                        DeventraGoldAccentSectionHeader(title = "Daftar Status Kehadiran")
                         Row(horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)) {
                             ReportAttendanceFilter.entries.forEach { filter ->
                                 DeventraCategoryChip(
@@ -368,12 +373,35 @@ fun LaporanKehadiranScreen(
                 }
 
                 item {
-                    DeventraPrimaryButton(
-                        text = "Ekspor Laporan (PDF / CSV)",
-                        leadingIcon = Icons.Outlined.Download,
-                        onClick = onExportReportClick,
-                        modifier = Modifier.padding(horizontal = spacing.margin)
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = spacing.margin)
+                            .clip(DeventraShapes.Card)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                                )
+                            )
+                            .padding(spacing.spaceMd),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "Unduh Rekapitulasi Presensi",
+                            style = DeventraThemeTokens.typography.h3,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "Ekspor daftar kehadiran lengkap beserta status verifikasi peserta ke format CSV.",
+                            style = DeventraThemeTokens.typography.caption,
+                            color = Color.White.copy(alpha = 0.85f)
+                        )
+                        DeventraGoldButton(
+                            text = "Ekspor Laporan (CSV)",
+                            leadingIcon = Icons.Rounded.Download,
+                            onClick = { onExportReportClick(context) }
+                        )
+                    }
                 }
 
                 item { Spacer(modifier = Modifier.height(spacing.spaceSm)) }

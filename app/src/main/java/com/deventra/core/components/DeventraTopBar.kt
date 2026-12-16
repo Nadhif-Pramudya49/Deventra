@@ -1,5 +1,8 @@
 package com.deventra.core.components
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,24 +19,179 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import com.deventra.R
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraThemeTokens
+
+/**
+ * Mengatur warna ikon status bar (dan opsional navigation bar) sistem (ikon putih di atas latar Deep Navy
+ * atau ikon gelap di atas latar terang) secara aman untuk edge-to-edge maupun Compose Preview.
+ */
+@Composable
+fun DeventraStatusBarIconEffect(
+    lightIcons: Boolean,
+    lightNavigationIcons: Boolean? = null
+) {
+    if (LocalInspectionMode.current) return
+    val view = LocalView.current
+    DisposableEffect(view, lightIcons, lightNavigationIcons) {
+        val window = view.context.findActivity()?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val previousLightBars = controller?.isAppearanceLightStatusBars ?: true
+        val previousLightNavBars = controller?.isAppearanceLightNavigationBars ?: true
+        if (controller != null) {
+            controller.isAppearanceLightStatusBars = !lightIcons
+            if (lightNavigationIcons != null) {
+                controller.isAppearanceLightNavigationBars = !lightNavigationIcons
+            }
+        }
+        onDispose {
+            if (controller != null) {
+                controller.isAppearanceLightStatusBars = previousLightBars
+                if (lightNavigationIcons != null) {
+                    controller.isAppearanceLightNavigationBars = previousLightNavBars
+                }
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/**
+ * Top bar Deep Navy resmi yang dapat digunakan ulang lintas peran (Peserta, Panitia, Admin),
+ * menampilkan monogram Deventra putih-emas, judul "Deventra", subjudul "Universitas Islam Indonesia",
+ * ikon notifikasi Rounded 24dp dengan indikator Muted Gold, serta avatar opsional di sebelah kanan.
+ */
+@Composable
+fun DeventraRoleBrandTopBar(
+    hasUnreadNotifications: Boolean,
+    onNotificationClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String = "Universitas Islam Indonesia",
+    avatarUrl: String? = null,
+    avatarContentDescription: String? = null,
+    onAvatarClick: (() -> Unit)? = null
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = DeventraColors.NavyDeep,
+        shadowElevation = DeventraThemeTokens.elevation.topBar
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .height(64.dp)
+                .padding(horizontal = DeventraThemeTokens.spacing.margin),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            DeventraBrandHeaderLogo(
+                subtitle = subtitle,
+                logoSize = 30.dp,
+                onDarkSurface = true,
+                modifier = Modifier.weight(1f)
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                IconButton(
+                    onClick = onNotificationClick,
+                    modifier = if (onAvatarClick == null) Modifier.offset(x = 8.dp) else Modifier
+                ) {
+                    Box {
+                        Icon(
+                            imageVector = Icons.Rounded.Notifications,
+                            contentDescription = if (hasUnreadNotifications) {
+                                "Notifikasi, ada pesan belum dibaca"
+                            } else {
+                                "Notifikasi"
+                            },
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        if (hasUnreadNotifications) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = (-1).dp, y = 1.dp)
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(DeventraColors.GoldMuted)
+                            )
+                        }
+                    }
+                }
+
+                if (onAvatarClick != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onAvatarClick),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        DeventraEventImage(
+                            posterUrl = avatarUrl,
+                            localImageRes = R.drawable.avatar_ahmad_fauzan,
+                            contentDescription = avatarContentDescription ?: "Profil Pengguna",
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .border(1.5.dp, DeventraColors.GoldMuted, CircleShape)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Top bar Deep Navy resmi untuk halaman utama Peserta dengan logo monogram dan subjudul UII.
+ */
+@Composable
+fun DeventraDarkBrandTopBar(
+    hasUnreadNotifications: Boolean,
+    onNotificationClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String = "Universitas Islam Indonesia"
+) {
+    DeventraRoleBrandTopBar(
+        hasUnreadNotifications = hasUnreadNotifications,
+        onNotificationClick = onNotificationClick,
+        modifier = modifier,
+        subtitle = subtitle
+    )
+}
 
 /**
  * Top bar putih khas layar Peserta (Beranda, Jelajahi, Tiket, Profil).
@@ -70,7 +228,11 @@ fun DeventraBrandTopBar(
                 Box {
                     Icon(
                         imageVector = Icons.Outlined.Notifications,
-                        contentDescription = "Notifikasi",
+                        contentDescription = if (hasUnreadNotifications) {
+                            "Notifikasi, ada pesan belum dibaca"
+                        } else {
+                            "Notifikasi"
+                        },
                         tint = DeventraColors.OnSurfaceVariant
                     )
                     if (hasUnreadNotifications) {
@@ -100,11 +262,12 @@ fun DeventraNavyTopBar(
     onShareClick: (() -> Unit)? = null,
     trailingIcon: ImageVector? = null,
     trailingContentDescription: String? = null,
-    onTrailingClick: (() -> Unit)? = null
+    onTrailingClick: (() -> Unit)? = null,
+    showTrailingBadge: Boolean = false
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = DeventraColors.DeepNavy
+        color = DeventraColors.NavyDeep
     ) {
         Row(
             modifier = Modifier
@@ -121,9 +284,10 @@ fun DeventraNavyTopBar(
             ) {
                 IconButton(onClick = onBackClick) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Kembali",
-                        tint = DeventraColors.OnPrimary
+                        tint = DeventraColors.OnPrimary,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
@@ -139,20 +303,38 @@ fun DeventraNavyTopBar(
             when {
                 trailingIcon != null && onTrailingClick != null -> {
                     IconButton(onClick = onTrailingClick) {
-                        Icon(
-                            imageVector = trailingIcon,
-                            contentDescription = trailingContentDescription,
-                            tint = DeventraColors.OnPrimary
-                        )
+                        Box {
+                            Icon(
+                                imageVector = trailingIcon,
+                                contentDescription = if (showTrailingBadge && trailingContentDescription == "Notifikasi") {
+                                    "Notifikasi, ada pesan belum dibaca"
+                                } else {
+                                    trailingContentDescription
+                                },
+                                tint = DeventraColors.OnPrimary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            if (showTrailingBadge) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = (-1).dp, y = 1.dp)
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(DeventraColors.GoldMuted)
+                                )
+                            }
+                        }
                     }
                 }
 
                 onShareClick != null -> {
                     IconButton(onClick = onShareClick) {
                         Icon(
-                            imageVector = Icons.Outlined.Share,
+                            imageVector = Icons.Rounded.Share,
                             contentDescription = "Bagikan",
-                            tint = DeventraColors.OnPrimary
+                            tint = DeventraColors.OnPrimary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -162,7 +344,7 @@ fun DeventraNavyTopBar(
 }
 
 /**
- * Top bar Deep Navy berlogo untuk Dashboard Panitia sesuai docs/stitch-reference/dashboard_panitia.
+ * Top bar Deep Navy berlogo untuk Dashboard dan Profil Panitia.
  */
 @Composable
 fun DeventraOrganizerBrandTopBar(
@@ -172,67 +354,13 @@ fun DeventraOrganizerBrandTopBar(
     onAvatarClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = DeventraColors.DeepNavy,
-        shadowElevation = DeventraThemeTokens.elevation.topBar
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .height(DeventraThemeTokens.dimensions.navyTopBarHeight)
-                .padding(horizontal = DeventraThemeTokens.spacing.margin),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                DeventraCrestLogo(size = 28.dp)
-                Text(
-                    text = "Deventra",
-                    style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
-                    color = DeventraColors.OnPrimary
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                IconButton(onClick = onNotificationClick) {
-                    Box {
-                        Icon(
-                            imageVector = Icons.Outlined.Notifications,
-                            contentDescription = "Notifikasi",
-                            tint = DeventraColors.OnPrimary
-                        )
-                        if (hasUnreadNotifications) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = (-1).dp, y = 1.dp)
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(DeventraColors.MutedGoldAccent)
-                            )
-                        }
-                    }
-                }
-
-                DeventraEventImage(
-                    posterUrl = avatarUrl,
-                    localImageRes = R.drawable.avatar_ahmad_fauzan,
-                    contentDescription = "Profil Panitia",
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .border(1.5.dp, DeventraColors.MutedGoldAccent, CircleShape)
-                        .clickable(onClick = onAvatarClick)
-                )
-            }
-        }
-    }
+    DeventraRoleBrandTopBar(
+        hasUnreadNotifications = hasUnreadNotifications,
+        onNotificationClick = onNotificationClick,
+        modifier = modifier,
+        subtitle = "Universitas Islam Indonesia",
+        avatarUrl = avatarUrl,
+        avatarContentDescription = "Profil Panitia",
+        onAvatarClick = onAvatarClick
+    )
 }

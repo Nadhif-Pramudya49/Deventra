@@ -1,6 +1,8 @@
 package com.deventra.feature.organizer.report
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import com.deventra.core.export.DeventraCsvExporter
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventAttendanceSummary
@@ -82,6 +84,29 @@ class LaporanKehadiranViewModel(
     fun onFilterSelected(filter: ReportAttendanceFilter) {
         _uiState.update { state ->
             applyFilter(state.copy(selectedFilter = filter))
+        }
+    }
+
+    fun exportReport(context: Context) {
+        val summary = _uiState.value.summary ?: return
+        val fileName = DeventraCsvExporter.sanitizeFileName("Laporan_Kehadiran", summary.event.title)
+        val csv = DeventraCsvExporter.buildAttendanceReportCsv(summary)
+        DeventraCsvExporter.saveCsvFile(
+            context = context,
+            fileName = fileName,
+            csvContent = csv,
+            rowCount = summary.attendees.size
+        ).onSuccess { saved ->
+            val sizeKb = ((saved.byteSize + 1023) / 1024).coerceAtLeast(1)
+            _uiState.update {
+                it.copy(
+                    exportMessage = "Laporan CSV tersimpan di ${saved.displayPath} ($sizeKb KB)"
+                )
+            }
+        }.onFailure { err ->
+            _uiState.update {
+                it.copy(exportMessage = "Gagal mengekspor laporan: ${err.message ?: "kesalahan penyimpanan"}")
+            }
         }
     }
 

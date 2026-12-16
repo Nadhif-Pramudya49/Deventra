@@ -1,6 +1,8 @@
 package com.deventra.feature.organizer.participants
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import com.deventra.core.export.DeventraCsvExporter
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventItem
@@ -113,6 +115,32 @@ class DaftarPesertaViewModel(
     fun onFilterSelected(filter: AttendeeFilter) {
         _uiState.update { state ->
             applyFilter(state.copy(selectedFilter = filter), currentEventTickets)
+        }
+    }
+
+    fun exportAttendeesCsv(context: Context) {
+        val current = _uiState.value
+        val fileName = DeventraCsvExporter.sanitizeFileName("Peserta", current.activeEvent.title)
+        val csv = DeventraCsvExporter.buildAttendeesCsv(
+            eventTitle = current.activeEvent.title,
+            attendees = current.filteredAttendees
+        )
+        DeventraCsvExporter.saveCsvFile(
+            context = context,
+            fileName = fileName,
+            csvContent = csv,
+            rowCount = current.filteredAttendees.size
+        ).onSuccess { saved ->
+            val sizeKb = ((saved.byteSize + 1023) / 1024).coerceAtLeast(1)
+            _uiState.update {
+                it.copy(
+                    exportFeedback = "CSV (${saved.rowCount} peserta) tersimpan di ${saved.displayPath} ($sizeKb KB)"
+                )
+            }
+        }.onFailure { err ->
+            _uiState.update {
+                it.copy(exportFeedback = "Gagal mengekspor CSV: ${err.message ?: "kesalahan penyimpanan"}")
+            }
         }
     }
 

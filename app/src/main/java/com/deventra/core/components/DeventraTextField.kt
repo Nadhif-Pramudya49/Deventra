@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,13 +16,14 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,9 +32,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -62,10 +70,11 @@ fun DeventraTextField(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     val borderColor = when {
         !errorMessage.isNullOrBlank() -> DeventraColors.Error
-        isFocused -> DeventraColors.DeepNavy
+        isFocused -> DeventraColors.NavyDeep
         else -> DeventraColors.OutlineVariant
     }
 
@@ -84,7 +93,7 @@ fun DeventraTextField(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(DeventraThemeTokens.dimensions.inputHeight)
+                .heightIn(min = DeventraThemeTokens.dimensions.inputHeight)
                 .clip(DeventraShapes.Control)
                 .background(DeventraColors.SurfaceContainerLowest)
                 .border(
@@ -92,7 +101,7 @@ fun DeventraTextField(
                     color = borderColor,
                     shape = DeventraShapes.Control
                 )
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingIcon != null) {
@@ -124,7 +133,7 @@ fun DeventraTextField(
                     textStyle = DeventraThemeTokens.typography.bodyMd.copy(
                         color = DeventraColors.OnSurface
                     ),
-                    cursorBrush = SolidColor(DeventraColors.DeepNavy),
+                    cursorBrush = SolidColor(DeventraColors.NavyDeep),
                     visualTransformation = if (isPassword && !passwordVisible) {
                         PasswordVisualTransformation()
                     } else {
@@ -134,9 +143,31 @@ fun DeventraTextField(
                         keyboardType = keyboardType,
                         imeAction = imeAction
                     ),
-                    keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Down)
+                            onImeAction()
+                        },
+                        onDone = {
+                            focusManager.clearFocus()
+                            onImeAction()
+                        },
+                        onSearch = {
+                            focusManager.clearFocus()
+                            onImeAction()
+                        },
+                        onGo = { onImeAction() },
+                        onSend = { onImeAction() }
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .semantics {
+                            val semanticLabel = label?.takeIf { it.isNotBlank() } ?: placeholder
+                            contentDescription = semanticLabel
+                            if (!errorMessage.isNullOrBlank()) {
+                                error(errorMessage)
+                            }
+                        }
                         .onFocusChanged { isFocused = it.isFocused }
                 )
             }
@@ -144,17 +175,17 @@ fun DeventraTextField(
             if (isPassword) {
                 IconButton(
                     onClick = { passwordVisible = !passwordVisible },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.minimumInteractiveComponentSize()
                 ) {
                     Icon(
                         imageVector = if (passwordVisible) {
-                            Icons.Outlined.VisibilityOff
+                            Icons.Rounded.VisibilityOff
                         } else {
-                            Icons.Outlined.Visibility
+                            Icons.Rounded.Visibility
                         },
                         contentDescription = if (passwordVisible) "Sembunyikan sandi" else "Tampilkan sandi",
                         tint = DeventraColors.OnSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -164,14 +195,15 @@ fun DeventraTextField(
             Text(
                 text = errorMessage,
                 style = DeventraThemeTokens.typography.caption,
-                color = DeventraColors.Error
+                color = DeventraColors.Error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
     }
 }
 
 /**
- * Kolom pencarian standar Deventra (tinggi 48dp, radius 12dp, border 1dp).
+ * Kolom pencarian standar Deventra (tinggi minimal 48dp, radius 12dp, border 1dp).
  */
 @Composable
 fun DeventraSearchBar(
@@ -182,12 +214,13 @@ fun DeventraSearchBar(
     onSearchAction: () -> Unit = {}
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val borderColor = if (isFocused) DeventraColors.Primary else DeventraColors.OutlineVariant
+    val focusManager = LocalFocusManager.current
+    val borderColor = if (isFocused) DeventraColors.NavyDeep else DeventraColors.OutlineVariant
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(DeventraThemeTokens.dimensions.inputHeight)
+            .heightIn(min = DeventraThemeTokens.dimensions.inputHeight)
             .clip(DeventraShapes.Card)
             .background(DeventraColors.SurfaceContainerLowest)
             .border(
@@ -195,11 +228,11 @@ fun DeventraSearchBar(
                 color = borderColor,
                 shape = DeventraShapes.Card
             )
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Outlined.Search,
+            imageVector = Icons.Rounded.Search,
             contentDescription = null,
             tint = DeventraColors.OnSurfaceVariant,
             modifier = Modifier.size(20.dp)
@@ -224,24 +257,30 @@ fun DeventraSearchBar(
                 textStyle = DeventraThemeTokens.typography.bodyMd.copy(
                     color = DeventraColors.OnSurface
                 ),
-                cursorBrush = SolidColor(DeventraColors.Primary),
+                cursorBrush = SolidColor(DeventraColors.NavyDeep),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearchAction() }),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        focusManager.clearFocus()
+                        onSearchAction()
+                    }
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .semantics { contentDescription = placeholder }
                     .onFocusChanged { isFocused = it.isFocused }
             )
         }
         if (query.isNotEmpty()) {
             IconButton(
                 onClick = { onQueryChange("") },
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.minimumInteractiveComponentSize()
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Close,
+                    imageVector = Icons.Rounded.Close,
                     contentDescription = "Hapus pencarian",
                     tint = DeventraColors.OnSurfaceVariant,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

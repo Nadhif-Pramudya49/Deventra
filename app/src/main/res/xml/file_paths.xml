@@ -6,4 +6,7 @@
     <files-path
         name="deventra_internal_certificates"
         path="certificates/" />
+    <files-path
+        name="deventra_internal_exports"
+        path="exports/" />
 </paths>

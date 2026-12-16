@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,16 +12,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -29,12 +32,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraSemanticBadge
-import com.deventra.core.components.DeventraWhiteBackTopBar
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -55,11 +61,13 @@ fun RiwayatAktivitasScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
 
+    DeventraStatusBarIconEffect(lightIcons = true)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
         topBar = {
-            DeventraWhiteBackTopBar(
+            DeventraNavyTopBar(
                 title = "Riwayat Aktivitas",
                 onBackClick = onBackClick
             )
@@ -84,12 +92,14 @@ fun RiwayatAktivitasScreen(
                         title = "Total Kegiatan",
                         value = uiState.totalActivities.toString(),
                         subtitle = "Kehadiran tercatat",
+                        accentColor = DeventraColors.NavyDeep,
                         modifier = Modifier.weight(1f)
                     )
                     HistoryKpiCard(
                         title = "Sertifikat Diraih",
                         value = uiState.certificatesEarned.toString(),
                         subtitle = "E-Sertifikat UII",
+                        accentColor = DeventraColors.GoldMuted,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -101,11 +111,12 @@ fun RiwayatAktivitasScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = spacing.margin)
+                        .heightIn(min = 48.dp)
                         .clip(DeventraShapes.Card)
-                        .background(DeventraColors.InfoContainer)
+                        .background(DeventraColors.PrimaryFixed)
                         .border(
                             width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.Info.copy(alpha = 0.35f),
+                            color = DeventraColors.NavyDeep.copy(alpha = 0.2f),
                             shape = DeventraShapes.Card
                         )
                         .clickable(onClick = onOpenUpcomingTicketsClick)
@@ -119,23 +130,34 @@ fun RiwayatAktivitasScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.EventAvailable,
+                            imageVector = Icons.Rounded.EventAvailable,
                             contentDescription = null,
-                            tint = DeventraColors.Info,
-                            modifier = Modifier.size(18.dp)
+                            tint = DeventraColors.NavyDeep,
+                            modifier = Modifier.size(20.dp)
                         )
                         Text(
                             text = "${uiState.upcomingTicketCount} acara mendatang aktif tersedia di Tiket Saya",
                             style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnSurfaceVariant
+                            color = DeventraColors.NavyDeep
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Lihat →",
-                        style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
-                        color = DeventraColors.DeepNavy
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Lihat",
+                            style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
+                            color = DeventraColors.NavyDeep
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = DeventraColors.NavyDeep,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
 
@@ -159,10 +181,9 @@ fun RiwayatAktivitasScreen(
 
             uiState.groupedHistory.forEach { (monthGroup, itemsInMonth) ->
                 item(key = "header-$monthGroup") {
-                    Text(
-                        text = monthGroup,
-                        style = DeventraThemeTokens.typography.h3,
-                        color = DeventraColors.DeepNavy,
+                    DeventraGoldAccentSectionHeader(
+                        title = monthGroup,
+                        badgeText = "${itemsInMonth.size} kegiatan",
                         modifier = Modifier.padding(horizontal = spacing.margin)
                     )
                 }
@@ -188,6 +209,7 @@ private fun HistoryKpiCard(
     title: String,
     value: String,
     subtitle: String,
+    accentColor: Color,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -202,6 +224,14 @@ private fun HistoryKpiCard(
             .padding(DeventraThemeTokens.spacing.spaceMd),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        Box(
+            modifier = Modifier
+                .width(28.dp)
+                .height(3.dp)
+                .clip(DeventraShapes.Pill)
+                .background(accentColor)
+        )
+        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = title,
             style = DeventraThemeTokens.typography.caption,
@@ -210,7 +240,7 @@ private fun HistoryKpiCard(
         Text(
             text = value,
             style = DeventraThemeTokens.typography.display,
-            color = DeventraColors.DeepNavy
+            color = DeventraColors.NavyDeep
         )
         Text(
             text = subtitle,
@@ -270,10 +300,10 @@ private fun HistoryActivityCard(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.CalendarToday,
+                    imageVector = Icons.Rounded.CalendarToday,
                     contentDescription = null,
-                    tint = DeventraColors.Primary,
-                    modifier = Modifier.size(15.dp)
+                    tint = DeventraColors.NavyDeep,
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
@@ -284,10 +314,10 @@ private fun HistoryActivityCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.LocationOn,
+                    imageVector = Icons.Rounded.LocationOn,
                     contentDescription = null,
-                    tint = DeventraColors.Primary,
-                    modifier = Modifier.size(15.dp)
+                    tint = DeventraColors.NavyDeep,
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
@@ -318,15 +348,26 @@ private fun HistoryActivityCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Lihat Detail →",
-                style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
-                color = DeventraColors.DeepNavy,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
                     .clip(DeventraShapes.Small)
                     .clickable(onClick = onDetailClick)
-                    .padding(vertical = 2.dp)
-            )
+                    .padding(vertical = 8.dp, horizontal = 4.dp)
+            ) {
+                Text(
+                    text = "Lihat Detail",
+                    style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
+                    color = DeventraColors.NavyDeep
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    tint = DeventraColors.NavyDeep,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
 
             if (item.certificateId != null) {
                 Row(
@@ -334,19 +375,19 @@ private fun HistoryActivityCard(
                     modifier = Modifier
                         .clip(DeventraShapes.Small)
                         .clickable(onClick = onCertificateClick)
-                        .padding(vertical = 2.dp)
+                        .padding(vertical = 8.dp, horizontal = 4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.WorkspacePremium,
+                        imageVector = Icons.Rounded.WorkspacePremium,
                         contentDescription = null,
-                        tint = DeventraColors.MutedGold,
+                        tint = DeventraColors.GoldMuted,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "Lihat Sertifikat",
                         style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.Bold),
-                        color = DeventraColors.DeepNavy
+                        color = DeventraColors.NavyDeep
                     )
                 }
             } else if (item.attendanceStatus != null) {

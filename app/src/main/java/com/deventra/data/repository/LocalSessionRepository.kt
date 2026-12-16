@@ -1,7 +1,10 @@
 package com.deventra.data.repository
 
 import com.deventra.R
+import com.deventra.core.auth.AuthSessionToken
 import com.deventra.core.auth.DemoAccounts
+import com.deventra.core.auth.InMemorySessionTokenStore
+import com.deventra.core.auth.SessionTokenStore
 import com.deventra.data.model.FaqItem
 import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.NotificationPreferences
@@ -34,7 +37,10 @@ private data class LocalCredentialRecord(
  * Repository lokal untuk simulasi sesi autentikasi, profil, notifikasi, pengaturan,
  * dan pengajuan verifikasi panitia sebelum integrasi backend produksi.
  */
-object LocalSessionRepository {
+object LocalSessionRepository : SessionRepository {
+
+    val tokenStore: SessionTokenStore = InMemorySessionTokenStore()
+    override val currentToken: StateFlow<AuthSessionToken?> = tokenStore.currentToken
 
     const val AVATAR_STITCH_URL =
         "https://lh3.googleusercontent.com/aida-public/AB6AXuCoY30cEsp76sYyKKFPER67RCzlYm_O0Q5TGK7_rOoiGYSHKfoo1sf1FDI6POZGSTWTt5nfXpdTlTsmBRqJFQfJQ_twmCBedNe-6O5YgoThHowlHFL9BP7asQWusJ-BIKYBFMQpPvErLYIwPZzl12IWvkGD27Mkq3pXfsxQn79nTsMg62TF3-s7mP1ZAdE1zkwQ57usZXhLfoilqSkZYW1W5lnnKLrhmyBggj8yZsW6"
@@ -220,28 +226,28 @@ object LocalSessionRepository {
     )
 
     private val _currentUser = MutableStateFlow<UserAccount?>(null)
-    val currentUser: StateFlow<UserAccount?> = _currentUser.asStateFlow()
+    override val currentUser: StateFlow<UserAccount?> = _currentUser.asStateFlow()
 
     /**
      * Memancarkan ID akun setiap kali akun aktif berganti (null saat logout). Dipakai ViewModel
      * bercakupan Activity untuk membuang state layar milik akun sebelumnya.
      */
-    val accountChanges: Flow<String?> = _currentUser
+    override val accountChanges: Flow<String?> = _currentUser
         .map { it?.id }
         .distinctUntilChanged()
         .drop(1)
 
     private val _allUsers = MutableStateFlow(registeredCredentials.map { it.account })
-    val allUsers: StateFlow<List<UserAccount>> = _allUsers.asStateFlow()
+    override val allUsers: StateFlow<List<UserAccount>> = _allUsers.asStateFlow()
 
     private val _notifications = MutableStateFlow(initialNotifications)
-    val notifications: StateFlow<List<NotificationItem>> = _notifications.asStateFlow()
+    override val notifications: StateFlow<List<NotificationItem>> = _notifications.asStateFlow()
 
     private val _notificationPrefs = MutableStateFlow(NotificationPreferences())
-    val notificationPrefs: StateFlow<NotificationPreferences> = _notificationPrefs.asStateFlow()
+    override val notificationPrefs: StateFlow<NotificationPreferences> = _notificationPrefs.asStateFlow()
 
     private val _privacyPrefs = MutableStateFlow(PrivacyPreferences())
-    val privacyPrefs: StateFlow<PrivacyPreferences> = _privacyPrefs.asStateFlow()
+    override val privacyPrefs: StateFlow<PrivacyPreferences> = _privacyPrefs.asStateFlow()
 
     // Preferensi tersimpan per akun; kedua StateFlow di atas selalu mencerminkan akun aktif.
     private val notificationPrefsByUser = mutableMapOf<String, NotificationPreferences>()
@@ -251,19 +257,24 @@ object LocalSessionRepository {
         MutableStateFlow<Map<String, OrganizerVerificationRequest>>(emptyMap())
 
     /** Pengajuan verifikasi terakhir, dipetakan berdasarkan ID akun pemohon. */
-    val verificationRequests: StateFlow<Map<String, OrganizerVerificationRequest>> =
+    override val verificationRequests: StateFlow<Map<String, OrganizerVerificationRequest>> =
         _verificationRequests.asStateFlow()
 
-    /** Satu-satunya jalur pergantian akun aktif agar preferensi selalu ikut berganti. */
+    /** Satu-satunya jalur pergantian akun aktif agar preferensi dan token selalu ikut berganti. */
     private fun activateAccount(account: UserAccount?) {
         _notificationPrefs.value =
             account?.let { notificationPrefsByUser[it.id] } ?: NotificationPreferences()
         _privacyPrefs.value =
             account?.let { privacyPrefsByUser[it.id] } ?: PrivacyPreferences()
+        if (account == null) {
+            tokenStore.clear()
+        } else {
+            tokenStore.issueLocalToken(userId = account.id, role = account.role)
+        }
         _currentUser.value = account
     }
 
-    fun login(email: String, password: String): AuthResult {
+    override fun login(email: String, password: String): AuthResult {
         val normalizedEmail = email.trim().lowercase()
         val matched = registeredCredentials.firstOrNull {
             it.account.email.lowercase() == normalizedEmail && it.password == password
@@ -277,7 +288,7 @@ object LocalSessionRepository {
         return AuthResult.Success(matched.account)
     }
 
-    fun register(
+    override fun register(
         name: String,
         nim: String,
         email: String,
@@ -305,12 +316,12 @@ object LocalSessionRepository {
         return AuthResult.Success(newAccount)
     }
 
-    fun requestPasswordReset(email: String): Boolean {
+    override fun requestPasswordReset(email: String): Boolean {
         val normalized = email.trim().lowercase()
         return normalized.endsWith("@students.uii.ac.id") || normalized.endsWith("@uii.ac.id")
     }
 
-    fun updateProfile(
+    override fun updateProfile(
         name: String,
         faculty: String,
         phoneNumber: String,
@@ -328,7 +339,7 @@ object LocalSessionRepository {
         return updated
     }
 
-    fun changePassword(oldPassword: String, newPassword: String): AuthResult {
+    override fun changePassword(oldPassword: String, newPassword: String): AuthResult {
         val existing = _currentUser.value
             ?: return AuthResult.Error("Sesi pengguna tidak ditemukan.")
         val index = registeredCredentials.indexOfFirst { it.account.id == existing.id }
@@ -339,7 +350,7 @@ object LocalSessionRepository {
         return AuthResult.Success(existing)
     }
 
-    fun submitOrganizerVerification(
+    override fun submitOrganizerVerification(
         organizationName: String,
         position: String,
         facultyUnit: String,
@@ -367,7 +378,7 @@ object LocalSessionRepository {
         return updated
     }
 
-    fun findUserById(userId: String): UserAccount? {
+    override fun findUserById(userId: String): UserAccount? {
         return registeredCredentials.firstOrNull { it.account.id == userId }?.account
     }
 
@@ -385,11 +396,11 @@ object LocalSessionRepository {
     }
 
     /** Hanya notifikasi milik akun aktif yang dapat ditandai dibaca. */
-    fun markNotificationRead(id: String) {
+    override fun markNotificationRead(id: String) {
         markOwnNotificationsRead { it.id == id }
     }
 
-    fun markAllNotificationsRead() {
+    override fun markAllNotificationsRead() {
         markOwnNotificationsRead { true }
     }
 
@@ -408,20 +419,20 @@ object LocalSessionRepository {
         }
     }
 
-    fun updateNotificationPrefs(prefs: NotificationPreferences) {
+    override fun updateNotificationPrefs(prefs: NotificationPreferences) {
         val activeId = _currentUser.value?.id ?: return
         notificationPrefsByUser[activeId] = prefs
         _notificationPrefs.value = prefs
     }
 
-    fun updatePrivacyPrefs(prefs: PrivacyPreferences) {
+    override fun updatePrivacyPrefs(prefs: PrivacyPreferences) {
         val activeId = _currentUser.value?.id ?: return
         privacyPrefsByUser[activeId] = prefs
         _privacyPrefs.value = prefs
     }
 
     /** Mengakhiri sesi tanpa menghapus data akun mana pun. */
-    fun logout() {
+    override fun logout() {
         activateAccount(null)
     }
 

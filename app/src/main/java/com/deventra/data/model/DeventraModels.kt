@@ -92,7 +92,8 @@ data class EventItem(
     val moderationNotes: String = "",
     val submittedAt: String = "12 Okt 2024 • 10:00 WIB",
     val moderatedBy: String? = null,
-    val moderatedAt: String? = null
+    val moderatedAt: String? = null,
+    val registrationDeadlineEpochMillis: Long? = null
 ) {
     val remainingQuota: Int
         get() = (totalQuota - registeredCount).coerceAtLeast(0)
@@ -303,7 +304,8 @@ data class OrganizerEventFormInput(
     val registrationDeadline: String,
     val additionalNotes: String,
     @param:DrawableRes val localImageRes: Int,
-    val publishDirectly: Boolean
+    val publishDirectly: Boolean,
+    val registrationDeadlineEpochMillis: Long? = null
 )
 
 data class OrganizerVerificationApplication(

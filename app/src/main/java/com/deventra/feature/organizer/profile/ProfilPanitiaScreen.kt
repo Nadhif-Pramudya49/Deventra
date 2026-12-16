@@ -15,12 +15,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
@@ -34,14 +35,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.deventra.R
 import com.deventra.core.components.DeventraDangerButton
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldButton
 import com.deventra.core.components.DeventraOrganizerBottomBar
 import com.deventra.core.components.DeventraOrganizerBrandTopBar
-import com.deventra.core.components.DeventraPrimaryButton
-import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsMenuRow
@@ -65,6 +69,7 @@ fun ProfilPanitiaScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
     var showLogoutDialog by remember { mutableStateOf(false) }
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -92,22 +97,11 @@ fun ProfilPanitiaScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Profil Panitia",
-                        style = DeventraThemeTokens.typography.h1,
-                        color = DeventraColors.DeepNavy
-                    )
-                    DeventraStatusBadge(
-                        text = "Mode Panitia Aktif",
-                        containerColor = DeventraColors.TertiaryFixed,
-                        contentColor = DeventraColors.OnTertiaryFixedVariant
-                    )
-                }
+                DeventraGoldAccentSectionHeader(
+                    title = "Profil Panitia",
+                    badgeText = "Mode Panitia Aktif",
+                    badgeIcon = Icons.Rounded.Verified
+                )
             }
 
             item {
@@ -115,11 +109,10 @@ fun ProfilPanitiaScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(DeventraShapes.Card)
-                        .background(DeventraColors.SurfaceContainerLowest)
-                        .border(
-                            width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.OutlineVariant,
-                            shape = DeventraShapes.Card
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
                         )
                         .padding(spacing.spaceMd),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -139,31 +132,32 @@ fun ProfilPanitiaScreen(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
+                                .border(2.dp, DeventraColors.GoldMuted, CircleShape)
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = organizer.name,
                                 style = DeventraThemeTokens.typography.h3,
-                                color = DeventraColors.DeepNavy
+                                color = Color.White
                             )
                             Text(
                                 text = organizer.organizationName ?: organizer.faculty,
                                 style = DeventraThemeTokens.typography.labelMd,
-                                color = DeventraColors.Secondary
+                                color = DeventraColors.GoldCream
                             )
                             Text(
                                 text = organizer.email,
                                 style = DeventraThemeTokens.typography.caption,
-                                color = DeventraColors.OnSurfaceVariant
+                                color = Color.White.copy(alpha = 0.80f)
                             )
                         }
                     }
 
-                    HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.6f))
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.16f))
 
-                    DeventraPrimaryButton(
+                    DeventraGoldButton(
                         text = "Kembali ke Mode Peserta",
-                        leadingIcon = Icons.Outlined.SwapHoriz,
+                        leadingIcon = Icons.Rounded.SwapHoriz,
                         onClick = onSwitchToParticipantClick
                     )
                 }
@@ -172,23 +166,23 @@ fun ProfilPanitiaScreen(
             item {
                 SettingsGroupCard(title = "Pengaturan Akun Panitia") {
                     SettingsMenuRow(
-                        icon = Icons.Outlined.VerifiedUser,
+                        icon = Icons.Rounded.VerifiedUser,
                         title = "Status Organisasi",
                         subtitle = "Terverifikasi • ${organizer.organizationName ?: "UII"}",
                         onClick = {}
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.Edit,
+                        icon = Icons.Rounded.Edit,
                         title = "Edit Profil",
                         onClick = onEditProfileClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.NotificationsActive,
+                        icon = Icons.Rounded.NotificationsActive,
                         title = "Pengaturan Notifikasi",
                         onClick = onNotificationSettingsClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.AutoMirrored.Outlined.HelpOutline,
+                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
                         title = "Bantuan & Dukungan",
                         onClick = onHelpSupportClick,
                         showDivider = false
@@ -200,7 +194,7 @@ fun ProfilPanitiaScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 DeventraDangerButton(
                     text = "Keluar",
-                    leadingIcon = Icons.AutoMirrored.Outlined.Logout,
+                    leadingIcon = Icons.AutoMirrored.Rounded.Logout,
                     onClick = { showLogoutDialog = true }
                 )
             }

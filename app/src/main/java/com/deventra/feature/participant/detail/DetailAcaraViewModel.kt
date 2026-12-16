@@ -2,14 +2,17 @@ package com.deventra.feature.participant.detail
 
 import androidx.lifecycle.ViewModel
 import com.deventra.core.auth.NoSessionAccount
+import com.deventra.core.di.DeventraServiceLocator
+import com.deventra.core.state.AsyncActionState
+import com.deventra.core.state.UiLoadState
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.TicketStatus
 import com.deventra.data.model.UserAccount
-import com.deventra.data.repository.LocalSessionRepository
-import com.deventra.data.repository.ParticipantEventRepository
+import com.deventra.data.repository.ParticipantRepository
 import com.deventra.data.repository.RegistrationResult
+import com.deventra.data.repository.SessionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,10 +30,15 @@ data class DetailAcaraUiState(
     val participant: UserAccount = NoSessionAccount,
     val existingTicket: DigitalTicket? = null,
     val registrationError: String? = null,
-    val confirmedTicket: DigitalTicket? = null
+    val confirmedTicket: DigitalTicket? = null,
+    val loadState: UiLoadState<EventItem> = UiLoadState.Success(DemoEventRepository.featuredEvent),
+    val actionState: AsyncActionState = AsyncActionState()
 )
 
-class DetailAcaraViewModel : ViewModel() {
+class DetailAcaraViewModel(
+    private val participantRepository: ParticipantRepository = DeventraServiceLocator.participantRepository,
+    private val sessionRepository: SessionRepository = DeventraServiceLocator.sessionRepository
+) : ViewModel() {
 
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val selectedEventId = MutableStateFlow(DemoEventRepository.featuredEvent.id)
@@ -41,12 +49,12 @@ class DetailAcaraViewModel : ViewModel() {
     init {
         combine(
             selectedEventId,
-            ParticipantEventRepository.events,
-            ParticipantEventRepository.tickets,
-            LocalSessionRepository.currentUser
+            participantRepository.events,
+            participantRepository.tickets,
+            sessionRepository.currentUser
         ) { eventId, _, tickets, user ->
             val participant = user ?: NoSessionAccount
-            val event = ParticipantEventRepository.getEventById(eventId)
+            val event = participantRepository.getEventById(eventId)
                 ?: DemoEventRepository.featuredEvent
             val activeTicket = tickets.firstOrNull { ticket ->
                 ticket.eventId == event.id &&
@@ -57,12 +65,13 @@ class DetailAcaraViewModel : ViewModel() {
                 state.copy(
                     event = event,
                     participant = participant,
-                    existingTicket = activeTicket
+                    existingTicket = activeTicket,
+                    loadState = UiLoadState.Success(event)
                 )
             }
         }.launchIn(vmScope)
 
-        LocalSessionRepository.accountChanges
+        sessionRepository.accountChanges
             .onEach { clearRegistrationFeedback() }
             .launchIn(vmScope)
     }
@@ -78,12 +87,19 @@ class DetailAcaraViewModel : ViewModel() {
     }
 
     fun clearRegistrationFeedback() {
-        _uiState.update { it.copy(registrationError = null, confirmedTicket = null) }
+        _uiState.update {
+            it.copy(
+                registrationError = null,
+                confirmedTicket = null,
+                actionState = AsyncActionState()
+            )
+        }
     }
 
     fun submitRegistration() {
         val currentState = _uiState.value
-        val result = ParticipantEventRepository.registerForEvent(
+        _uiState.update { it.copy(actionState = AsyncActionState(isSubmitting = true)) }
+        val result = participantRepository.registerForEvent(
             eventId = currentState.event.id,
             user = currentState.participant
         )
@@ -93,7 +109,8 @@ class DetailAcaraViewModel : ViewModel() {
                     it.copy(
                         confirmedTicket = result.ticket,
                         existingTicket = result.ticket,
-                        registrationError = null
+                        registrationError = null,
+                        actionState = AsyncActionState(successMessage = "Tiket digital diterbitkan.")
                     )
                 }
             }
@@ -103,7 +120,8 @@ class DetailAcaraViewModel : ViewModel() {
                     it.copy(
                         existingTicket = result.existingTicket,
                         registrationError = result.message,
-                        confirmedTicket = null
+                        confirmedTicket = null,
+                        actionState = AsyncActionState(errorMessage = result.message)
                     )
                 }
             }
@@ -112,7 +130,8 @@ class DetailAcaraViewModel : ViewModel() {
                 _uiState.update {
                     it.copy(
                         registrationError = result.message,
-                        confirmedTicket = null
+                        confirmedTicket = null,
+                        actionState = AsyncActionState(errorMessage = result.message)
                     )
                 }
             }
@@ -121,7 +140,8 @@ class DetailAcaraViewModel : ViewModel() {
                 _uiState.update {
                     it.copy(
                         registrationError = result.message,
-                        confirmedTicket = null
+                        confirmedTicket = null,
+                        actionState = AsyncActionState(errorMessage = result.message)
                     )
                 }
             }

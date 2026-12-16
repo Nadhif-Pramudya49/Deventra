@@ -1,5 +1,6 @@
 package com.deventra.data.repository
 
+import com.deventra.core.time.EventDeadlineValidator
 import com.deventra.data.model.ActivityHistoryItem
 import com.deventra.data.model.ActivityHistoryType
 import com.deventra.data.model.AttendanceStatus
@@ -38,7 +39,7 @@ sealed interface RegistrationResult {
  * Repository lokal terintegrasi untuk katalog acara, proses pendaftaran bervalidasi kuota,
  * tiket digital dengan token verifikasi QR opak (tanpa data pribadi/PII), riwayat aktivitas, serta sertifikat peserta.
  */
-object ParticipantEventRepository {
+object ParticipantEventRepository : ParticipantRepository {
 
     private const val DEMO_PESERTA_ID = "usr-peserta-01"
     private const val QR_TOKEN_SALT = "dvtr-uii-2025-opaque-token"
@@ -327,37 +328,37 @@ object ParticipantEventRepository {
     }
 
     private val _events = MutableStateFlow(DemoEventRepository.allActiveEvents)
-    val events: StateFlow<List<EventItem>> = _events.asStateFlow()
+    override val events: StateFlow<List<EventItem>> = _events.asStateFlow()
 
     private val _tickets = MutableStateFlow(initialTickets)
-    val tickets: StateFlow<List<DigitalTicket>> = _tickets.asStateFlow()
+    override val tickets: StateFlow<List<DigitalTicket>> = _tickets.asStateFlow()
 
     private val _activityHistory = MutableStateFlow(initialHistory)
-    val activityHistory: StateFlow<List<ActivityHistoryItem>> = _activityHistory.asStateFlow()
+    override val activityHistory: StateFlow<List<ActivityHistoryItem>> = _activityHistory.asStateFlow()
 
     private val _certificates = MutableStateFlow(initialCertificates)
-    val certificates: StateFlow<List<CertificateItem>> = _certificates.asStateFlow()
+    override val certificates: StateFlow<List<CertificateItem>> = _certificates.asStateFlow()
 
-    fun getEventById(eventId: String): EventItem? {
+    override fun getEventById(eventId: String): EventItem? {
         return _events.value.firstOrNull { it.id == eventId }
             ?: DemoEventRepository.completedPastEvents.firstOrNull { it.id == eventId }
     }
 
-    fun getTicketById(ticketId: String): DigitalTicket? {
+    override fun getTicketById(ticketId: String): DigitalTicket? {
         return _tickets.value.firstOrNull { it.id == ticketId }
     }
 
-    fun findOwnedTicket(ticketId: String, participantId: String?): DigitalTicket? {
+    override fun findOwnedTicket(ticketId: String, participantId: String?): DigitalTicket? {
         if (participantId.isNullOrBlank()) return null
         return getTicketById(ticketId)?.takeIf { it.participantId == participantId }
     }
 
-    fun findTicketByQrPayload(qrPayload: String): DigitalTicket? {
+    override fun findTicketByQrPayload(qrPayload: String): DigitalTicket? {
         val normalized = qrPayload.trim()
         return _tickets.value.firstOrNull { it.qrPayload == normalized }
     }
 
-    fun findTicketByQrOrCode(rawInput: String): DigitalTicket? {
+    override fun findTicketByQrOrCode(rawInput: String): DigitalTicket? {
         val normalized = rawInput.trim().removePrefix("#")
         if (normalized.isBlank()) return null
         return _tickets.value.firstOrNull {
@@ -366,15 +367,15 @@ object ParticipantEventRepository {
         }
     }
 
-    fun getTicketsForEvent(eventId: String): List<DigitalTicket> {
+    override fun getTicketsForEvent(eventId: String): List<DigitalTicket> {
         return _tickets.value.filter { it.eventId == eventId }
     }
 
     /** Daftar sertifikat milik satu akun. Akun tanpa identitas tidak memiliki sertifikat. */
-    fun getCertificatesOwnedBy(participantId: String?): List<CertificateItem> =
+    override fun getCertificatesOwnedBy(participantId: String?): List<CertificateItem> =
         _certificates.value.ownedBy(participantId)
 
-    fun findOwnedCertificate(certificateId: String, participantId: String?): CertificateItem? =
+    override fun findOwnedCertificate(certificateId: String, participantId: String?): CertificateItem? =
         getCertificatesOwnedBy(participantId).firstOrNull { it.id == certificateId }
 
     private fun dateOf(dateTime: String): String = dateTime.substringBefore(" •").trim()
@@ -514,7 +515,7 @@ object ParticipantEventRepository {
         return certificate
     }
 
-    fun findActiveTicketForEvent(eventId: String, participantId: String): DigitalTicket? {
+    override fun findActiveTicketForEvent(eventId: String, participantId: String): DigitalTicket? {
         return _tickets.value.firstOrNull { ticket ->
             ticket.eventId == eventId &&
                 ticket.participantId == participantId &&
@@ -522,7 +523,11 @@ object ParticipantEventRepository {
         }
     }
 
-    fun registerForEvent(eventId: String, user: UserAccount): RegistrationResult {
+    override fun registerForEvent(
+        eventId: String,
+        user: UserAccount,
+        nowMillis: Long
+    ): RegistrationResult {
         if (LocalSessionRepository.findUserById(user.id) == null) {
             return RegistrationResult.Error("Akun tidak dikenali. Silakan masuk kembali untuk mendaftar.")
         }
@@ -531,6 +536,16 @@ object ParticipantEventRepository {
 
         if (event.isCompleted) {
             return RegistrationResult.Error("Pendaftaran telah ditutup karena acara sudah selesai.")
+        }
+
+        if (event.publishStatus != com.deventra.data.model.EventPublishStatus.DIPUBLIKASIKAN) {
+            return RegistrationResult.Error("Acara ini belum dipublikasikan dan belum menerima pendaftaran.")
+        }
+
+        if (EventDeadlineValidator.isRegistrationDeadlinePassed(event, nowMillis)) {
+            return RegistrationResult.Error(
+                "Batas waktu pendaftaran acara ini telah berakhir (${event.registrationDeadline})."
+            )
         }
 
         val existing = findActiveTicketForEvent(eventId, user.id)
@@ -610,7 +625,7 @@ object ParticipantEventRepository {
     }
 
     /** Pembatalan hanya sah bila tiket dimiliki oleh [participantId]. */
-    fun cancelTicket(ticketId: String, participantId: String?): Boolean {
+    override fun cancelTicket(ticketId: String, participantId: String?): Boolean {
         val target = findOwnedTicket(ticketId, participantId) ?: return false
         if (target.status != TicketStatus.AKTIF || target.isEventCompleted) return false
 
@@ -647,7 +662,7 @@ object ParticipantEventRepository {
     }
 
     /** Mencatat file PDF yang disimpan oleh pemilik sertifikat. Akun lain ditolak. */
-    fun updateCertificateSavedFile(
+    override fun updateCertificateSavedFile(
         certificateId: String,
         participantId: String?,
         savedUri: String,

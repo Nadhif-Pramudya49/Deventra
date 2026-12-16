@@ -17,9 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.EventNote
-import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.automirrored.rounded.EventNote
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -31,15 +31,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.content.Context
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCategoryChip
 import com.deventra.core.components.DeventraFilterChipDropdown
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraOrganizerBottomBar
 import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraSemanticBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.ParticipantInitialAvatar
 import com.deventra.core.components.SemanticTone
@@ -56,14 +60,16 @@ fun DaftarPesertaScreen(
     onEventSelected: (String) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onFilterSelected: (AttendeeFilter) -> Unit,
-    onExportClick: () -> Unit,
+    onExportClick: (Context) -> Unit,
     onClearFeedback: () -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val spacing = DeventraThemeTokens.spacing
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(uiState.exportFeedback) {
         if (!uiState.exportFeedback.isNullOrBlank()) {
@@ -80,9 +86,9 @@ fun DaftarPesertaScreen(
             DeventraNavyTopBar(
                 title = "Daftar Peserta",
                 onBackClick = onBackClick,
-                trailingIcon = Icons.Outlined.Download,
+                trailingIcon = Icons.Rounded.Download,
                 trailingContentDescription = "Ekspor Daftar Peserta",
-                onTrailingClick = onExportClick
+                onTrailingClick = { onExportClick(context) }
             )
         },
         bottomBar = {
@@ -111,20 +117,31 @@ fun DaftarPesertaScreen(
                             .fillMaxWidth()
                             .padding(horizontal = spacing.margin, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.EventNote,
-                            contentDescription = null,
-                            tint = DeventraColors.DeepNavy,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "${uiState.activeEvent.title} • ${uiState.totalRegistered} Peserta",
-                            style = DeventraThemeTokens.typography.labelLg,
-                            color = DeventraColors.DeepNavy,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.EventNote,
+                                contentDescription = null,
+                                tint = DeventraColors.NavyDeep,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = uiState.activeEvent.title,
+                                style = DeventraThemeTokens.typography.labelLg,
+                                color = DeventraColors.NavyDeep,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        DeventraGoldHighlightBadge(
+                            text = "${uiState.totalRegistered} Peserta",
+                            leadingIcon = Icons.Rounded.Groups
                         )
                     }
                     HorizontalDivider(color = DeventraColors.OutlineVariant)
@@ -193,7 +210,7 @@ fun DaftarPesertaScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Groups,
+                            imageVector = Icons.Rounded.Groups,
                             contentDescription = null,
                             tint = DeventraColors.Secondary,
                             modifier = Modifier.size(36.dp)

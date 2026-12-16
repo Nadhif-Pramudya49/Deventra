@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,35 +23,66 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraFilterChipDropdown
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
+import com.deventra.core.components.DeventraMultilineTextField
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
 import com.deventra.data.model.EventCategory
 
+private enum class ActiveDatePickerTarget {
+    EVENT_DATE,
+    DEADLINE_DATE
+}
+
+private enum class ActiveTimePickerTarget {
+    START_TIME,
+    END_TIME
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuatAcaraScreen(
     uiState: BuatAcaraUiState,
@@ -70,9 +102,17 @@ fun BuatAcaraScreen(
     onSaveDraftClick: () -> Unit,
     onPublishClick: () -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onEventDatePicked: ((Long) -> Unit)? = null,
+    onDeadlineDatePicked: ((Long) -> Unit)? = null,
+    onStartTimePicked: ((Int, Int) -> Unit)? = null,
+    onEndTimePicked: ((Int, Int) -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
+    var activeDatePicker by remember { mutableStateOf<ActiveDatePickerTarget?>(null) }
+    var activeTimePicker by remember { mutableStateOf<ActiveTimePickerTarget?>(null) }
+
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -102,7 +142,7 @@ fun BuatAcaraScreen(
                             modifier = Modifier.weight(1f)
                         )
                         DeventraPrimaryButton(
-                            text = if (uiState.isEditMode) "Simpan & Tayangkan" else "Publikasikan",
+                            text = if (uiState.isEditMode) "Simpan Perubahan" else "Ajukan Publikasi",
                             onClick = onPublishClick,
                             modifier = Modifier.weight(1f)
                         )
@@ -119,37 +159,35 @@ fun BuatAcaraScreen(
                 .padding(spacing.margin),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
-            // Banner Info Publikasi
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(DeventraShapes.Card)
-                    .background(DeventraColors.InfoContainer)
-                    .border(
-                        width = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.Info.copy(alpha = 0.35f),
-                        shape = DeventraShapes.Card
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                        )
                     )
                     .padding(spacing.spaceMd),
                 verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Info,
+                    imageVector = Icons.Rounded.Info,
                     contentDescription = null,
-                    tint = DeventraColors.Info,
+                    tint = DeventraColors.GoldMuted,
                     modifier = Modifier.size(20.dp)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Info Publikasi Panitia Terverifikasi",
+                        text = "Alur Moderasi Publikasi Deventra",
                         style = DeventraThemeTokens.typography.labelMd,
-                        color = DeventraColors.DeepNavy
+                        color = Color.White
                     )
                     Text(
-                        text = "Acara yang dipublikasikan langsung tampil di katalog Jelajahi Peserta UII setelah validasi data.",
+                        text = "Acara baru atau revisi yang diajukan masuk ke antrean Tinjauan Admin terlebih dahulu sebelum tampil ke Peserta UII.",
                         style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant
+                        color = Color.White.copy(alpha = 0.85f)
                     )
                 }
             }
@@ -160,90 +198,92 @@ fun BuatAcaraScreen(
                         .fillMaxWidth()
                         .clip(DeventraShapes.Card)
                         .background(DeventraColors.ErrorContainer)
-                        .padding(spacing.spaceMd),
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.WarningAmber,
+                        imageVector = Icons.Rounded.WarningAmber,
                         contentDescription = null,
-                        tint = DeventraColors.OnErrorContainer
+                        tint = DeventraColors.Error,
+                        modifier = Modifier.size(20.dp)
                     )
                     Text(
                         text = uiState.submissionError,
-                        style = DeventraThemeTokens.typography.labelMd,
+                        style = DeventraThemeTokens.typography.caption,
                         color = DeventraColors.OnErrorContainer
                     )
                 }
             }
 
-            // Form Utama dalam Kartu
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(DeventraShapes.Card)
-                    .background(DeventraColors.SurfaceContainerLowest)
-                    .border(
-                        width = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.OutlineVariant,
-                        shape = DeventraShapes.Card
-                    )
-                    .padding(spacing.spaceMd),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Text(
-                    text = "Poster Acara (16:9)",
-                    style = DeventraThemeTokens.typography.labelMd,
-                    color = DeventraColors.OnSurface
-                )
-
-                DeventraEventImage(
-                    posterUrl = null,
-                    localImageRes = uiState.selectedPosterRes,
-                    contentDescription = "Poster Acara",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                        .clip(DeventraShapes.Card)
-                        .border(
-                            width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.OutlineVariant,
-                            shape = DeventraShapes.Card
-                        )
-                )
-
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)) {
+                DeventraGoldAccentSectionHeader(title = "Banner Poster Acara")
                 LazyRow(
-                    contentPadding = PaddingValues(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(end = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(posterPresets, key = { it.drawableRes }) { preset ->
-                        val selected = preset.drawableRes == uiState.selectedPosterRes
-                        Text(
-                            text = preset.label,
-                            style = DeventraThemeTokens.typography.caption.copy(
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                            ),
-                            color = if (selected) DeventraColors.OnPrimary else DeventraColors.OnSurfaceVariant,
+                    items(posterPresets) { preset ->
+                        val isSelected = uiState.selectedPosterRes == preset.drawableRes
+                        Column(
                             modifier = Modifier
-                                .clip(DeventraShapes.Pill)
-                                .background(if (selected) DeventraColors.DeepNavy else DeventraColors.SurfaceContainerLow)
+                                .width(156.dp)
+                                .clip(DeventraShapes.Card)
+                                .background(DeventraColors.SurfaceContainerLowest)
+                                .border(
+                                    width = if (isSelected) 2.dp else 1.dp,
+                                    color = if (isSelected) DeventraColors.NavyDeep else DeventraColors.OutlineVariant,
+                                    shape = DeventraShapes.Card
+                                )
                                 .clickable { onPosterSelected(preset.drawableRes) }
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
+                                .padding(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                DeventraEventImage(
+                                    posterUrl = null,
+                                    localImageRes = preset.drawableRes,
+                                    contentDescription = preset.label,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .aspectRatio(16f / 9f)
+                                        .clip(DeventraShapes.Medium)
+                                )
+                                if (isSelected) {
+                                    DeventraGoldHighlightBadge(
+                                        text = "Dipilih",
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(4.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = preset.label,
+                                style = DeventraThemeTokens.typography.caption.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                ),
+                                color = if (isSelected) DeventraColors.NavyDeep else DeventraColors.OnSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
+            }
 
+            DeventraGoldAccentSectionHeader(title = "Informasi & Jadwal Acara")
+
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)) {
                 DeventraTextField(
                     value = uiState.title,
                     onValueChange = onTitleChange,
                     label = "Nama Acara",
-                    placeholder = "Contoh: Seminar Nasional Teknologi dan Inovasi",
+                    placeholder = "Contoh: Seminar Nasional AI UII",
                     errorMessage = uiState.titleError
                 )
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Kategori Acara",
+                        text = "Kategori Acara (Aktif dari Admin)",
                         style = DeventraThemeTokens.typography.labelMd,
                         color = DeventraColors.OnSurface
                     )
@@ -257,39 +297,37 @@ fun BuatAcaraScreen(
                     )
                 }
 
-                DeventraTextField(
+                DeventraMultilineTextField(
                     value = uiState.description,
                     onValueChange = onDescriptionChange,
                     label = "Deskripsi Acara",
-                    placeholder = "Tuliskan deskripsi lengkap, tujuan, dan manfaat acara..."
+                    placeholder = "Tuliskan deskripsi lengkap, tujuan, pembicara, dan manfaat acara...",
+                    minLines = 3
                 )
 
-                DeventraTextField(
-                    value = uiState.dateText,
-                    onValueChange = onDateChange,
+                PickerTriggerField(
                     label = "Tanggal Mulai",
-                    placeholder = "25 Mei 2025",
-                    leadingIcon = Icons.Outlined.CalendarToday
+                    value = uiState.dateText,
+                    icon = Icons.Rounded.CalendarToday,
+                    onClick = { activeDatePicker = ActiveDatePickerTarget.EVENT_DATE }
                 )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                 ) {
-                    DeventraTextField(
-                        value = uiState.startTime,
-                        onValueChange = onStartTimeChange,
+                    PickerTriggerField(
                         label = "Waktu Mulai",
-                        placeholder = "08:30 WIB",
-                        leadingIcon = Icons.Outlined.Schedule,
+                        value = uiState.startTime,
+                        icon = Icons.Rounded.Schedule,
+                        onClick = { activeTimePicker = ActiveTimePickerTarget.START_TIME },
                         modifier = Modifier.weight(1f)
                     )
-                    DeventraTextField(
-                        value = uiState.endTime,
-                        onValueChange = onEndTimeChange,
+                    PickerTriggerField(
                         label = "Waktu Selesai",
-                        placeholder = "12:00 WIB",
-                        leadingIcon = Icons.Outlined.Schedule,
+                        value = uiState.endTime,
+                        icon = Icons.Rounded.Schedule,
+                        onClick = { activeTimePicker = ActiveTimePickerTarget.END_TIME },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -299,7 +337,7 @@ fun BuatAcaraScreen(
                     onValueChange = onLocationChange,
                     label = "Lokasi Acara",
                     placeholder = "Contoh: Auditorium Kahar Muzakir UII",
-                    leadingIcon = Icons.Outlined.LocationOn,
+                    leadingIcon = Icons.Rounded.LocationOn,
                     errorMessage = uiState.locationError
                 )
 
@@ -316,11 +354,12 @@ fun BuatAcaraScreen(
                         errorMessage = uiState.quotaError,
                         modifier = Modifier.weight(1f)
                     )
-                    DeventraTextField(
-                        value = uiState.registrationDeadline,
-                        onValueChange = onDeadlineChange,
+                    PickerTriggerField(
                         label = "Batas Pendaftaran",
-                        placeholder = "22 Mei 2025",
+                        value = uiState.registrationDeadline,
+                        icon = Icons.Rounded.CalendarToday,
+                        errorMessage = uiState.deadlineError,
+                        onClick = { activeDatePicker = ActiveDatePickerTarget.DEADLINE_DATE },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -335,6 +374,165 @@ fun BuatAcaraScreen(
             }
 
             Spacer(modifier = Modifier.height(spacing.spaceSm))
+        }
+    }
+
+    activeDatePicker?.let { target ->
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = when (target) {
+                ActiveDatePickerTarget.EVENT_DATE -> uiState.eventDateMillis
+                ActiveDatePickerTarget.DEADLINE_DATE -> uiState.deadlineDateMillis ?: uiState.eventDateMillis
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { activeDatePicker = null },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            when (target) {
+                                ActiveDatePickerTarget.EVENT_DATE -> {
+                                    if (onEventDatePicked != null) {
+                                        onEventDatePicked(millis)
+                                    } else {
+                                        onDateChange(
+                                            com.deventra.core.time.EventDeadlineValidator.formatDateDisplay(millis)
+                                        )
+                                    }
+                                }
+                                ActiveDatePickerTarget.DEADLINE_DATE -> {
+                                    if (onDeadlineDatePicked != null) {
+                                        onDeadlineDatePicked(millis)
+                                    } else {
+                                        onDeadlineChange(
+                                            com.deventra.core.time.EventDeadlineValidator.formatDateDisplay(millis)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        activeDatePicker = null
+                    }
+                ) {
+                    Text("Pilih", color = DeventraColors.DeepNavy)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { activeDatePicker = null }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    activeTimePicker?.let { target ->
+        val timeState = rememberTimePickerState(
+            initialHour = if (target == ActiveTimePickerTarget.START_TIME) 8 else 12,
+            initialMinute = if (target == ActiveTimePickerTarget.START_TIME) 30 else 0,
+            is24Hour = true
+        )
+        AlertDialog(
+            onDismissRequest = { activeTimePicker = null },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            title = {
+                Text(
+                    text = if (target == ActiveTimePickerTarget.START_TIME) {
+                        "Pilih Waktu Mulai"
+                    } else {
+                        "Pilih Waktu Selesai"
+                    },
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.DeepNavy
+                )
+            },
+            text = { TimePicker(state = timeState) },
+            dismissButton = {
+                TextButton(onClick = { activeTimePicker = null }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val formatted = com.deventra.core.time.EventDeadlineValidator.formatTimeWib(
+                            timeState.hour,
+                            timeState.minute
+                        )
+                        when (target) {
+                            ActiveTimePickerTarget.START_TIME -> {
+                                onStartTimePicked?.invoke(timeState.hour, timeState.minute)
+                                    ?: onStartTimeChange(formatted)
+                            }
+                            ActiveTimePickerTarget.END_TIME -> {
+                                onEndTimePicked?.invoke(timeState.hour, timeState.minute)
+                                    ?: onEndTimeChange(formatted)
+                            }
+                        }
+                        activeTimePicker = null
+                    }
+                ) {
+                    Text("Pilih", color = DeventraColors.DeepNavy)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun PickerTriggerField(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    errorMessage: String? = null
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(DeventraThemeTokens.spacing.spaceXs)
+    ) {
+        Text(
+            text = label,
+            style = DeventraThemeTokens.typography.labelMd,
+            color = DeventraColors.OnSurface
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = DeventraThemeTokens.dimensions.inputHeight)
+                .clip(DeventraShapes.Control)
+                .background(DeventraColors.SurfaceContainerLowest)
+                .border(
+                    width = DeventraThemeTokens.dimensions.borderWidth,
+                    color = if (!errorMessage.isNullOrBlank()) DeventraColors.Error else DeventraColors.OutlineVariant,
+                    shape = DeventraShapes.Control
+                )
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = DeventraColors.NavyDeep,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = value,
+                style = DeventraThemeTokens.typography.bodyMd,
+                color = DeventraColors.OnSurface,
+                maxLines = 1
+            )
+        }
+        if (!errorMessage.isNullOrBlank()) {
+            Text(
+                text = errorMessage,
+                style = DeventraThemeTokens.typography.caption,
+                color = DeventraColors.Error
+            )
         }
     }
 }

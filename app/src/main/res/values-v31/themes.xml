@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Deventra" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/navy_deep</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_deventra_mark_dark</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/navy_deep</item>
+    </style>
+</resources>

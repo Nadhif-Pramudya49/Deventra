@@ -16,16 +16,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Mail
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,15 +40,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.deventra.R
-import com.deventra.core.components.DeventraBrandTopBar
 import com.deventra.core.components.DeventraDangerButton
+import com.deventra.core.components.DeventraDarkBrandTopBar
 import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraParticipantBottomBar
 import com.deventra.core.components.DeventraStatusBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.ParticipantNavTab
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsMenuRow
@@ -80,6 +84,7 @@ fun ProfilScreen(
     val spacing = DeventraThemeTokens.spacing
     val user = uiState.user
     var showLogoutDialog by remember { mutableStateOf(false) }
+    DeventraStatusBarIconEffect(lightIcons = true)
 
     val roleBadgeLabel = if (uiState.canSwitchToOrganizerMode) {
         "Panitia Terverifikasi"
@@ -91,7 +96,7 @@ fun ProfilScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
         topBar = {
-            DeventraBrandTopBar(
+            DeventraDarkBrandTopBar(
                 hasUnreadNotifications = uiState.unreadNotificationCount > 0,
                 onNotificationClick = onNotificationClick
             )
@@ -117,54 +122,29 @@ fun ProfilScreen(
         ) {
             // Page Title & Role Badge
             item(key = "title_row") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Profil",
-                        style = DeventraThemeTokens.typography.h1,
-                        color = DeventraColors.OnSurface
-                    )
-                    Text(
-                        text = roleBadgeLabel,
-                        style = DeventraThemeTokens.typography.caption,
-                        color = if (uiState.canSwitchToOrganizerMode) {
-                            DeventraColors.OnTertiaryFixedVariant
-                        } else {
-                            DeventraColors.OnSurfaceVariant
-                        },
-                        modifier = Modifier
-                            .clip(DeventraShapes.Pill)
-                            .background(
-                                if (uiState.canSwitchToOrganizerMode) {
-                                    DeventraColors.TertiaryFixed
-                                } else {
-                                    DeventraColors.SurfaceContainerLow
-                                }
-                            )
-                            .border(
-                                width = DeventraThemeTokens.dimensions.borderWidth,
-                                color = DeventraColors.OutlineVariant,
-                                shape = DeventraShapes.Pill
-                            )
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                    )
-                }
+                DeventraGoldAccentSectionHeader(
+                    title = "Profil",
+                    badgeText = roleBadgeLabel,
+                    badgeIcon = Icons.Rounded.VerifiedUser,
+                    badgeContainerColor = if (uiState.canSwitchToOrganizerMode) {
+                        DeventraColors.GoldCream
+                    } else {
+                        DeventraColors.SurfaceContainerLow
+                    },
+                    badgeContentColor = DeventraColors.NavyDeep
+                )
             }
 
-            // Profile Card
+            // Profile Card (Deep Navy Hero Identity Card)
             item(key = "profile_card") {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(DeventraShapes.Card)
-                        .background(DeventraColors.SurfaceContainerLowest)
-                        .border(
-                            width = DeventraThemeTokens.dimensions.borderWidth,
-                            color = DeventraColors.OutlineVariant,
-                            shape = DeventraShapes.Card
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(DeventraColors.NavyDeep, DeventraColors.NavyDark)
+                            )
                         )
                         .padding(spacing.spaceMd)
                 ) {
@@ -184,8 +164,8 @@ fun ProfilScreen(
                                 .size(64.dp)
                                 .clip(CircleShape)
                                 .border(
-                                    width = DeventraThemeTokens.dimensions.borderWidth,
-                                    color = DeventraColors.OutlineVariant,
+                                    width = 2.dp,
+                                    color = DeventraColors.GoldMuted,
                                     shape = CircleShape
                                 )
                         )
@@ -197,14 +177,14 @@ fun ProfilScreen(
                             Text(
                                 text = user.name,
                                 style = DeventraThemeTokens.typography.h3,
-                                color = DeventraColors.OnSurface,
+                                color = Color.White,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "NIM: ${user.nim}",
                                 style = DeventraThemeTokens.typography.bodyMd,
-                                color = DeventraColors.OnSurfaceVariant
+                                color = DeventraColors.GoldCream
                             )
                         }
                     }
@@ -212,39 +192,39 @@ fun ProfilScreen(
                     Spacer(modifier = Modifier.height(spacing.spaceMd))
                     HorizontalDivider(
                         thickness = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.OutlineVariant
+                        color = Color.White.copy(alpha = 0.16f)
                     )
                     Spacer(modifier = Modifier.height(spacing.spaceMd))
 
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Outlined.Mail,
+                                imageVector = Icons.Rounded.Mail,
                                 contentDescription = null,
-                                tint = DeventraColors.Primary,
-                                modifier = Modifier.size(20.dp)
+                                tint = DeventraColors.GoldMuted,
+                                modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(spacing.spaceSm))
                             Text(
                                 text = user.email,
                                 style = DeventraThemeTokens.typography.bodyMd,
-                                color = DeventraColors.OnSurfaceVariant,
+                                color = Color.White.copy(alpha = 0.90f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Outlined.AccountBalance,
+                                imageVector = Icons.Rounded.AccountBalance,
                                 contentDescription = null,
-                                tint = DeventraColors.Primary,
-                                modifier = Modifier.size(20.dp)
+                                tint = DeventraColors.GoldMuted,
+                                modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(spacing.spaceSm))
                             Text(
                                 text = user.faculty,
                                 style = DeventraThemeTokens.typography.bodyMd,
-                                color = DeventraColors.OnSurfaceVariant,
+                                color = Color.White.copy(alpha = 0.90f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -257,22 +237,22 @@ fun ProfilScreen(
             item(key = "menu_account") {
                 SettingsGroupCard(title = "Akun & Aktivitas") {
                     SettingsMenuRow(
-                        icon = Icons.Outlined.Edit,
+                        icon = Icons.Rounded.Edit,
                         title = "Edit Profil",
                         onClick = onEditProfileClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.History,
+                        icon = Icons.Rounded.History,
                         title = "Riwayat Aktivitas",
                         onClick = onHistoryClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.WorkspacePremium,
+                        icon = Icons.Rounded.WorkspacePremium,
                         title = "Sertifikat Saya",
                         onClick = onCertificatesClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.VerifiedUser,
+                        icon = Icons.Rounded.VerifiedUser,
                         title = "Mode Panitia",
                         subtitle = if (uiState.canSwitchToOrganizerMode) {
                             "Beralih ke panel pengelolaan acara"
@@ -318,17 +298,17 @@ fun ProfilScreen(
             item(key = "menu_preferences") {
                 SettingsGroupCard(title = "Preferensi & Dukungan") {
                     SettingsMenuRow(
-                        icon = Icons.Outlined.NotificationsActive,
+                        icon = Icons.Rounded.NotificationsActive,
                         title = "Pengaturan Notifikasi",
                         onClick = onNotificationSettingsClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.Outlined.Lock,
+                        icon = Icons.Rounded.Lock,
                         title = "Pengaturan Privasi",
                         onClick = onPrivacySettingsClick
                     )
                     SettingsMenuRow(
-                        icon = Icons.AutoMirrored.Outlined.HelpOutline,
+                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
                         title = "Bantuan & Dukungan",
                         onClick = onHelpSupportClick,
                         showDivider = false
@@ -340,7 +320,7 @@ fun ProfilScreen(
             item(key = "logout") {
                 DeventraDangerButton(
                     text = "Keluar",
-                    leadingIcon = Icons.AutoMirrored.Outlined.Logout,
+                    leadingIcon = Icons.AutoMirrored.Rounded.Logout,
                     onClick = { showLogoutDialog = true }
                 )
             }

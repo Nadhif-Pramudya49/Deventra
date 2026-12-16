@@ -12,16 +12,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,8 +49,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.deventra.core.components.DeventraGoldAccentSectionHeader
+import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraSemanticBadge
+import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.components.ParticipantInitialAvatar
 import com.deventra.core.components.SemanticTone
@@ -71,6 +76,11 @@ fun DetailVerifikasiPanitiaScreen(
     val app = uiState.application
     var showDocPreview by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    DeventraStatusBarIconEffect(
+        lightIcons = true,
+        lightNavigationIcons = false
+    )
 
     LaunchedEffect(uiState.feedbackMessage) {
         uiState.feedbackMessage?.let {
@@ -116,9 +126,9 @@ fun DetailVerifikasiPanitiaScreen(
                                 )
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Close,
+                                    imageVector = Icons.Rounded.Close,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(6.dp))
                                 Text("Tolak", style = DeventraThemeTokens.typography.labelLg)
@@ -130,14 +140,14 @@ fun DetailVerifikasiPanitiaScreen(
                                     .height(DeventraThemeTokens.dimensions.buttonHeight),
                                 shape = DeventraShapes.Control,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = DeventraColors.DeepNavy,
+                                    containerColor = DeventraColors.NavyDeep,
                                     contentColor = DeventraColors.OnPrimary
                                 )
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.CheckCircle,
+                                    imageVector = Icons.Rounded.CheckCircle,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(6.dp))
                                 Text("Setujui Panitia", style = DeventraThemeTokens.typography.labelLg)
@@ -172,7 +182,8 @@ fun DetailVerifikasiPanitiaScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .imePadding(),
                 contentPadding = PaddingValues(spacing.margin),
                 verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
             ) {
@@ -199,7 +210,7 @@ fun DetailVerifikasiPanitiaScreen(
                             Text(
                                 text = app.applicantName,
                                 style = DeventraThemeTokens.typography.h2,
-                                color = DeventraColors.DeepNavy
+                                color = DeventraColors.NavyDeep
                             )
                             Text(
                                 text = app.organizationName,
@@ -226,11 +237,7 @@ fun DetailVerifikasiPanitiaScreen(
                             .padding(spacing.spaceMd),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Informasi Mahasiswa & Organisasi",
-                            style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
-                        )
+                        DeventraGoldAccentSectionHeader(title = "Informasi Mahasiswa")
                         DetailKeyValue("NIM Mahasiswa", app.applicantNim)
                         DetailKeyValue("Email UII", app.applicantEmail)
                         DetailKeyValue("Fakultas / Unit", app.faculty)
@@ -254,11 +261,7 @@ fun DetailVerifikasiPanitiaScreen(
                             .padding(spacing.spaceMd),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Bukti Verifikasi",
-                            style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
-                        )
+                        DeventraGoldAccentSectionHeader(title = "Bukti Verifikasi")
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -269,7 +272,7 @@ fun DetailVerifikasiPanitiaScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.PictureAsPdf,
+                                imageVector = Icons.Rounded.PictureAsPdf,
                                 contentDescription = null,
                                 tint = DeventraColors.Error,
                                 modifier = Modifier.size(28.dp)
@@ -290,16 +293,22 @@ fun DetailVerifikasiPanitiaScreen(
                             }
                             OutlinedButton(
                                 onClick = { showDocPreview = true },
+                                modifier = Modifier.heightIn(min = 48.dp),
                                 shape = DeventraShapes.Control,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Visibility,
+                                    imageVector = Icons.Rounded.Visibility,
                                     contentDescription = null,
+                                    tint = DeventraColors.NavyDeep,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.size(4.dp))
-                                Text("Pratinjau", style = DeventraThemeTokens.typography.labelMd)
+                                Text(
+                                    text = "Pratinjau",
+                                    style = DeventraThemeTokens.typography.labelMd,
+                                    color = DeventraColors.NavyDeep
+                                )
                             }
                         }
                     }
@@ -319,11 +328,7 @@ fun DetailVerifikasiPanitiaScreen(
                             .padding(spacing.spaceMd),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = "Riwayat Verifikasi",
-                            style = DeventraThemeTokens.typography.h3,
-                            color = DeventraColors.DeepNavy
-                        )
+                        DeventraGoldAccentSectionHeader(title = "Riwayat Verifikasi")
                         DetailKeyValue("Diajukan Pada", app.submittedAt)
                         if (app.reviewedAt != null && app.reviewedBy != null) {
                             DetailKeyValue("Ditinjau Oleh", "${app.reviewedBy} (${app.reviewedAt})")
@@ -349,12 +354,16 @@ fun DetailVerifikasiPanitiaScreen(
                                 .padding(spacing.spaceMd),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            DeventraGoldAccentSectionHeader(
+                                title = "Keputusan Admin",
+                                badgeText = "Tinjauan"
+                            )
                             DeventraTextField(
                                 value = uiState.rejectionReason,
                                 onValueChange = onRejectionReasonChange,
                                 label = "Alasan Penolakan (Wajib diisi jika menolak)",
                                 placeholder = "Contoh: Lampirkan SK Dekan atau surat tugas resmi terbaru...",
-                                leadingIcon = Icons.Outlined.Description,
+                                leadingIcon = Icons.Rounded.Description,
                                 errorMessage = uiState.reasonError,
                                 imeAction = ImeAction.Done
                             )
@@ -375,11 +384,12 @@ fun DetailVerifikasiPanitiaScreen(
                 Text(
                     text = app.documentFileName,
                     style = DeventraThemeTokens.typography.h3,
-                    color = DeventraColors.DeepNavy
+                    color = DeventraColors.NavyDeep
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DeventraGoldHighlightBadge(text = "Dokumen Verifikasi UII")
                     Text(
                         text = app.documentSummary,
                         style = DeventraThemeTokens.typography.bodyMd,
@@ -394,7 +404,11 @@ fun DetailVerifikasiPanitiaScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showDocPreview = false }) {
-                    Text("Tutup Pratinjau", color = DeventraColors.DeepNavy)
+                    Text(
+                        text = "Tutup Pratinjau",
+                        color = DeventraColors.NavyDeep,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         )
