@@ -44,6 +44,10 @@ import com.deventra.core.components.DeventraQuotaProgressBar
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerMenuActionCard
 import com.deventra.core.components.OrganizerNavTab
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -65,6 +69,8 @@ fun DetailPengelolaanAcaraScreen(
 
     DeventraStatusBarIconEffect(lightIcons = true)
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -76,6 +82,7 @@ fun DetailPengelolaanAcaraScreen(
         },
         bottomBar = {
             DeventraOrganizerBottomBar(
+                glassState = glass,
                 selectedTab = OrganizerNavTab.ACARA_SAYA,
                 onTabSelected = onBottomTabSelected
             )
@@ -84,9 +91,11 @@ fun DetailPengelolaanAcaraScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass)
                 .verticalScroll(rememberScrollState())
-                .padding(spacing.margin),
+                .padding(spacing.margin)
+                .padding(bottom = innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             // Kartu Header Acara

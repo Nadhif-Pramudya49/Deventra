@@ -43,10 +43,10 @@ class AccountLifecycleStage1Test {
     fun tearDown() = resetAll()
 
     private fun resetAll() {
-        LocalAdminRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalSessionRepository.resetForTest()
+        LocalAdminRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalSessionRepository.resetToSeed()
     }
 
     private fun login(email: String, password: String = "deventra123") {
@@ -88,7 +88,7 @@ class AccountLifecycleStage1Test {
         val certificatesBefore = ParticipantEventRepository.certificates.value
 
         KelolaSertifikatViewModel().issueForTicket("tkt-org-101")
-        CheckInViewModel().processScannedPayload("DEV-2025-88423") {}
+        CheckInViewModel().processScannedPayload(com.deventra.data.model.DemoTicketCodes.code(88423)) {}
 
         assertEquals(certificatesBefore, ParticipantEventRepository.certificates.value)
         assertEquals(
@@ -108,7 +108,7 @@ class AccountLifecycleStage1Test {
             ParticipantEventRepository.registerForEvent(featuredEventId, newcomer)
                 as RegistrationResult.Success
             ).ticket
-        LocalSessionRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
 
         val result = LocalOrganizerEventRepository.issueCertificateForTicket(
             featuredEventId, ticket.id, requireCheckIn = false,
@@ -156,7 +156,8 @@ class AccountLifecycleStage1Test {
     @Test
     fun loginFormForgetsCredentialsAfterSuccessfulLogin() {
         val vm = AuthViewModel()
-        vm.fillDemoAccount(UserRole.PESERTA)
+        vm.onLoginEmailChange("21523001@students.uii.ac.id")
+        vm.onLoginPasswordChange("deventra123")
         vm.submitLogin { _, _ -> }
 
         assertEquals("", vm.loginState.value.password)
@@ -166,7 +167,8 @@ class AccountLifecycleStage1Test {
     @Test
     fun rememberMeKeepsTheEmailButNeverThePassword() {
         val vm = AuthViewModel()
-        vm.fillDemoAccount(UserRole.PESERTA)
+        vm.onLoginEmailChange("21523001@students.uii.ac.id")
+        vm.onLoginPasswordChange("deventra123")
         vm.onRememberMeChange(true)
         vm.submitLogin { _, _ -> }
 
@@ -247,7 +249,7 @@ class AccountLifecycleStage1Test {
         val attendees = DaftarPesertaViewModel()
         val certificates = KelolaSertifikatViewModel()
         val report = LaporanKehadiranViewModel()
-        checkIn.processScannedPayload("DEV-2025-88423") {}
+        checkIn.processScannedPayload(com.deventra.data.model.DemoTicketCodes.code(88423)) {}
         assertTrue(dashboard.uiState.value.recentActivities.any { "Muhammad Rizky" in it.title })
         assertNotNull(checkIn.uiState.value.lastResult)
         assertTrue(attendees.uiState.value.filteredAttendees.isNotEmpty())

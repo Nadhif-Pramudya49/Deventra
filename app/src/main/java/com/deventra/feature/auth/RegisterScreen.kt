@@ -188,7 +188,8 @@ fun RegisterScreen(
 
                     DeventraPrimaryButton(
                         text = "Daftar Sekarang",
-                        onClick = onRegisterClick
+                        onClick = onRegisterClick,
+                        isLoading = uiState.isLoading
                     )
                 }
             }

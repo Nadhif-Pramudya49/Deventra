@@ -58,6 +58,10 @@ import com.deventra.core.components.FeaturedHeroCarousel
 import com.deventra.core.components.ParticipantNavTab
 import com.deventra.core.components.SectionHeader
 import com.deventra.core.components.StandardEventCard
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraTheme
@@ -89,11 +93,14 @@ fun BerandaScreen(
     val spacing = DeventraThemeTokens.spacing
     val dimensions = DeventraThemeTokens.dimensions
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
         bottomBar = {
             DeventraParticipantBottomBar(
+                glassState = glass,
                 selectedTab = ParticipantNavTab.BERANDA,
                 onTabSelected = onBottomTabSelected
             )
@@ -105,8 +112,8 @@ fun BerandaScreen(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = innerPadding.calculateBottomPadding()),
-                contentPadding = PaddingValues(bottom = spacing.spaceLg),
+                    .deventraGlassSource(glass),
+                contentPadding = PaddingValues(bottom = spacing.spaceLg).plusBottom(innerPadding.calculateBottomPadding()),
                 verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
             ) {
                 // Deep Navy Institutional Hero Header (sesuai Gambar 1)

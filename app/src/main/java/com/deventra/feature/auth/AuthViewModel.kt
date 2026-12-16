@@ -1,11 +1,14 @@
 package com.deventra.feature.auth
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.deventra.core.auth.RoleAccessManager
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.UserRole
 import com.deventra.data.repository.AuthResult
+import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.repository.LocalSessionRepository
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,8 +20,13 @@ data class LoginUiState(
     val rememberMe: Boolean = false,
     val emailError: String? = null,
     val passwordError: String? = null,
-    val generalError: String? = null
-)
+    val generalError: String? = null,
+    val isLoading: Boolean = false
+) {
+    /** Format email sudah benar; dipakai untuk menampilkan tanda centang saat mengetik. */
+    val isEmailValid: Boolean
+        get() = uiiEmailError(email.trim()) == null
+}
 
 data class RegisterUiState(
     val fullName: String = "",
@@ -31,7 +39,8 @@ data class RegisterUiState(
     val emailError: String? = null,
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
-    val generalError: String? = null
+    val generalError: String? = null,
+    val isLoading: Boolean = false
 )
 
 data class ForgotPasswordUiState(
@@ -63,21 +72,11 @@ class AuthViewModel : ViewModel() {
         _loginState.update { it.copy(rememberMe = checked) }
     }
 
-    fun fillDemoAccount(role: UserRole) {
-        val (email, password) = when (role) {
-            UserRole.PESERTA -> "21523001@students.uii.ac.id" to "deventra123"
-            UserRole.PANITIA -> "panitia.fti@students.uii.ac.id" to "panitia123"
-            UserRole.ADMIN -> "admin@uii.ac.id" to "admin123"
-        }
-        _loginState.update {
-            it.copy(
-                email = email,
-                password = password,
-                emailError = null,
-                passwordError = null,
-                generalError = null
-            )
-        }
+    /** Periksa email ketika pengguna selesai mengisi kolom, tanpa mengganggu saat masih mengetik. */
+    fun onLoginEmailFocusLost() {
+        val email = _loginState.value.email.trim()
+        if (email.isEmpty()) return
+        _loginState.update { it.copy(emailError = uiiEmailError(email)) }
     }
 
     fun submitLogin(onAuthenticated: (UserAccount, UserRole) -> Unit) {
@@ -99,7 +98,28 @@ class AuthViewModel : ViewModel() {
             return
         }
 
-        when (val result = LocalSessionRepository.login(email, password)) {
+        val online = DeventraBackend.onlineSession
+        if (DeventraBackend.isOnline && online != null) {
+            if (current.isLoading) return
+            _loginState.update { it.copy(isLoading = true, generalError = null) }
+            viewModelScope.launch {
+                val result = online.login(email, password, remember = current.rememberMe)
+                _loginState.update { it.copy(isLoading = false) }
+                handleLoginResult(result, current, email, onAuthenticated)
+            }
+            return
+        }
+
+        handleLoginResult(LocalSessionRepository.login(email, password), current, email, onAuthenticated)
+    }
+
+    private fun handleLoginResult(
+        result: AuthResult,
+        current: LoginUiState,
+        email: String,
+        onAuthenticated: (UserAccount, UserRole) -> Unit
+    ) {
+        when (result) {
             is AuthResult.Success -> {
                 val landingRole = RoleAccessManager.defaultLandingRole(result.account)
                 // Kredensial tidak boleh tertinggal pada form untuk pengguna perangkat berikutnya.
@@ -181,7 +201,23 @@ class AuthViewModel : ViewModel() {
             return
         }
 
-        when (val result = LocalSessionRepository.register(name, nim, email, password)) {
+        val online = DeventraBackend.onlineSession
+        if (DeventraBackend.isOnline && online != null) {
+            if (current.isLoading) return
+            _registerState.update { it.copy(isLoading = true, generalError = null) }
+            viewModelScope.launch {
+                val result = online.register(name, nim, email, password)
+                _registerState.update { it.copy(isLoading = false) }
+                handleRegisterResult(result, onRegistered)
+            }
+            return
+        }
+
+        handleRegisterResult(LocalSessionRepository.register(name, nim, email, password), onRegistered)
+    }
+
+    private fun handleRegisterResult(result: AuthResult, onRegistered: (UserAccount, UserRole) -> Unit) {
+        when (result) {
             is AuthResult.Success -> {
                 _registerState.value = RegisterUiState()
                 onRegistered(result.account, RoleAccessManager.defaultLandingRole(result.account))
@@ -203,6 +239,15 @@ class AuthViewModel : ViewModel() {
             _forgotPasswordState.update { it.copy(emailError = emailError, submittedEmail = null) }
             return
         }
+        val online = DeventraBackend.onlineSession
+        if (DeventraBackend.isOnline && online != null) {
+            viewModelScope.launch {
+                // Pesan yang sama apa pun hasilnya, agar tidak membocorkan email mana yang terdaftar.
+                online.requestPasswordReset(email)
+                _forgotPasswordState.update { it.copy(emailError = null, submittedEmail = email) }
+            }
+            return
+        }
         if (LocalSessionRepository.requestPasswordReset(email)) {
             _forgotPasswordState.update { it.copy(emailError = null, submittedEmail = email) }
         }
@@ -212,14 +257,16 @@ class AuthViewModel : ViewModel() {
         _forgotPasswordState.value = ForgotPasswordUiState()
     }
 
-    private fun validateUiiEmail(email: String): String? {
-        if (email.isBlank()) return "Email UII wajib diisi."
-        val normalized = email.lowercase()
-        val isValidFormat = normalized.contains("@") &&
-            (normalized.endsWith("@students.uii.ac.id") || normalized.endsWith("@uii.ac.id"))
-        if (!isValidFormat) {
-            return "Gunakan email resmi @students.uii.ac.id atau @uii.ac.id."
-        }
-        return null
+    private fun validateUiiEmail(email: String): String? = uiiEmailError(email)
+}
+
+internal fun uiiEmailError(email: String): String? {
+    if (email.isBlank()) return "Email UII wajib diisi."
+    val normalized = email.lowercase()
+    val isValidFormat = normalized.contains("@") &&
+        (normalized.endsWith("@students.uii.ac.id") || normalized.endsWith("@uii.ac.id"))
+    if (!isValidFormat) {
+        return "Gunakan email resmi @students.uii.ac.id atau @uii.ac.id."
     }
+    return null
 }

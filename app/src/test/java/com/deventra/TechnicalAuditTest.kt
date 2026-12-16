@@ -18,15 +18,15 @@ class TechnicalAuditTest {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
         LocalSessionRepository.login(DemoAccounts.peserta.email, "deventra123")
     }
 
     @After
     fun tearDown() {
-        ParticipantEventRepository.resetForTest()
-        LocalSessionRepository.resetForTest()
+        ParticipantEventRepository.resetToSeed()
+        LocalSessionRepository.resetToSeed()
     }
 
     @Test

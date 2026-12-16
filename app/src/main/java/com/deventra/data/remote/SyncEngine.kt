@@ -1,0 +1,185 @@
+package com.deventra.data.remote
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
+import java.util.concurrent.ConcurrentHashMap
+
+/** FAILED: server menolak perubahan (bukan masalah jaringan); perubahan itu tidak dikirim ulang. */
+enum class SyncStatus { IDLE, SAVING, SAVED, OFFLINE, FAILED }
+
+/**
+ * Menyalin perubahan data aplikasi ke Supabase.
+ *
+ * Setiap tabel punya "snapshot": isi server yang terakhir diketahui. Saat data aplikasi berubah,
+ * isinya dibandingkan dengan snapshot dan hanya selisihnya yang dikirim, berurutan per tabel.
+ * Pengiriman yang gagal karena jaringan diulang terus dengan jeda bertahap; penolakan permanen dari
+ * server ([RemoteRejectedException]) tidak diulang agar kunci tidak tertahan selamanya. Tabel tanpa
+ * snapshot (belum dimuat dari server) tidak pernah dikirim, agar data lokal tidak menimpa server.
+ * Baris dikirim dari belakang daftar ke depan, sehingga data terbaru (di depan) disisipkan terakhir
+ * dan kembali muncul pertama saat dimuat ulang (lihat [RemoteStore.fetchAll]).
+ */
+class SyncEngine(
+    private val remote: RemoteStore,
+    private val tables: List<SyncTable<*>>,
+    private val scope: CoroutineScope,
+    private val retryDelaysMs: List<Long> = listOf(1_000, 2_000, 5_000, 10_000),
+    private val savedLingerMs: Long = 1_500,
+    private val failedLingerMs: Long = 4_000
+) {
+    private val _status = MutableStateFlow(SyncStatus.IDLE)
+    val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
+    private val lock = Mutex()
+    private val snapshots = ConcurrentHashMap<String, Map<String, JsonObject>>()
+    private val dirty: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val wakeUp = Channel<Unit>(Channel.CONFLATED)
+    private val idle = MutableStateFlow(true)
+    private val jobs = mutableListOf<Job>()
+    private var lingerJob: Job? = null
+
+    fun start() {
+        if (jobs.isNotEmpty()) return
+        tables.forEach { table ->
+            jobs += scope.launch { table.changes.collect { markDirty(table.name) } }
+        }
+        jobs += scope.launch {
+            for (signal in wakeUp) {
+                lock.withLock { flushDirtyTables() }
+                if (dirty.isEmpty()) idle.value = true
+            }
+        }
+    }
+
+    fun stop() {
+        jobs.forEach { it.cancel() }
+        jobs.clear()
+    }
+
+    private fun markDirty(tableName: String) {
+        if (!snapshots.containsKey(tableName)) return
+        dirty += tableName
+        idle.value = false
+        wakeUp.trySend(Unit)
+    }
+
+    /** Tunggu sampai semua perubahan terkirim. False bila waktu habis (mis. masih offline). */
+    suspend fun awaitIdle(timeoutMs: Long = 10_000): Boolean {
+        // Periksa ulang semua tabel: perubahan yang baru saja terjadi mungkin belum terdeteksi.
+        tables.forEach { markDirty(it.name) }
+        return withTimeoutOrNull(timeoutMs) { idle.first { it } } != null
+    }
+
+    /** Ambil semua tabel dari server dan jadikan isi aplikasi. Tidak ada yang dikirim balik. */
+    suspend fun loadAll() = lock.withLock {
+        val fetched = tables.map { it to remote.fetchAll(it.name) }
+        fetched.forEach { (table, rows) -> table.replaceFromRows(rows) }
+        tables.forEach { snapshots[it.name] = it.currentRows() }
+    }
+
+    /** Server baru (tabel events kosong): unggah seluruh data awal aplikasi. */
+    suspend fun seedIfEmpty(): Boolean = lock.withLock {
+        if (remote.fetchAll("events").isNotEmpty()) return@withLock false
+        uploadEverythingLocked()
+        true
+    }
+
+    /** Unggah seluruh isi aplikasi apa adanya (dipakai saat seed). */
+    suspend fun uploadEverything() = lock.withLock { uploadEverythingLocked() }
+
+    /**
+     * Reset Data Demo: kosongkan server, kembalikan aplikasi ke data awal lewat [resetLocal],
+     * lalu unggah ulang. Berjalan dalam satu kunci agar tidak ada pengiriman lain yang menyela.
+     */
+    suspend fun resetServerAndReseed(resetLocal: () -> Unit) = lock.withLock {
+        sendWithRetry { remote.resetDemoData() }
+        resetLocal()
+        uploadEverythingLocked()
+    }
+
+    private suspend fun uploadEverythingLocked() {
+        tables.forEach { table ->
+            val rows = table.currentRows()
+            rows.values.toList().asReversed().chunked(UPLOAD_CHUNK).forEach { chunk ->
+                sendWithRetry { remote.upsert(table.name, chunk, table.keyColumn) }
+            }
+            snapshots[table.name] = rows
+            dirty -= table.name
+        }
+    }
+
+    private suspend fun flushDirtyTables() {
+        // Urutan tabel tetap sesuai daftar, bukan urutan perubahan.
+        tables.filter { it.name in dirty }.forEach { table ->
+            dirty -= table.name
+            val previous = snapshots[table.name] ?: return@forEach
+            val current = table.currentRows()
+            val diff = computeSyncDiff(previous, current)
+            if (diff.isEmpty) return@forEach
+            try {
+                if (diff.upserts.isNotEmpty()) {
+                    sendWithRetry { remote.upsert(table.name, diff.upserts.asReversed(), table.keyColumn) }
+                }
+                if (diff.deletes.isNotEmpty()) {
+                    sendWithRetry { remote.delete(table.name, table.keyColumn, diff.deletes) }
+                }
+            } catch (rejected: RemoteRejectedException) {
+                // Ditolak server: lewati perubahan ini (status FAILED sudah tampil) dan lanjut.
+            }
+            snapshots[table.name] = current
+        }
+    }
+
+    private suspend fun sendWithRetry(operation: suspend () -> Unit) {
+        var attempt = 0
+        while (true) {
+            // OFFLINE dan FAILED tetap tampil sampai ada hasil; tidak ditimpa "Menyimpan…".
+            if (_status.value == SyncStatus.IDLE || _status.value == SyncStatus.SAVED) {
+                lingerJob?.cancel()
+                _status.value = SyncStatus.SAVING
+            }
+            try {
+                operation()
+                break
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (rejected: RemoteRejectedException) {
+                _status.value = SyncStatus.FAILED
+                settleStatusAfter(failedLingerMs, SyncStatus.FAILED)
+                throw rejected
+            } catch (failure: Exception) {
+                lingerJob?.cancel()
+                _status.value = SyncStatus.OFFLINE
+                delay(retryDelaysMs[attempt.coerceAtMost(retryDelaysMs.lastIndex)])
+                attempt++
+            }
+        }
+        // Pesan gagal dibiarkan tampil sampai waktunya habis.
+        if (_status.value == SyncStatus.FAILED) return
+        _status.value = SyncStatus.SAVED
+        settleStatusAfter(savedLingerMs, SyncStatus.SAVED)
+    }
+
+    private fun settleStatusAfter(lingerMs: Long, shown: SyncStatus) {
+        lingerJob?.cancel()
+        lingerJob = scope.launch {
+            delay(lingerMs)
+            if (_status.value == shown) _status.value = SyncStatus.IDLE
+        }
+    }
+
+    private companion object {
+        const val UPLOAD_CHUNK = 500
+    }
+}

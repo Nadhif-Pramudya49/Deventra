@@ -46,20 +46,20 @@ class FullRegressionE2ETest {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        LocalAdminRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        LocalAdminRepository.resetToSeed()
         DeventraServiceLocator.resetToDefaults()
     }
 
     @After
     fun tearDown() {
         DeventraServiceLocator.resetToDefaults()
-        LocalAdminRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalSessionRepository.resetForTest()
+        LocalAdminRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalSessionRepository.resetToSeed()
     }
 
     @Test

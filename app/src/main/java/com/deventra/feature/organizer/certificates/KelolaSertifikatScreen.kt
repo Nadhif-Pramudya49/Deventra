@@ -64,6 +64,7 @@ import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
 import com.deventra.core.pdf.CertificatePdfManager
+import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.CertificateItem
 import com.deventra.data.model.TicketStatus
 import kotlinx.coroutines.Dispatchers
@@ -373,7 +374,7 @@ fun KelolaSertifikatScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Setiap sertifikat diterbitkan dengan nomor unik (NO. XXXX/CERT-DEV/UII/2025), bingkai Deep Navy & Muted Gold, serta kode QR verifikasi standar ZXing di halaman PDF A4 Landscape.",
+                        text = "Setiap sertifikat diterbitkan dengan nomor unik (NO. XXXX/CERT-DEV/UII/${DeventraDates.romanMonth(0)}/${DeventraDates.currentYear()}), bingkai Deep Navy & Muted Gold, serta kode QR verifikasi standar ZXing di halaman PDF A4 Landscape.",
                         style = DeventraThemeTokens.typography.bodyMd,
                         color = DeventraColors.OnSurfaceVariant
                     )

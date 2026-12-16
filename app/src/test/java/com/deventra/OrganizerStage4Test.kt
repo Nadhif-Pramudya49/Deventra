@@ -26,19 +26,19 @@ class OrganizerStage4Test {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        LocalAdminRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        LocalAdminRepository.resetToSeed()
         LocalSessionRepository.login(DemoAccounts.panitiaTerverifikasi.email, "panitia123")
     }
 
     @After
     fun tearDown() {
-        LocalAdminRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalSessionRepository.resetForTest()
+        LocalAdminRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalSessionRepository.resetToSeed()
     }
 
     @Test
@@ -67,7 +67,7 @@ class OrganizerStage4Test {
 
         val checkInResult = LocalOrganizerEventRepository.validateAndCheckIn(
             eventId = "evt-featured-01",
-            rawQrOrCode = "DEV-2025-88421",
+            rawQrOrCode = com.deventra.data.model.DemoTicketCodes.code(88421),
             organizer = unverified
         )
         assertEquals(CheckInResultType.TIDAK_VALID, checkInResult.type)

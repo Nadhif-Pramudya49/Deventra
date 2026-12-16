@@ -42,6 +42,8 @@ import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraTheme
 import com.deventra.core.designsystem.DeventraThemeTokens
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 
 /**
@@ -51,7 +53,8 @@ import kotlinx.coroutines.delay
 fun SplashScreen(
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
-    autoNavigateDelayMillis: Long = 1400L
+    autoNavigateDelayMillis: Long = 1400L,
+    prepare: suspend () -> Unit = {}
 ) {
     DeventraStatusBarIconEffect(
         lightIcons = true,
@@ -59,7 +62,12 @@ fun SplashScreen(
     )
 
     LaunchedEffect(Unit) {
-        delay(autoNavigateDelayMillis)
+        // Persiapan (cek server, pulihkan sesi) berjalan bersamaan dengan animasi splash.
+        coroutineScope {
+            val preparing = async { prepare() }
+            delay(autoNavigateDelayMillis)
+            preparing.await()
+        }
         onFinished()
     }
 

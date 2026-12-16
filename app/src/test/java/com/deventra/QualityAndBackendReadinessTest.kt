@@ -35,10 +35,10 @@ class QualityAndBackendReadinessTest {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        LocalAdminRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        LocalAdminRepository.resetToSeed()
         DeventraServiceLocator.resetToDefaults()
     }
 
@@ -46,10 +46,10 @@ class QualityAndBackendReadinessTest {
     fun tearDown() {
         AppEnvironmentConfig.resetToDefault()
         DeventraServiceLocator.resetToDefaults()
-        LocalAdminRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalSessionRepository.resetForTest()
+        LocalAdminRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalSessionRepository.resetToSeed()
     }
 
     @Test
@@ -193,12 +193,10 @@ class QualityAndBackendReadinessTest {
         AppEnvironmentConfig.setForTest(
             EnvironmentSettings(
                 isDemoModeEnabled = false,
-                allowDemoQuickLogin = false,
                 apiBaseUrl = "https://api.deventra.uii.ac.id/v1/"
             )
         )
         assertFalse(AppEnvironmentConfig.isDemoModeEnabled)
-        assertFalse(AppEnvironmentConfig.allowDemoQuickLogin)
 
         AppEnvironmentConfig.resetToDefault()
         assertNotNull(DeventraServiceLocator.sessionRepository)

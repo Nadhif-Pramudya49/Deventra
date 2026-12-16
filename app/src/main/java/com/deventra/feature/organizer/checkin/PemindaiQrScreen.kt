@@ -74,6 +74,7 @@ import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
 import com.deventra.core.qr.CameraXQrAnalyzer
+import com.deventra.data.model.DemoTicketCodes
 import java.util.concurrent.Executors
 
 @Composable
@@ -404,14 +405,14 @@ fun PemindaiQrScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Masukkan kode tiket (mis. DEV-2025-88421) atau token QR tiket untuk divalidasi oleh sistem presensi.",
+                        text = "Masukkan kode tiket (mis. ${DemoTicketCodes.code(88421)}) atau token QR tiket untuk divalidasi oleh sistem presensi.",
                         style = DeventraThemeTokens.typography.caption,
                         color = DeventraColors.OnSurfaceVariant
                     )
                     DeventraTextField(
                         value = manualTicketInput,
                         onValueChange = { manualTicketInput = it },
-                        placeholder = "Contoh: DEV-2025-88421",
+                        placeholder = "Contoh: ${DemoTicketCodes.code(88421)}",
                         imeAction = ImeAction.Done
                     )
                 }

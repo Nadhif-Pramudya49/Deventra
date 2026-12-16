@@ -47,6 +47,10 @@ import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.ParticipantInitialAvatar
 import com.deventra.core.components.SemanticTone
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -78,6 +82,8 @@ fun DaftarPesertaScreen(
         }
     }
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -93,6 +99,7 @@ fun DaftarPesertaScreen(
         },
         bottomBar = {
             DeventraOrganizerBottomBar(
+                glassState = glass,
                 selectedTab = OrganizerNavTab.PESERTA,
                 onTabSelected = onBottomTabSelected
             )
@@ -101,8 +108,9 @@ fun DaftarPesertaScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(vertical = spacing.spaceMd),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
+            contentPadding = PaddingValues(vertical = spacing.spaceMd).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             // Subheader Acara Aktif

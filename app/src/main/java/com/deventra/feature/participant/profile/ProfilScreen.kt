@@ -56,6 +56,10 @@ import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.ParticipantNavTab
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsMenuRow
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraTheme
@@ -92,6 +96,8 @@ fun ProfilScreen(
         "Peserta UII"
     }
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -103,6 +109,7 @@ fun ProfilScreen(
         },
         bottomBar = {
             DeventraParticipantBottomBar(
+                glassState = glass,
                 selectedTab = ParticipantNavTab.PROFIL,
                 onTabSelected = onBottomTabSelected
             )
@@ -111,13 +118,14 @@ fun ProfilScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
             contentPadding = PaddingValues(
                 start = spacing.margin,
                 end = spacing.margin,
                 top = spacing.spaceLg,
                 bottom = spacing.spaceLg
-            ),
+            ).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceLg)
         ) {
             // Page Title & Role Badge

@@ -8,14 +8,12 @@ import com.deventra.BuildConfig
  */
 data class EnvironmentSettings(
     val isDemoModeEnabled: Boolean,
-    val allowDemoQuickLogin: Boolean,
     val apiBaseUrl: String
 )
 
 object AppEnvironmentConfig {
     private val defaultSettings = EnvironmentSettings(
         isDemoModeEnabled = BuildConfig.DEBUG,
-        allowDemoQuickLogin = BuildConfig.DEBUG,
         apiBaseUrl = if (BuildConfig.DEBUG) {
             "https://staging-api.deventra.uii.ac.id/v1/"
         } else {
@@ -29,9 +27,6 @@ object AppEnvironmentConfig {
 
     val isDemoModeEnabled: Boolean
         get() = current.isDemoModeEnabled
-
-    val allowDemoQuickLogin: Boolean
-        get() = current.allowDemoQuickLogin
 
     fun setForTest(settings: EnvironmentSettings) {
         current = settings

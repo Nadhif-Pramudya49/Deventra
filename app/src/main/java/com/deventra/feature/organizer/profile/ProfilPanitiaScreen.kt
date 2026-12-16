@@ -49,6 +49,10 @@ import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsMenuRow
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -71,6 +75,8 @@ fun ProfilPanitiaScreen(
     var showLogoutDialog by remember { mutableStateOf(false) }
     DeventraStatusBarIconEffect(lightIcons = true)
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -84,6 +90,7 @@ fun ProfilPanitiaScreen(
         },
         bottomBar = {
             DeventraOrganizerBottomBar(
+                glassState = glass,
                 selectedTab = OrganizerNavTab.PROFIL,
                 onTabSelected = onBottomTabSelected
             )
@@ -92,8 +99,9 @@ fun ProfilPanitiaScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(spacing.margin),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
+            contentPadding = PaddingValues(spacing.margin).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {

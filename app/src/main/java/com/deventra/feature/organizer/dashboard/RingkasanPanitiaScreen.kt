@@ -53,6 +53,10 @@ import com.deventra.core.components.OrganizerKpiStatCard
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.SectionHeader
 import com.deventra.core.components.SemanticTone
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -73,6 +77,8 @@ fun RingkasanPanitiaScreen(
     val organizer = uiState.organizer
     DeventraStatusBarIconEffect(lightIcons = true)
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -86,6 +92,7 @@ fun RingkasanPanitiaScreen(
         },
         bottomBar = {
             DeventraOrganizerBottomBar(
+                glassState = glass,
                 selectedTab = OrganizerNavTab.RINGKASAN,
                 onTabSelected = onBottomTabSelected
             )
@@ -94,8 +101,9 @@ fun RingkasanPanitiaScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(vertical = spacing.spaceMd),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
+            contentPadding = PaddingValues(vertical = spacing.spaceMd).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             // Hero Panitia Deep Navy (Greeting + Status Terverifikasi + CTA Gold)

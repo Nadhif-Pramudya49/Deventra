@@ -11,6 +11,13 @@ composeBom = "2026.02.01"
 coilCompose = "2.7.0"
 navigationCompose = "2.8.9"
 zxingCore = "3.5.3"
+haze = "1.7.2"
+kotlinxSerialization = "1.9.0"
+kotlinxCoroutines = "1.10.2"
+# 3.2.6 = rilis terakhir yang dibangun dengan Kotlin 2.2 (3.3+ butuh Kotlin 2.3+).
+supabase = "3.2.6"
+# Versi Ktor yang dipakai supabase-kt 3.2.6.
+ktor = "3.3.1"
 camerax = "1.4.2"
 
 [libraries]
@@ -33,6 +40,13 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coilCompose" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
+haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+supabase-bom = { group = "io.github.jan-tennert.supabase", name = "bom", version.ref = "supabase" }
+supabase-auth = { group = "io.github.jan-tennert.supabase", name = "auth-kt" }
+supabase-postgrest = { group = "io.github.jan-tennert.supabase", name = "postgrest-kt" }
+ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
@@ -41,3 +55,4 @@ androidx-camera-view = { group = "androidx.camera", name = "camera-view", versio
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

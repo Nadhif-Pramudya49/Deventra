@@ -121,6 +121,7 @@ Deventra menerapkan gaya visual **Institutional Premium** (Light Mode ketat):
 - **Media & Gambar:** Coil Compose (URL poster + fallback aset lokal)
 - **QR Code & Kamera:** ZXing Core `3.5.3` (generator & decoder standar) + AndroidX CameraX `1.4.2`
 - **Ekspor PDF:** Android `PdfDocument`, `MediaStore.Downloads`, `FileProvider`, dan `PdfRenderer`
+- **Backend online (opsional):** Supabase (Auth + Postgres) lewat `supabase-kt` 3.2.6; tanpa kunci Supabase aplikasi berjalan di mode lokal
 
 ---
 
@@ -137,6 +138,7 @@ app/src/main/java/com/deventra/
 │   └── qr/             # QrCameraFrameDecoder (CameraX + ZXing)
 ├── data/
 │   ├── model/          # Model domain lintas peran & data demo kampus UII
+│   ├── remote/         # Sinkronisasi Supabase (SyncEngine, OnlineSession, Reset Data Demo)
 │   └── repository/     # Session, Participant, Organizer, dan Admin Repository
 └── feature/
     ├── auth/           # Splash, Login, Register, Lupa Password
@@ -165,7 +167,7 @@ app/src/main/java/com/deventra/
 
 ### Akun Demo Pengujian (RBAC)
 
-Untuk kebutuhan demonstrasi akademik, halaman **Masuk** menyediakan dialog **Akun Uji Demo Akademik** atau dapat diisi manual:
+Untuk kebutuhan demonstrasi akademik, isi email dan kata sandi berikut di halaman **Masuk**:
 
 | Peran | Email UII | Kata Sandi | Akses |
 | :--- | :--- | :--- | :--- |
@@ -175,11 +177,33 @@ Untuk kebutuhan demonstrasi akademik, halaman **Masuk** menyediakan dialog **Aku
 
 ---
 
+## Menyiapkan Supabase (Tim)
+
+Tanpa langkah ini aplikasi tetap berjalan di **mode lokal** (data hanya di memori HP, hilang saat aplikasi ditutup). Dengan Supabase, semua perubahan tersimpan online sehingga bisa dilihat dari akun lain, termasuk saat logout lalu masuk dengan akun lain di HP yang sama.
+
+1. **Buat proyek:** daftar di [supabase.com](https://supabase.com), buat proyek baru dengan region **Southeast Asia (Singapore)**.
+2. **Buat tabel & akun demo:** buka **SQL Editor → New query**, tempel seluruh isi [`supabase/schema.sql`](supabase/schema.sql), lalu **Run**. File ini aman dijalankan ulang dan membuat ke-14 tabel, aturan akses (RLS), fungsi Reset Data Demo, serta akun demo pada tabel di atas.
+3. **Matikan konfirmasi email:** **Authentication → Sign In / Providers → Email**, matikan **Confirm email** agar akun yang didaftarkan saat demo bisa langsung masuk.
+4. **Salin kunci ke `local.properties`** (file ini tidak di-commit). Ambil dari **Project Settings → API**:
+   ```properties
+   SUPABASE_URL=https://xxxxxxxx.supabase.co
+   SUPABASE_ANON_KEY=kunci-anon-atau-publishable
+   ```
+   > ⚠️ Pakai hanya kunci **anon / publishable**. Jangan pernah memakai kunci **service_role / secret** di aplikasi.
+5. **Build ulang** aplikasi. Saat login pertama, data awal demo diunggah otomatis ke Supabase.
+
+**Saat demo:**
+- Proyek Supabase gratis tertidur setelah lama tidak dipakai: buka dashboard proyek beberapa menit sebelum demo untuk membangunkannya.
+- H-1 demo, masuk sebagai **Admin → Profil → Reset Data Demo** agar data kembali ke kondisi awal (akun yang didaftarkan saat latihan ikut dihapus; akun demo tetap ada).
+- Bila server tidak terjangkau, halaman Masuk menampilkan **Mode lokal** dengan tombol **Coba lagi**. Saat online, pil kecil di atas layar menunjukkan status *Menyimpan… / Tersimpan / Offline — akan dikirim ulang*.
+
+---
+
 ## Status Pengujian
 
-- **Unit Test:** `40/40` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, dan `AdminStage5Test`.
+- **Unit Test:** `168/168` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`).
 - **Verifikasi Emulator:** Diuji pada Android Emulator API 37 (`Medium_Phone_API_37.0`) meliputi alur Peserta, Panitia, Admin, validasi QR Code, ekspor PDF sertifikat, serta sinkronisasi data lintas peran.
 
 ---
 
-> Catatan: Versi saat ini menggunakan repository lokal terintegrasi sebagai tahap implementasi antarmuka dan alur penuh sebelum integrasi ke backend terpusat.
+> Catatan: Repository lokal tetap menjadi sumber data aplikasi; bila Supabase dikonfigurasi, setiap perubahan disinkronkan ke Supabase dan dimuat ulang saat login.

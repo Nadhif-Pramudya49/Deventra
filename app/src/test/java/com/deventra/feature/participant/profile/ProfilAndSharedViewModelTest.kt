@@ -15,7 +15,7 @@ class ProfilAndSharedViewModelTest {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
         LocalSessionRepository.login("21523001@students.uii.ac.id", "deventra123")
     }
 

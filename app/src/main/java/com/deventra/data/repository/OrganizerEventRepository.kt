@@ -1,11 +1,13 @@
 package com.deventra.data.repository
 
 import com.deventra.core.auth.RoleAccessManager
+import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.AttendanceRecord
 import com.deventra.data.model.CertificateItem
 import com.deventra.data.model.CheckInResultType
 import com.deventra.data.model.CheckInValidationResult
 import com.deventra.data.model.DemoEventRepository
+import com.deventra.data.model.DemoTicketCodes
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventAttendanceSummary
 import com.deventra.data.model.EventItem
@@ -21,9 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -62,7 +61,7 @@ interface OrganizerEventRepository {
         organizer: UserAccount
     ): Result<List<CertificateItem>>
 
-    fun resetForTest()
+    fun resetToSeed()
 }
 
 /**
@@ -95,7 +94,7 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
         AttendanceRecord(
             id = "att-seed-101",
             ticketId = "tkt-org-101",
-            ticketCode = "DEV-2025-88422",
+            ticketCode = DemoTicketCodes.code(88422),
             eventId = "evt-featured-01",
             eventTitle = "Seminar Nasional Teknologi dan Inovasi",
             participantId = "usr-mhs-02",
@@ -108,7 +107,7 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
         AttendanceRecord(
             id = "att-seed-103",
             ticketId = "tkt-org-103",
-            ticketCode = "DEV-2025-88424",
+            ticketCode = DemoTicketCodes.code(88424),
             eventId = "evt-featured-01",
             eventTitle = "Seminar Nasional Teknologi dan Inovasi",
             participantId = "usr-mhs-04",
@@ -520,7 +519,7 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             }
 
             else -> {
-                val nowTime = SimpleDateFormat("HH:mm 'WIB'", Locale.getDefault()).format(Date())
+                val nowTime = DeventraDates.nowTime()
                 val checkedTicket = ParticipantEventRepository.markTicketCheckedIn(ticket.id, nowTime)
                     ?: ticket.copy(status = TicketStatus.SUDAH_CHECK_IN, checkedInAt = nowTime)
 
@@ -625,13 +624,13 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
         }
 
         val seq = certSequence.incrementAndGet()
-        val certNumber = "NO. ${seq.toString().padStart(4, '0')}/CERT-DEV/UII/2025"
+        val certNumber = "NO. %04d/CERT-DEV/UII/%s/%d".format(seq, DeventraDates.romanMonth(0), DeventraDates.currentYear())
         val safeTitleSlug = event.title
             .replace(Regex("[^A-Za-z0-9]+"), "_")
             .trim('_')
             .take(28)
         val pdfName = "Sertifikat_${safeTitleSlug}_${ticket.participantNim}_$seq.pdf"
-        val todayFormatted = SimpleDateFormat("dd MMMM yyyy", Locale.forLanguageTag("id-ID")).format(Date())
+        val todayFormatted = DeventraDates.date(0)
 
         val newCert = CertificateItem(
             id = "cert-org-$seq",
@@ -679,7 +678,32 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
         return Result.success(issued)
     }
 
-    override fun resetForTest() {
+    internal fun replaceManagedEvents(events: List<EventItem>) {
+        eventSequence.advancePast(events.map { it.id }, "evt-org-")
+        _managedEvents.value = events
+    }
+
+    internal fun replaceAttendanceRecords(records: List<AttendanceRecord>) {
+        attendanceSequence.advancePast(records.map { it.id }, "att-")
+        _attendanceRecords.value = records
+    }
+
+    internal fun replaceRecentActivities(activities: List<OrganizerActivityItem>) {
+        attendanceSequence.advancePast(activities.map { it.id }, "org-act-")
+        _recentActivities.value = activities
+    }
+
+    internal fun advanceCertificateSequencePast(certificateIds: List<String>) {
+        certSequence.advancePast(certificateIds, "cert-org-")
+    }
+
+    /** Notifikasi panitia memakai penghitung yang sama dengan presensi. */
+    internal fun advanceNotificationSequencePast(notificationIds: List<String>) {
+        attendanceSequence.advancePast(notificationIds, "notif-org-sub-")
+        attendanceSequence.advancePast(notificationIds, "notif-takedown-")
+    }
+
+    override fun resetToSeed() {
         eventSequence.set(500)
         attendanceSequence.set(900)
         certSequence.set(430)

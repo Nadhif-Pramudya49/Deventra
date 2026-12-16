@@ -12,7 +12,7 @@ class AuthViewModelTest {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
     }
 
     @Test
@@ -32,15 +32,48 @@ class AuthViewModelTest {
     fun loginWithPesertaAndAdminDemoAccounts_routesToCorrectRbacLandingRole() {
         val viewModel = AuthViewModel()
 
-        viewModel.fillDemoAccount(UserRole.PESERTA)
+        viewModel.onLoginEmailChange("21523001@students.uii.ac.id")
+        viewModel.onLoginPasswordChange("deventra123")
         var pesertaRole: UserRole? = null
         viewModel.submitLogin { _, role -> pesertaRole = role }
         assertEquals(UserRole.PESERTA, pesertaRole)
 
-        viewModel.fillDemoAccount(UserRole.ADMIN)
+        viewModel.onLoginEmailChange("admin@uii.ac.id")
+        viewModel.onLoginPasswordChange("admin123")
         var adminRole: UserRole? = null
         viewModel.submitLogin { _, role -> adminRole = role }
         assertEquals(UserRole.ADMIN, adminRole)
+    }
+
+    @Test
+    fun leavingEmailFieldWithNonUiiEmail_showsGuidanceImmediately() {
+        val viewModel = AuthViewModel()
+        viewModel.onLoginEmailChange("budi@gmail.com")
+        viewModel.onLoginEmailFocusLost()
+
+        assertEquals(
+            "Gunakan email resmi @students.uii.ac.id atau @uii.ac.id.",
+            viewModel.loginState.value.emailError
+        )
+        assertEquals(false, viewModel.loginState.value.isEmailValid)
+    }
+
+    @Test
+    fun leavingEmptyEmailField_doesNotNagBeforeTyping() {
+        val viewModel = AuthViewModel()
+        viewModel.onLoginEmailFocusLost()
+
+        assertNull(viewModel.loginState.value.emailError)
+    }
+
+    @Test
+    fun uiiEmail_isMarkedValidWhileTyping() {
+        val viewModel = AuthViewModel()
+        viewModel.onLoginEmailChange("21523001@students.uii.ac.id")
+
+        assertEquals(true, viewModel.loginState.value.isEmailValid)
+        viewModel.onLoginEmailFocusLost()
+        assertNull(viewModel.loginState.value.emailError)
     }
 
     @Test

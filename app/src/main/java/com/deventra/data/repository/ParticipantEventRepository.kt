@@ -1,11 +1,13 @@
 package com.deventra.data.repository
 
+import com.deventra.core.time.DeventraDates
 import com.deventra.core.time.EventDeadlineValidator
 import com.deventra.data.model.ActivityHistoryItem
 import com.deventra.data.model.ActivityHistoryType
 import com.deventra.data.model.AttendanceStatus
 import com.deventra.data.model.CertificateItem
 import com.deventra.data.model.DemoEventRepository
+import com.deventra.data.model.DemoTicketCodes
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventItem
@@ -19,9 +21,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.security.MessageDigest
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 
 sealed interface RegistrationResult {
@@ -71,14 +70,24 @@ object ParticipantEventRepository : ParticipantRepository {
         return "dvtr://v1/c/$hexToken"
     }
 
+    private fun seedEventDate(eventId: String): String =
+        requireNotNull(DemoEventRepository.findById(eventId)) { "Acara seed $eventId tidak ada" }.dateTime
+
+    private fun seedCertificateNumber(serial: Int, issuedDayOffset: Int): String =
+        "NO. %04d/CERT-DEV/UII/%s/%d".format(
+            serial,
+            DeventraDates.romanMonth(issuedDayOffset),
+            DeventraDates.yearOf(issuedDayOffset)
+        )
+
     private val initialTickets = listOf(
         DigitalTicket(
             id = "tkt-001",
-            ticketCode = "DEV-2025-88421",
+            ticketCode = DemoTicketCodes.code(88421),
             eventId = "evt-featured-01",
             eventTitle = "Seminar Nasional Teknologi dan Inovasi",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "18 Oktober 2024 • 08:30 WIB",
+            eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
             organizer = "BEM Fakultas Teknologi Industri UII",
             participantId = DEMO_PESERTA_ID,
@@ -87,16 +96,16 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "21523001@students.uii.ac.id",
             status = TicketStatus.AKTIF,
             qrPayload = generateOpaqueQrPayload("tkt-001", "evt-featured-01", 1),
-            registeredAt = "12 Oktober 2024 • 10:15 WIB",
+            registeredAt = DeventraDates.dateTime(-4, 10, 15),
             isEventCompleted = false
         ),
         DigitalTicket(
             id = "tkt-002",
-            ticketCode = "DEV-2025-88435",
+            ticketCode = DemoTicketCodes.code(88435),
             eventId = "evt-upcoming-01",
             eventTitle = "Forum Kepemimpinan Mahasiswa",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "22 Oktober 2024 • 09:00 WIB",
+            eventDateTime = seedEventDate("evt-upcoming-01"),
             eventLocation = "Gedung Kuliah Umum Prof. Sardjito",
             organizer = "LEM Universitas Islam Indonesia",
             participantId = DEMO_PESERTA_ID,
@@ -105,16 +114,16 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "21523001@students.uii.ac.id",
             status = TicketStatus.AKTIF,
             qrPayload = generateOpaqueQrPayload("tkt-002", "evt-upcoming-01", 2),
-            registeredAt = "14 Oktober 2024 • 14:20 WIB",
+            registeredAt = DeventraDates.dateTime(-2, 14, 20),
             isEventCompleted = false
         ),
         DigitalTicket(
             id = "tkt-003",
-            ticketCode = "DEV-2024-77882",
+            ticketCode = DemoTicketCodes.code(77882),
             eventId = "evt-past-01",
             eventTitle = "Seminar Nasional Inovasi AI",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "24 Oktober 2024 • 09:00 WIB",
+            eventDateTime = seedEventDate("evt-past-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
             organizer = "Fakultas Teknologi Industri UII",
             participantId = DEMO_PESERTA_ID,
@@ -123,16 +132,16 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "21523001@students.uii.ac.id",
             status = TicketStatus.SUDAH_CHECK_IN,
             qrPayload = generateOpaqueQrPayload("tkt-003", "evt-past-01", 3),
-            registeredAt = "20 Oktober 2024 • 09:00 WIB",
+            registeredAt = DeventraDates.dateTime(-12, 9),
             isEventCompleted = true
         ),
         DigitalTicket(
             id = "tkt-004",
-            ticketCode = "DEV-2024-76419",
+            ticketCode = DemoTicketCodes.code(76419),
             eventId = "evt-past-02",
             eventTitle = "Workshop UI/UX Design Dasar",
             eventCategory = EventCategory.WORKSHOP,
-            eventDateTime = "15 Oktober 2024 • 13:00 WIB",
+            eventDateTime = seedEventDate("evt-past-02"),
             eventLocation = "Gedung K.H. Mas Mansyur (FTI UII)",
             organizer = "HMTI Universitas Islam Indonesia",
             participantId = DEMO_PESERTA_ID,
@@ -141,16 +150,16 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "21523001@students.uii.ac.id",
             status = TicketStatus.SUDAH_CHECK_IN,
             qrPayload = generateOpaqueQrPayload("tkt-004", "evt-past-02", 4),
-            registeredAt = "10 Oktober 2024 • 16:40 WIB",
+            registeredAt = DeventraDates.dateTime(-21, 16, 40),
             isEventCompleted = true
         ),
         DigitalTicket(
             id = "tkt-005",
-            ticketCode = "DEV-2024-61904",
+            ticketCode = DemoTicketCodes.code(61904),
             eventId = "evt-past-03",
             eventTitle = "Forum Kepemimpinan Mahasiswa UII",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "10 September 2024 • 08:30 WIB",
+            eventDateTime = seedEventDate("evt-past-03"),
             eventLocation = "Student Center UII",
             organizer = "LEM Universitas Islam Indonesia",
             participantId = DEMO_PESERTA_ID,
@@ -159,17 +168,17 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "21523001@students.uii.ac.id",
             status = TicketStatus.DIBATALKAN,
             qrPayload = generateOpaqueQrPayload("tkt-005", "evt-past-03", 5),
-            registeredAt = "5 September 2024 • 11:05 WIB",
+            registeredAt = DeventraDates.dateTime(-55, 11, 5),
             isEventCompleted = true
         ),
         // Peserta tambahan untuk mendukung fitur Panitia pada Seminar Nasional Teknologi dan Inovasi (evt-featured-01)
         DigitalTicket(
             id = "tkt-org-101",
-            ticketCode = "DEV-2025-88422",
+            ticketCode = DemoTicketCodes.code(88422),
             eventId = "evt-featured-01",
             eventTitle = "Seminar Nasional Teknologi dan Inovasi",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "18 Oktober 2024 • 08:30 WIB",
+            eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
             organizer = "BEM Fakultas Teknologi Industri UII",
             participantId = "usr-mhs-02",
@@ -178,18 +187,18 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "21523042@students.uii.ac.id",
             status = TicketStatus.SUDAH_CHECK_IN,
             qrPayload = generateOpaqueQrPayload("tkt-org-101", "evt-featured-01", 101),
-            registeredAt = "12 Oktober 2024 • 11:00 WIB",
+            registeredAt = DeventraDates.dateTime(-4, 11),
             isEventCompleted = false,
             participantFaculty = "Fakultas Teknologi Industri",
             checkedInAt = "08:15 WIB"
         ),
         DigitalTicket(
             id = "tkt-org-102",
-            ticketCode = "DEV-2025-88423",
+            ticketCode = DemoTicketCodes.code(88423),
             eventId = "evt-featured-01",
             eventTitle = "Seminar Nasional Teknologi dan Inovasi",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "18 Oktober 2024 • 08:30 WIB",
+            eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
             organizer = "BEM Fakultas Teknologi Industri UII",
             participantId = "usr-mhs-03",
@@ -198,17 +207,17 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "22523018@students.uii.ac.id",
             status = TicketStatus.AKTIF,
             qrPayload = generateOpaqueQrPayload("tkt-org-102", "evt-featured-01", 102),
-            registeredAt = "13 Oktober 2024 • 09:30 WIB",
+            registeredAt = DeventraDates.dateTime(-3, 9, 30),
             isEventCompleted = false,
             participantFaculty = "Fakultas Teknik Sipil dan Perencanaan"
         ),
         DigitalTicket(
             id = "tkt-org-103",
-            ticketCode = "DEV-2025-88424",
+            ticketCode = DemoTicketCodes.code(88424),
             eventId = "evt-featured-01",
             eventTitle = "Seminar Nasional Teknologi dan Inovasi",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "18 Oktober 2024 • 08:30 WIB",
+            eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
             organizer = "BEM Fakultas Teknologi Industri UII",
             participantId = "usr-mhs-04",
@@ -217,18 +226,18 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "21523089@students.uii.ac.id",
             status = TicketStatus.SUDAH_CHECK_IN,
             qrPayload = generateOpaqueQrPayload("tkt-org-103", "evt-featured-01", 103),
-            registeredAt = "13 Oktober 2024 • 14:15 WIB",
+            registeredAt = DeventraDates.dateTime(-3, 14, 15),
             isEventCompleted = false,
             participantFaculty = "Fakultas Teknologi Industri",
             checkedInAt = "08:20 WIB"
         ),
         DigitalTicket(
             id = "tkt-org-104",
-            ticketCode = "DEV-2025-88425",
+            ticketCode = DemoTicketCodes.code(88425),
             eventId = "evt-featured-01",
             eventTitle = "Seminar Nasional Teknologi dan Inovasi",
             eventCategory = EventCategory.SEMINAR,
-            eventDateTime = "18 Oktober 2024 • 08:30 WIB",
+            eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
             organizer = "BEM Fakultas Teknologi Industri UII",
             participantId = "usr-mhs-05",
@@ -237,7 +246,7 @@ object ParticipantEventRepository : ParticipantRepository {
             participantEmail = "23523011@students.uii.ac.id",
             status = TicketStatus.AKTIF,
             qrPayload = generateOpaqueQrPayload("tkt-org-104", "evt-featured-01", 104),
-            registeredAt = "14 Oktober 2024 • 16:05 WIB",
+            registeredAt = DeventraDates.dateTime(-2, 16, 5),
             isEventCompleted = false,
             participantFaculty = "Fakultas Bisnis dan Ekonomika"
         )
@@ -248,28 +257,28 @@ object ParticipantEventRepository : ParticipantRepository {
             id = "cert-001",
             participantId = DEMO_PESERTA_ID,
             ticketId = "tkt-003",
-            certificateNumber = "NO. 0421/CERT-DEV/UII/X/2024",
+            certificateNumber = seedCertificateNumber(421, -6),
             eventId = "evt-past-01",
             eventTitle = "Seminar Nasional Inovasi AI",
             recipientName = "Ahmad Fauzan",
             recipientNim = "21523001",
             organizer = "Fakultas Teknologi Industri UII",
             facultySkpLabel = "FTI UII • 2 SKP",
-            issueDate = "26 Oktober 2024",
+            issueDate = DeventraDates.date(-6),
             pdfFileName = "Sertifikat_Seminar_Inovasi_AI_UII.pdf"
         ),
         CertificateItem(
             id = "cert-002",
             participantId = DEMO_PESERTA_ID,
             ticketId = "tkt-004",
-            certificateNumber = "NO. 0388/CERT-DEV/UII/X/2024",
+            certificateNumber = seedCertificateNumber(388, -17),
             eventId = "evt-past-02",
             eventTitle = "Workshop UI/UX Design Dasar",
             recipientName = "Ahmad Fauzan",
             recipientNim = "21523001",
             organizer = "HMTI Universitas Islam Indonesia",
             facultySkpLabel = "FTI UII • 2 SKP",
-            issueDate = "18 Oktober 2024",
+            issueDate = DeventraDates.date(-17),
             pdfFileName = "Sertifikat_Workshop_UIUX_UII.pdf"
         ),
         // Seed lama tanpa tiket sumber. Pemiliknya ditetapkan eksplisit; ticketId sengaja null.
@@ -277,14 +286,14 @@ object ParticipantEventRepository : ParticipantRepository {
             id = "cert-003",
             participantId = DEMO_PESERTA_ID,
             ticketId = null,
-            certificateNumber = "NO. 0295/CERT-DEV/UII/IX/2024",
+            certificateNumber = seedCertificateNumber(295, -38),
             eventId = "evt-explore-02",
             eventTitle = "Talkshow Karier Digital",
             recipientName = "Ahmad Fauzan",
             recipientNim = "21523001",
             organizer = "Direktorat Pembinaan Kemahasiswaan UII",
             facultySkpLabel = "DPKA UII • 1 SKP",
-            issueDate = "22 September 2024",
+            issueDate = DeventraDates.date(-38),
             pdfFileName = "Sertifikat_Talkshow_Karier_UII.pdf"
         )
     )
@@ -383,8 +392,7 @@ object ParticipantEventRepository : ParticipantRepository {
     /** "12 Oktober 2024 • 10:15 WIB" menjadi "Oktober 2024". */
     private fun monthOf(dateTime: String): String = dateOf(dateTime).substringAfter(' ')
 
-    private fun nowTimestamp(): String =
-        SimpleDateFormat("d MMMM yyyy • HH:mm 'WIB'", Locale.forLanguageTag("id-ID")).format(Date())
+    private fun nowTimestamp(): String = DeventraDates.nowDateTime()
 
     private fun ticketActivity(
         ticket: DigitalTicket,
@@ -456,8 +464,12 @@ object ParticipantEventRepository : ParticipantRepository {
         return updatedTicket
     }
 
+    /** Aturan tunggal acara mana yang tampil di katalog peserta. */
+    fun isInParticipantCatalog(event: EventItem): Boolean =
+        event.publishStatus == com.deventra.data.model.EventPublishStatus.DIPUBLIKASIKAN
+
     fun syncEventToParticipantCatalog(event: EventItem) {
-        if (event.publishStatus == com.deventra.data.model.EventPublishStatus.DIPUBLIKASIKAN) {
+        if (isInParticipantCatalog(event)) {
             _events.update { list ->
                 val exists = list.any { it.id == event.id }
                 if (exists) {
@@ -563,7 +575,7 @@ object ParticipantEventRepository : ParticipantRepository {
         }
 
         val seq = ticketSequence.incrementAndGet()
-        val ticketCode = "DEV-2025-${88400 + seq}"
+        val ticketCode = DemoTicketCodes.code(88400 + seq)
         val ticketId = "tkt-$seq"
         val qrPayload = generateOpaqueQrPayload(
             ticketId = ticketId,
@@ -697,7 +709,25 @@ object ParticipantEventRepository : ParticipantRepository {
         return updated
     }
 
-    fun resetForTest() {
+    internal fun replaceEvents(events: List<EventItem>) {
+        _events.value = events
+    }
+
+    internal fun replaceTickets(tickets: List<DigitalTicket>) {
+        ticketSequence.advancePast(tickets.map { it.id }, "tkt-")
+        _tickets.value = tickets
+    }
+
+    internal fun replaceActivityHistory(history: List<ActivityHistoryItem>) {
+        _activityHistory.value = history
+    }
+
+    internal fun replaceCertificates(certificates: List<CertificateItem>) {
+        LocalOrganizerEventRepository.advanceCertificateSequencePast(certificates.map { it.id })
+        _certificates.value = certificates
+    }
+
+    fun resetToSeed() {
         ticketSequence.set(100)
         _events.value = DemoEventRepository.allActiveEvents
         _tickets.value = initialTickets

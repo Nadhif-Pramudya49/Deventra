@@ -15,12 +15,12 @@ class BerandaViewModelTest {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
         LocalSessionRepository.login("21523001@students.uii.ac.id", "deventra123")
     }
 
     @After
-    fun tearDown() = LocalSessionRepository.resetForTest()
+    fun tearDown() = LocalSessionRepository.resetToSeed()
 
     @Test
     fun initialState_loadsAllBerandaSections() {

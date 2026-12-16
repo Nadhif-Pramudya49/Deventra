@@ -5,6 +5,8 @@ import com.deventra.core.auth.AuthSessionToken
 import com.deventra.core.auth.DemoAccounts
 import com.deventra.core.auth.InMemorySessionTokenStore
 import com.deventra.core.auth.SessionTokenStore
+import com.deventra.core.time.DeventraDates
+import com.deventra.data.model.DemoTicketCodes
 import com.deventra.data.model.FaqItem
 import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.NotificationPreferences
@@ -168,7 +170,7 @@ object LocalSessionRepository : SessionRepository {
             id = "notif-2",
             recipientId = DemoAccounts.peserta.id,
             title = "Tiket Digital Terbit",
-            message = "Tiket #DEV-2025-88421 untuk Seminar Nasional Teknologi dan Inovasi telah siap digunakan saat presensi.",
+            message = "Tiket #${DemoTicketCodes.code(88421)} untuk Seminar Nasional Teknologi dan Inovasi telah siap digunakan saat presensi.",
             timeAgo = "1 jam lalu",
             category = "Pendaftaran",
             isRead = false
@@ -250,8 +252,15 @@ object LocalSessionRepository : SessionRepository {
     override val privacyPrefs: StateFlow<PrivacyPreferences> = _privacyPrefs.asStateFlow()
 
     // Preferensi tersimpan per akun; kedua StateFlow di atas selalu mencerminkan akun aktif.
-    private val notificationPrefsByUser = mutableMapOf<String, NotificationPreferences>()
-    private val privacyPrefsByUser = mutableMapOf<String, PrivacyPreferences>()
+    private val notificationPrefsByUser = MutableStateFlow<Map<String, NotificationPreferences>>(emptyMap())
+    private val privacyPrefsByUser = MutableStateFlow<Map<String, PrivacyPreferences>>(emptyMap())
+
+    /** Preferensi notifikasi seluruh akun (ID akun → preferensi), untuk disinkronkan ke server. */
+    val notificationPrefsByUserState: StateFlow<Map<String, NotificationPreferences>> =
+        notificationPrefsByUser.asStateFlow()
+
+    /** Preferensi privasi seluruh akun (ID akun → preferensi), untuk disinkronkan ke server. */
+    val privacyPrefsByUserState: StateFlow<Map<String, PrivacyPreferences>> = privacyPrefsByUser.asStateFlow()
 
     private val _verificationRequests =
         MutableStateFlow<Map<String, OrganizerVerificationRequest>>(emptyMap())
@@ -263,9 +272,9 @@ object LocalSessionRepository : SessionRepository {
     /** Satu-satunya jalur pergantian akun aktif agar preferensi dan token selalu ikut berganti. */
     private fun activateAccount(account: UserAccount?) {
         _notificationPrefs.value =
-            account?.let { notificationPrefsByUser[it.id] } ?: NotificationPreferences()
+            account?.let { notificationPrefsByUser.value[it.id] } ?: NotificationPreferences()
         _privacyPrefs.value =
-            account?.let { privacyPrefsByUser[it.id] } ?: PrivacyPreferences()
+            account?.let { privacyPrefsByUser.value[it.id] } ?: PrivacyPreferences()
         if (account == null) {
             tokenStore.clear()
         } else {
@@ -277,7 +286,7 @@ object LocalSessionRepository : SessionRepository {
     override fun login(email: String, password: String): AuthResult {
         val normalizedEmail = email.trim().lowercase()
         val matched = registeredCredentials.firstOrNull {
-            it.account.email.lowercase() == normalizedEmail && it.password == password
+            it.account.email.lowercase() == normalizedEmail && it.password.isNotEmpty() && it.password == password
         } ?: return AuthResult.Error("Email UII atau kata sandi tidak sesuai.")
 
         if (matched.account.accountStatus == UserAccountStatus.NONAKTIF) {
@@ -364,7 +373,7 @@ object LocalSessionRepository : SessionRepository {
             facultyUnit = facultyUnit.trim(),
             documentFileName = documentFileName.trim(),
             notes = notes.trim(),
-            submittedAt = "12 Des 2026 • Baru saja"
+            submittedAt = "${DeventraDates.shortDate(0)} • Baru saja"
         )
         _verificationRequests.update { it + (existing.id to request) }
 
@@ -421,13 +430,13 @@ object LocalSessionRepository : SessionRepository {
 
     override fun updateNotificationPrefs(prefs: NotificationPreferences) {
         val activeId = _currentUser.value?.id ?: return
-        notificationPrefsByUser[activeId] = prefs
+        notificationPrefsByUser.update { it + (activeId to prefs) }
         _notificationPrefs.value = prefs
     }
 
     override fun updatePrivacyPrefs(prefs: PrivacyPreferences) {
         val activeId = _currentUser.value?.id ?: return
-        privacyPrefsByUser[activeId] = prefs
+        privacyPrefsByUser.update { it + (activeId to prefs) }
         _privacyPrefs.value = prefs
     }
 
@@ -436,12 +445,60 @@ object LocalSessionRepository : SessionRepository {
         activateAccount(null)
     }
 
-    fun resetForTest() {
+    /**
+     * Ganti daftar akun dengan data server. Kata sandi lokal akun yang sudah dikenal dipertahankan
+     * (untuk mode lokal); akun yang hanya ada di server tidak punya sandi lokal dan hanya bisa masuk
+     * lewat Supabase Auth.
+     */
+    internal fun replaceUsers(users: List<UserAccount>) {
+        val passwords = registeredCredentials.associate { it.account.id to it.password }
+        registeredCredentials.clear()
+        registeredCredentials.addAll(users.map { LocalCredentialRecord(it, passwords[it.id].orEmpty()) })
+        _allUsers.value = registeredCredentials.map { it.account }
+        val active = _currentUser.value ?: return
+        users.firstOrNull { it.id == active.id }?.let { _currentUser.value = it }
+    }
+
+    internal fun replaceNotifications(items: List<NotificationItem>) {
+        val ids = items.map { it.id }
+        LocalOrganizerEventRepository.advanceNotificationSequencePast(ids)
+        LocalAdminRepository.advanceNotificationSequencePast(ids)
+        _notifications.value = items
+    }
+
+    internal fun replaceNotificationPrefs(prefsByUser: Map<String, NotificationPreferences>) {
+        notificationPrefsByUser.value = prefsByUser
+        _currentUser.value?.let { _notificationPrefs.value = prefsByUser[it.id] ?: NotificationPreferences() }
+    }
+
+    internal fun replacePrivacyPrefs(prefsByUser: Map<String, PrivacyPreferences>) {
+        privacyPrefsByUser.value = prefsByUser
+        _currentUser.value?.let { _privacyPrefs.value = prefsByUser[it.id] ?: PrivacyPreferences() }
+    }
+
+    internal fun replaceVerificationRequests(requests: Map<String, OrganizerVerificationRequest>) {
+        _verificationRequests.value = requests
+    }
+
+    /** Tambahkan akun yang baru didaftarkan lewat Supabase Auth (tanpa sandi lokal). */
+    internal fun addRemoteRegisteredAccount(account: UserAccount) {
+        if (registeredCredentials.any { it.account.id == account.id }) return
+        registeredCredentials.add(LocalCredentialRecord(account, ""))
+        _allUsers.value = registeredCredentials.map { it.account }
+    }
+
+    /** Aktifkan akun yang sudah diautentikasi Supabase; sandi sudah diperiksa di server. */
+    internal fun activateRemoteAccount(account: UserAccount) {
+        addRemoteRegisteredAccount(account)
+        activateAccount(account)
+    }
+
+    fun resetToSeed() {
         registeredCredentials.clear()
         registeredCredentials.addAll(defaultAccounts)
         _allUsers.value = registeredCredentials.map { it.account }
-        notificationPrefsByUser.clear()
-        privacyPrefsByUser.clear()
+        notificationPrefsByUser.value = emptyMap()
+        privacyPrefsByUser.value = emptyMap()
         activateAccount(null)
         _notifications.value = initialNotifications
         _verificationRequests.value = emptyMap()

@@ -1,0 +1,97 @@
+package com.deventra.data
+
+import com.deventra.core.time.DeventraDates
+import com.deventra.data.model.DemoEventRepository
+import com.deventra.data.model.EventDateFilter
+import com.deventra.data.model.EventItem
+import com.deventra.data.repository.ParticipantEventRepository
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
+
+class DemoDataFreshnessTest {
+
+    private fun dayOf(text: String): Long? {
+        val datePart = text.substringBefore(" •").trim()
+        if (datePart.startsWith("Hari Ini")) return null
+        val parser = SimpleDateFormat("d MMMM yyyy", DeventraDates.locale).apply { timeZone = DeventraDates.zone }
+        return parser.parse(datePart)!!.time
+    }
+
+    private fun today(): Long = Calendar.getInstance(DeventraDates.zone).apply {
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    private fun daysFromToday(text: String): Long? =
+        dayOf(text)?.let { TimeUnit.MILLISECONDS.toDays(it - today()) }
+
+    private val upcoming: List<EventItem>
+        get() = with(DemoEventRepository) {
+            listOf(featuredEvent) + upcomingEvents + popularEvents + recommendedEvents + exploreAdditionalEvents
+        }.filterNot { it.id == "evt-explore-04" }
+
+    @Test
+    fun `acara mendatang bertanggal setelah hari ini dan sesuai filter tanggal`() {
+        upcoming.forEach { event ->
+            val days = daysFromToday(event.dateTime)!!
+            assertTrue("${event.id} harus setelah hari ini: ${event.dateTime}", days > 0)
+            when (event.dateBucket) {
+                EventDateFilter.MINGGU_INI -> assertTrue("${event.id} Minggu Ini: $days hari", days in 0..6)
+                EventDateFilter.BULAN_INI -> assertTrue("${event.id} Bulan Ini: $days hari", days in 7..30)
+                else -> Unit
+            }
+        }
+    }
+
+    @Test
+    fun `acara selesai bertanggal sebelum hari ini`() {
+        DemoEventRepository.completedPastEvents.forEach { event ->
+            assertTrue("${event.id}: ${event.dateTime}", daysFromToday(event.dateTime)!! < 0)
+        }
+    }
+
+    @Test
+    fun `batas pendaftaran tidak melewati tanggal acara`() {
+        DemoEventRepository.allOrganizerSeedEvents.forEach { event ->
+            val eventDay = dayOf(event.dateTime) ?: return@forEach
+            val deadlineDay = dayOf(event.registrationDeadline) ?: return@forEach
+            assertTrue("${event.id}: ${event.registrationDeadline} > ${event.dateTime}", deadlineDay <= eventDay)
+        }
+    }
+
+    @Test
+    fun `kode tiket seed memakai tahun berjalan`() {
+        ParticipantEventRepository.resetToSeed()
+        val prefix = "DEV-${DeventraDates.currentYear()}-"
+        ParticipantEventRepository.tickets.value.forEach { ticket ->
+            assertTrue(ticket.ticketCode, ticket.ticketCode.startsWith(prefix))
+        }
+        assertEquals("${prefix}88421", com.deventra.data.model.DemoTicketCodes.code(88421))
+    }
+
+    @Test
+    fun `tiket seed memakai tanggal acaranya`() {
+        ParticipantEventRepository.resetToSeed()
+        ParticipantEventRepository.tickets.value.forEach { ticket ->
+            assertEquals(ticket.id, DemoEventRepository.findById(ticket.eventId)!!.dateTime, ticket.eventDateTime)
+        }
+    }
+
+    @Test
+    fun `tidak ada tahun lama di data seed`() {
+        ParticipantEventRepository.resetToSeed()
+        val dump = DemoEventRepository.allOrganizerSeedEvents.toString() +
+            ParticipantEventRepository.tickets.value.toString() +
+            ParticipantEventRepository.certificates.value.toString() +
+            ParticipantEventRepository.activityHistory.value.toString()
+        listOf("2024", "2025").forEach { year ->
+            if (DeventraDates.currentYear() != year.toInt()) {
+                assertFalse("Masih ada tahun $year", dump.contains(year))
+            }
+        }
+    }
+}

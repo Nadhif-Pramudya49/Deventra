@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import com.deventra.R
 import com.deventra.core.auth.NoSessionAccount
 import com.deventra.core.auth.RoleAccessManager
+import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.OrganizerVerificationRequest
 import com.deventra.data.model.OrganizerVerificationStatus
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.unreadCountFor
+import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.repository.LocalSessionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class ProfilUiState(
     val user: UserAccount = NoSessionAccount,
@@ -48,7 +51,7 @@ data class OrganizerVerificationUiState(
     val organizationName: String = "",
     val position: String = "",
     val facultyUnit: String = "",
-    val selectedDocument: String = "SK_Kepanitiaan_UII_2025.pdf",
+    val selectedDocument: String = "SK_Kepanitiaan_UII_${DeventraDates.currentYear()}.pdf",
     val notes: String = "",
     val organizationError: String? = null,
     val positionError: String? = null,
@@ -170,7 +173,7 @@ class ProfilViewModel : ViewModel() {
             organizationName = existingReq?.organizationName ?: user.organizationName.orEmpty(),
             position = existingReq?.position.orEmpty(),
             facultyUnit = existingReq?.facultyUnit ?: user.faculty,
-            selectedDocument = existingReq?.documentFileName ?: "SK_Kepanitiaan_UII_2025.pdf",
+            selectedDocument = existingReq?.documentFileName ?: "SK_Kepanitiaan_UII_${DeventraDates.currentYear()}.pdf",
             notes = existingReq?.notes.orEmpty(),
             status = user.organizerStatus,
             isSubmitted = false
@@ -237,6 +240,12 @@ class ProfilViewModel : ViewModel() {
     }
 
     fun logout() {
+        val online = DeventraBackend.onlineSession
+        if (DeventraBackend.isOnline && online != null) {
+            // Di scope aplikasi: pengiriman data terakhir tetap selesai walau layar sudah berganti.
+            DeventraBackend.appScope.launch { online.logout() }
+            return
+        }
         LocalSessionRepository.logout()
     }
 }

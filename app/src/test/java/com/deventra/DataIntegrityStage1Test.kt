@@ -41,10 +41,10 @@ class DataIntegrityStage1Test {
     fun tearDown() = resetAll()
 
     private fun resetAll() {
-        LocalAdminRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalSessionRepository.resetForTest()
+        LocalAdminRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalSessionRepository.resetToSeed()
     }
 
     private fun login(email: String, password: String): UserAccount {

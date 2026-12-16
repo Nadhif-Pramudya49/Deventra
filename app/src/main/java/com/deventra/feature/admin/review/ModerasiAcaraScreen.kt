@@ -57,6 +57,10 @@ import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SemanticTone
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -90,6 +94,8 @@ fun ModerasiAcaraScreen(
         }
     }
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -106,6 +112,7 @@ fun ModerasiAcaraScreen(
         },
         bottomBar = {
             DeventraAdminBottomBar(
+                glassState = glass,
                 selectedTab = AdminNavTab.TINJAUAN,
                 onTabSelected = onBottomTabSelected
             )
@@ -114,8 +121,9 @@ fun ModerasiAcaraScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(vertical = spacing.margin),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
+            contentPadding = PaddingValues(vertical = spacing.margin).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {

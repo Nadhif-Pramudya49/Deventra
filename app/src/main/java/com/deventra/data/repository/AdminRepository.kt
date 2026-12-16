@@ -1,6 +1,7 @@
 package com.deventra.data.repository
 
 import com.deventra.core.auth.RoleAccessManager
+import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.AdminAuditActionType
 import com.deventra.data.model.AdminAuditLog
 import com.deventra.data.model.EventCategory
@@ -17,9 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -89,7 +87,7 @@ interface AdminRepository {
         request: OrganizerVerificationRequest
     )
 
-    fun resetForTest()
+    fun resetToSeed()
 }
 
 /**
@@ -113,11 +111,11 @@ object LocalAdminRepository : AdminRepository {
             faculty = "Fakultas Teknologi Industri",
             organizationName = "HMIF UII",
             position = "Koordinator Divisi Workshop",
-            documentFileName = "SK_Pengurus_HMIF_2025.pdf",
-            documentSummary = "SK Dekan FTI UII No. 114/SK-FTI/2025 tentang Kepengurusan Himpunan Mahasiswa Informatika.",
+            documentFileName = "SK_Pengurus_HMIF_${DeventraDates.currentYear()}.pdf",
+            documentSummary = "SK Dekan FTI UII No. 114/SK-FTI/${DeventraDates.currentYear()} tentang Kepengurusan Himpunan Mahasiswa Informatika.",
             notes = "Mengajukan hak akses panitia untuk pengelolaan Workshop Artificial Intelligence dan kompetisi FTI.",
             status = OrganizerVerificationStatus.MENUNGGU,
-            submittedAt = "12 Des 2026 • 09:15 WIB"
+            submittedAt = DeventraDates.shortDateTime(-4, 9, 15)
         ),
         OrganizerVerificationApplication(
             id = "ver-002",
@@ -129,10 +127,10 @@ object LocalAdminRepository : AdminRepository {
             organizationName = "UKM Penalaran & Riset UII",
             position = "Sekretaris Umum",
             documentFileName = "Surat_Tugas_UKM_Riset_UII.pdf",
-            documentSummary = "Surat Tugas Pembina UKM Penalaran & Riset UII periode 2025/2026.",
+            documentSummary = "Surat Tugas Pembina UKM Penalaran & Riset UII periode ${DeventraDates.academicYear()}.",
             notes = "Diperlukan untuk publikasi Simposium Riset & Karya Ilmiah tingkat universitas.",
             status = OrganizerVerificationStatus.MENUNGGU,
-            submittedAt = "11 Des 2026 • 15:40 WIB"
+            submittedAt = DeventraDates.shortDateTime(-5, 15, 40)
         ),
         OrganizerVerificationApplication(
             id = "ver-003",
@@ -143,12 +141,12 @@ object LocalAdminRepository : AdminRepository {
             faculty = "Fakultas Teknologi Industri",
             organizationName = "HMTI UII",
             position = "Ketua Divisi Akademik",
-            documentFileName = "SK_HMTI_UII_2025.pdf",
+            documentFileName = "SK_HMTI_UII_${DeventraDates.currentYear()}.pdf",
             documentSummary = "SK Pengurus HMTI Universitas Islam Indonesia disahkan Dekan FTI.",
             notes = "Pengajuan verifikasi panitia kegiatan akademik FTI.",
             status = OrganizerVerificationStatus.TERVERIFIKASI,
-            submittedAt = "08 Des 2026 • 10:00 WIB",
-            reviewedAt = "09 Des 2026 • 11:20 WIB",
+            submittedAt = DeventraDates.shortDateTime(-8, 10),
+            reviewedAt = DeventraDates.shortDateTime(-7, 11, 20),
             reviewedBy = "Admin Kemahasiswaan"
         )
     )
@@ -215,7 +213,7 @@ object LocalAdminRepository : AdminRepository {
             adminId = "usr-admin-01",
             adminName = "Admin Kemahasiswaan",
             adminEmail = "admin@uii.ac.id",
-            timestamp = "10 Des 2026 • 14:20 WIB"
+            timestamp = DeventraDates.shortDateTime(-6, 14, 20)
         ),
         AdminAuditLog(
             id = "aud-2",
@@ -226,7 +224,7 @@ object LocalAdminRepository : AdminRepository {
             adminId = "usr-admin-01",
             adminName = "Admin Kemahasiswaan",
             adminEmail = "admin@uii.ac.id",
-            timestamp = "09 Des 2026 • 11:20 WIB"
+            timestamp = DeventraDates.shortDateTime(-7, 11, 20)
         ),
         AdminAuditLog(
             id = "aud-3",
@@ -237,7 +235,7 @@ object LocalAdminRepository : AdminRepository {
             adminId = "usr-admin-01",
             adminName = "Admin Kemahasiswaan",
             adminEmail = "admin@uii.ac.id",
-            timestamp = "08 Des 2026 • 16:05 WIB"
+            timestamp = DeventraDates.shortDateTime(-8, 16, 5)
         )
     )
 
@@ -655,7 +653,26 @@ object LocalAdminRepository : AdminRepository {
             }
     }
 
-    override fun resetForTest() {
+    internal fun replaceVerificationApplications(applications: List<OrganizerVerificationApplication>) {
+        verSequence.advancePast(applications.map { it.id }, "ver-")
+        _verificationApplications.value = applications
+    }
+
+    internal fun replaceCategories(categories: List<EventCategoryConfig>) {
+        catSequence.advancePast(categories.map { it.id }, "cat-")
+        _categories.value = categories
+    }
+
+    internal fun replaceAuditLogs(logs: List<AdminAuditLog>) {
+        auditSequence.advancePast(logs.map { it.id }, "aud-")
+        _auditLogs.value = logs
+    }
+
+    internal fun advanceNotificationSequencePast(notificationIds: List<String>) {
+        notifSequence.advancePast(notificationIds, "notif-adm-")
+    }
+
+    override fun resetToSeed() {
         verSequence.set(10)
         catSequence.set(20)
         auditSequence.set(100)
@@ -696,8 +713,5 @@ object LocalAdminRepository : AdminRepository {
         _auditLogs.update { list -> listOf(log) + list }
     }
 
-    private fun formatCurrentTimestamp(): String {
-        val formatter = SimpleDateFormat("dd MMM yyyy • HH:mm 'WIB'", Locale.forLanguageTag("id-ID"))
-        return formatter.format(Date())
-    }
+    private fun formatCurrentTimestamp(): String = DeventraDates.nowShortDateTime()
 }

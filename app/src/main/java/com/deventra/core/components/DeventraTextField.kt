@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Visibility
@@ -66,7 +67,10 @@ fun DeventraTextField(
     errorMessage: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
-    onImeAction: () -> Unit = {}
+    onImeAction: () -> Unit = {},
+    helperText: String? = null,
+    isValid: Boolean = false,
+    onFocusLost: () -> Unit = {}
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -168,7 +172,19 @@ fun DeventraTextField(
                                 error(errorMessage)
                             }
                         }
-                        .onFocusChanged { isFocused = it.isFocused }
+                        .onFocusChanged { state ->
+                            if (isFocused && !state.isFocused) onFocusLost()
+                            isFocused = state.isFocused
+                        }
+                )
+            }
+
+            if (isValid && errorMessage.isNullOrBlank() && !isPassword) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = "Format sudah benar",
+                    tint = DeventraColors.Success,
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -197,6 +213,12 @@ fun DeventraTextField(
                 style = DeventraThemeTokens.typography.caption,
                 color = DeventraColors.Error,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            )
+        } else if (!helperText.isNullOrBlank()) {
+            Text(
+                text = helperText,
+                style = DeventraThemeTokens.typography.caption,
+                color = DeventraColors.OnSurfaceVariant
             )
         }
     }

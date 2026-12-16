@@ -22,13 +22,19 @@ import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +55,10 @@ import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SettingsGroupCard
 import com.deventra.core.components.SettingsMenuRow
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -67,15 +77,30 @@ fun ProfilAdminScreen(
     onNotificationClick: () -> Unit,
     onConfirmLogout: () -> Unit,
     onBottomTabSelected: (AdminNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isResettingDemoData: Boolean = false,
+    resetResultMessage: String? = null,
+    onConfirmResetDemoData: () -> Unit = {},
+    onResetDoneMessageShown: () -> Unit = {}
 ) {
     val spacing = DeventraThemeTokens.spacing
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showResetDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(resetResultMessage) {
+        if (resetResultMessage != null) {
+            snackbarHostState.showSnackbar(resetResultMessage)
+            onResetDoneMessageShown()
+        }
+    }
     DeventraStatusBarIconEffect(lightIcons = true)
+
+    val glass = rememberDeventraGlassState()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             DeventraAdminBrandTopBar(
                 avatarUrl = admin.avatarUrl,
@@ -86,6 +111,7 @@ fun ProfilAdminScreen(
         },
         bottomBar = {
             DeventraAdminBottomBar(
+                glassState = glass,
                 selectedTab = AdminNavTab.PROFIL,
                 onTabSelected = onBottomTabSelected
             )
@@ -94,8 +120,9 @@ fun ProfilAdminScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(spacing.margin),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
+            contentPadding = PaddingValues(spacing.margin).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {
@@ -183,7 +210,13 @@ fun ProfilAdminScreen(
                         icon = Icons.Rounded.Assessment,
                         title = "Laporan, Analitik & Log Audit",
                         subtitle = "Statistik platform & riwayat tindakan admin",
-                        onClick = onOpenLaporanAnalitikClick,
+                        onClick = onOpenLaporanAnalitikClick
+                    )
+                    SettingsMenuRow(
+                        icon = Icons.Rounded.RestartAlt,
+                        title = "Reset Data Demo",
+                        subtitle = "Kembalikan semua data ke kondisi awal demo",
+                        onClick = { if (!isResettingDemoData) showResetDialog = true },
                         showDivider = false
                     )
                 }
@@ -219,6 +252,64 @@ fun ProfilAdminScreen(
                 )
             }
         }
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            icon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = DeventraColors.Primary) },
+            title = {
+                Text(
+                    text = "Reset Data Demo?",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.OnSurface
+                )
+            },
+            text = {
+                Text(
+                    text = "Semua data akan dikembalikan ke kondisi awal. Akun yang didaftarkan saat demo akan dihapus.",
+                    style = DeventraThemeTokens.typography.bodyMd,
+                    color = DeventraColors.OnSurfaceVariant
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                        onConfirmResetDemoData()
+                    }
+                ) {
+                    Text("Ya, Reset", color = DeventraColors.Error)
+                }
+            }
+        )
+    }
+
+    if (isResettingDemoData) {
+        AlertDialog(
+            onDismissRequest = {},
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            confirmButton = {},
+            text = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    CircularProgressIndicator(color = DeventraColors.Primary, strokeWidth = 3.dp)
+                    Text(
+                        text = "Mereset data demo…",
+                        style = DeventraThemeTokens.typography.bodyMd,
+                        color = DeventraColors.OnSurface
+                    )
+                }
+            }
+        )
     }
 
     if (showLogoutDialog) {

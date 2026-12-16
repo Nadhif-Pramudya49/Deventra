@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.deventra.data.model.FaqItem
 import com.deventra.data.model.NotificationPreferences
 import com.deventra.data.model.PrivacyPreferences
+import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.repository.AuthResult
 import com.deventra.data.repository.LocalSessionRepository
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class PengaturanNotifikasiUiState(
     val prefs: NotificationPreferences = NotificationPreferences(),
@@ -142,7 +144,19 @@ class SettingsViewModel : ViewModel() {
             return
         }
 
-        when (val result = LocalSessionRepository.changePassword(current.oldPassword, current.newPassword)) {
+        val online = DeventraBackend.onlineSession
+        val email = LocalSessionRepository.currentUser.value?.email
+        if (DeventraBackend.isOnline && online != null && email != null) {
+            vmScope.launch {
+                applyPasswordResult(online.changePassword(email, current.oldPassword, current.newPassword))
+            }
+            return
+        }
+        applyPasswordResult(LocalSessionRepository.changePassword(current.oldPassword, current.newPassword))
+    }
+
+    private fun applyPasswordResult(result: AuthResult) {
+        when (result) {
             is AuthResult.Success -> {
                 _privacyState.update {
                     it.copy(

@@ -63,6 +63,10 @@ import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.ParticipantNavTab
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -93,6 +97,8 @@ fun JelajahiAcaraScreen(
     val spacing = DeventraThemeTokens.spacing
     val deepNavy = Color(0xFF0B2752)
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -104,6 +110,7 @@ fun JelajahiAcaraScreen(
         },
         bottomBar = {
             DeventraParticipantBottomBar(
+                glassState = glass,
                 selectedTab = ParticipantNavTab.JELAJAHI,
                 onTabSelected = onBottomTabSelected
             )
@@ -112,8 +119,9 @@ fun JelajahiAcaraScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(vertical = spacing.spaceMd),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
+            contentPadding = PaddingValues(vertical = spacing.spaceMd).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             // Section Title + Gold Accent Strip + Active Count Pill

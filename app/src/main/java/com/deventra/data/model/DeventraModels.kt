@@ -1,6 +1,8 @@
 package com.deventra.data.model
 
 import androidx.annotation.DrawableRes
+import com.deventra.core.time.DeventraDates
+import kotlinx.serialization.Serializable
 
 enum class UserRole {
     PESERTA,
@@ -20,6 +22,7 @@ enum class UserAccountStatus(val label: String) {
     NONAKTIF("Nonaktif")
 }
 
+@Serializable
 data class UserAccount(
     val id: String,
     val name: String,
@@ -32,6 +35,7 @@ data class UserAccount(
     val phoneNumber: String = "0812-3456-7890",
     val bio: String = "Mahasiswa Informatika UII yang aktif dalam kegiatan teknologi dan inovasi kampus.",
     val avatarUrl: String? = null,
+    @Serializable(with = AvatarImageSerializer::class)
     @param:DrawableRes val localAvatarRes: Int = 0,
     val accountStatus: UserAccountStatus = UserAccountStatus.AKTIF
 )
@@ -61,6 +65,7 @@ enum class EventPublishStatus(val label: String) {
     SELESAI("Selesai")
 }
 
+@Serializable
 data class EventItem(
     val id: String,
     val title: String,
@@ -71,9 +76,10 @@ data class EventItem(
     val statusLabel: String,
     val isFeatured: Boolean,
     val posterUrl: String?,
+    @Serializable(with = EventImageSerializer::class)
     @param:DrawableRes val localImageRes: Int,
     val description: String = "",
-    val registrationDeadline: String = "15 Oktober 2024 • 23:59 WIB",
+    val registrationDeadline: String = "",
     val totalQuota: Int = 200,
     val registeredCount: Int = 120,
     val priceLabel: String = "Gratis",
@@ -90,7 +96,7 @@ data class EventItem(
     },
     val additionalNotes: String = "",
     val moderationNotes: String = "",
-    val submittedAt: String = "12 Okt 2024 • 10:00 WIB",
+    val submittedAt: String = DeventraDates.nowShortDateTime(),
     val moderatedBy: String? = null,
     val moderatedAt: String? = null,
     val registrationDeadlineEpochMillis: Long? = null
@@ -108,6 +114,7 @@ enum class TicketStatus(val label: String) {
     DIBATALKAN("Dibatalkan")
 }
 
+@Serializable
 data class DigitalTicket(
     val id: String,
     val ticketCode: String,
@@ -145,6 +152,7 @@ enum class ActivityHistoryType(val label: String) {
  * Satu aktivitas nyata milik satu akun. [participantId] adalah ID akun internal, bukan NIM.
  * [attendanceStatus] hanya terisi bila hasil kehadiran sudah diketahui.
  */
+@Serializable
 data class ActivityHistoryItem(
     val id: String,
     val participantId: String,
@@ -165,6 +173,7 @@ data class ActivityHistoryItem(
  * [participantId] (ID akun internal) adalah satu-satunya penentu kepemilikan sertifikat.
  * [recipientNim] hanya data cetak pada dokumen karena NIM tidak dijamin unik antarakun.
  */
+@Serializable
 data class CertificateItem(
     val id: String,
     val participantId: String,
@@ -190,6 +199,7 @@ fun List<CertificateItem>.ownedBy(participantId: String?): List<CertificateItem>
  * [recipientId] (ID akun internal) menentukan penerima. [audienceRole] hanya konteks peran
  * dan tidak boleh dipakai sebagai identitas penerima.
  */
+@Serializable
 data class NotificationItem(
     val id: String,
     val recipientId: String,
@@ -207,6 +217,7 @@ fun List<NotificationItem>.forRecipient(userId: String?): List<NotificationItem>
 fun List<NotificationItem>.unreadCountFor(userId: String?): Int =
     forRecipient(userId).count { !it.isRead }
 
+@Serializable
 data class NotificationPreferences(
     val newEvents: Boolean = true,
     val scheduleReminders: Boolean = true,
@@ -215,12 +226,14 @@ data class NotificationPreferences(
     val campusAnnouncements: Boolean = false
 )
 
+@Serializable
 data class PrivacyPreferences(
     val showInAttendeeList: Boolean = true,
     val shareHistoryWithOrganizers: Boolean = false,
     val personalizedRecommendations: Boolean = true
 )
 
+@Serializable
 data class OrganizerVerificationRequest(
     val organizationName: String,
     val position: String,
@@ -236,6 +249,7 @@ data class FaqItem(
     val answer: String
 )
 
+@Serializable
 data class AttendanceRecord(
     val id: String,
     val ticketId: String,
@@ -268,6 +282,7 @@ data class CheckInValidationResult(
     val scannedByOrganizerId: String = ""
 )
 
+@Serializable
 data class OrganizerActivityItem(
     val id: String,
     val organizerId: String,
@@ -308,6 +323,7 @@ data class OrganizerEventFormInput(
     val registrationDeadlineEpochMillis: Long? = null
 )
 
+@Serializable
 data class OrganizerVerificationApplication(
     val id: String,
     val userId: String,
@@ -327,6 +343,7 @@ data class OrganizerVerificationApplication(
     val rejectionReason: String? = null
 )
 
+@Serializable
 data class EventCategoryConfig(
     val id: String,
     val name: String,
@@ -342,6 +359,7 @@ enum class AdminAuditActionType(val label: String) {
     MANAJEMEN_KATEGORI("Kategori")
 }
 
+@Serializable
 data class AdminAuditLog(
     val id: String,
     val actionType: AdminAuditActionType,

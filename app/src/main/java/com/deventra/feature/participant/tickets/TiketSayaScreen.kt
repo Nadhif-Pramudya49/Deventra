@@ -44,6 +44,10 @@ import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.ParticipantNavTab
 import com.deventra.core.components.SemanticTone
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.plusBottom
+import com.deventra.core.components.rememberDeventraGlassState
+import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -68,6 +72,8 @@ fun TiketSayaScreen(
         uiState.completedTickets
     }
 
+    val glass = rememberDeventraGlassState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = DeventraColors.Background,
@@ -79,6 +85,7 @@ fun TiketSayaScreen(
         },
         bottomBar = {
             DeventraParticipantBottomBar(
+                glassState = glass,
                 selectedTab = ParticipantNavTab.TIKET,
                 onTabSelected = onBottomTabSelected
             )
@@ -87,8 +94,9 @@ fun TiketSayaScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(vertical = spacing.spaceMd),
+                .padding(innerPadding.withoutBottom())
+                .deventraGlassSource(glass),
+            contentPadding = PaddingValues(vertical = spacing.spaceMd).plusBottom(innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
             item {

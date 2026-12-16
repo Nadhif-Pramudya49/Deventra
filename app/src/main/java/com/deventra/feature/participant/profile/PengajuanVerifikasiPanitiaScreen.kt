@@ -47,6 +47,7 @@ import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraTheme
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.OrganizerVerificationStatus
 
 /**
@@ -66,7 +67,7 @@ fun PengajuanVerifikasiPanitiaScreen(
 ) {
     val spacing = DeventraThemeTokens.spacing
     val sampleDocuments = listOf(
-        "SK_Kepanitiaan_UII_2025.pdf",
+        "SK_Kepanitiaan_UII_${DeventraDates.currentYear()}.pdf",
         "Surat_Tugas_BEM_FTI.pdf"
     )
 

@@ -21,18 +21,18 @@ class EventModerationAndIntegrityTest {
 
     @Before
     fun setup() {
-        LocalSessionRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        LocalAdminRepository.resetForTest()
+        LocalSessionRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        LocalAdminRepository.resetToSeed()
     }
 
     @After
     fun tearDown() {
-        LocalAdminRepository.resetForTest()
-        LocalOrganizerEventRepository.resetForTest()
-        ParticipantEventRepository.resetForTest()
-        LocalSessionRepository.resetForTest()
+        LocalAdminRepository.resetToSeed()
+        LocalOrganizerEventRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
+        LocalSessionRepository.resetToSeed()
     }
 
     private fun sampleForm(
