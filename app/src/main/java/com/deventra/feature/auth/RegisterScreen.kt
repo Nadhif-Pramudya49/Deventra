@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraStatusBarIconEffect
+import com.deventra.core.components.DeventraStatusBarProtection
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -66,158 +67,163 @@ fun RegisterScreen(
         lightNavigationIcons = false
     )
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DeventraColors.Background)
-            .navigationBarsPadding()
-            .imePadding()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            AuthNavyBrandHeader(
-                title = "Daftar Akun Baru",
-                subtitle = "Bergabung dengan ekosistem acara kampus Universitas Islam Indonesia.",
-                showBackButton = true,
-                onBackClick = onBackToLoginClick
-            )
+    val scrollState = rememberScrollState()
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(DeventraColors.Background)
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(scrollState),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                AuthNavyBrandHeader(
+                    title = "Daftar Akun Baru",
+                    subtitle = "Bergabung dengan ekosistem acara kampus Universitas Islam Indonesia.",
+                    showBackButton = true,
+                    onBackClick = onBackToLoginClick
+                )
 
-            Spacer(modifier = Modifier.height(spacing.spaceLg))
+                Spacer(modifier = Modifier.height(spacing.spaceLg))
 
-            Column(
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = spacing.margin)
+                        .clip(DeventraShapes.Large)
+                        .background(DeventraColors.SurfaceContainerLowest)
+                        .border(
+                            width = DeventraThemeTokens.dimensions.borderWidth,
+                            color = DeventraColors.OutlineVariant,
+                            shape = DeventraShapes.Large
+                        )
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
+                ) {
+                    DeventraTextField(
+                        value = uiState.fullName,
+                        onValueChange = onNameChange,
+                        label = "Nama Lengkap",
+                        placeholder = "Contoh: Ahmad Fauzan",
+                        leadingIcon = Icons.Rounded.Person,
+                        errorMessage = uiState.nameError,
+                        imeAction = ImeAction.Next
+                    )
+
+                    DeventraTextField(
+                        value = uiState.nim,
+                        onValueChange = onNimChange,
+                        label = "NIM",
+                        placeholder = "Contoh: 21523001",
+                        leadingIcon = Icons.Rounded.Badge,
+                        errorMessage = uiState.nimError,
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    )
+
+                    DeventraTextField(
+                        value = uiState.email,
+                        onValueChange = onEmailChange,
+                        label = "Email UII",
+                        placeholder = "nama@students.uii.ac.id",
+                        leadingIcon = Icons.Rounded.Mail,
+                        errorMessage = uiState.emailError,
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    )
+
+                    DeventraTextField(
+                        value = uiState.password,
+                        onValueChange = onPasswordChange,
+                        label = "Kata Sandi",
+                        placeholder = "Minimal 8 karakter",
+                        leadingIcon = Icons.Rounded.Lock,
+                        isPassword = true,
+                        errorMessage = uiState.passwordError,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    )
+
+                    DeventraTextField(
+                        value = uiState.confirmPassword,
+                        onValueChange = onConfirmPasswordChange,
+                        label = "Konfirmasi Kata Sandi",
+                        placeholder = "Ulangi kata sandi",
+                        leadingIcon = Icons.Rounded.Lock,
+                        isPassword = true,
+                        errorMessage = uiState.confirmPasswordError,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                        onImeAction = onRegisterClick
+                    )
+
+                    if (!uiState.generalError.isNullOrBlank()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(DeventraShapes.Control)
+                                .background(DeventraColors.ErrorContainer)
+                                .border(1.dp, DeventraColors.Error, DeventraShapes.Control)
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.WarningAmber,
+                                contentDescription = null,
+                                tint = DeventraColors.OnErrorContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = uiState.generalError,
+                                style = DeventraThemeTokens.typography.caption,
+                                color = DeventraColors.OnErrorContainer
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(spacing.spaceXs))
+
+                    DeventraPrimaryButton(
+                        text = "Daftar Sekarang",
+                        onClick = onRegisterClick
+                    )
+                }
+            }
+
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = spacing.margin)
-                    .clip(DeventraShapes.Large)
-                    .background(DeventraColors.SurfaceContainerLowest)
-                    .border(
-                        width = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.OutlineVariant,
-                        shape = DeventraShapes.Large
-                    )
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
-            ) {
-                DeventraTextField(
-                    value = uiState.fullName,
-                    onValueChange = onNameChange,
-                    label = "Nama Lengkap",
-                    placeholder = "Contoh: Ahmad Fauzan",
-                    leadingIcon = Icons.Rounded.Person,
-                    errorMessage = uiState.nameError,
-                    imeAction = ImeAction.Next
-                )
-
-                DeventraTextField(
-                    value = uiState.nim,
-                    onValueChange = onNimChange,
-                    label = "NIM",
-                    placeholder = "Contoh: 21523001",
-                    leadingIcon = Icons.Rounded.Badge,
-                    errorMessage = uiState.nimError,
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Next
-                )
-
-                DeventraTextField(
-                    value = uiState.email,
-                    onValueChange = onEmailChange,
-                    label = "Email UII",
-                    placeholder = "nama@students.uii.ac.id",
-                    leadingIcon = Icons.Rounded.Mail,
-                    errorMessage = uiState.emailError,
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
-                )
-
-                DeventraTextField(
-                    value = uiState.password,
-                    onValueChange = onPasswordChange,
-                    label = "Kata Sandi",
-                    placeholder = "Minimal 8 karakter",
-                    leadingIcon = Icons.Rounded.Lock,
-                    isPassword = true,
-                    errorMessage = uiState.passwordError,
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Next
-                )
-
-                DeventraTextField(
-                    value = uiState.confirmPassword,
-                    onValueChange = onConfirmPasswordChange,
-                    label = "Konfirmasi Kata Sandi",
-                    placeholder = "Ulangi kata sandi",
-                    leadingIcon = Icons.Rounded.Lock,
-                    isPassword = true,
-                    errorMessage = uiState.confirmPasswordError,
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                    onImeAction = onRegisterClick
-                )
-
-                if (!uiState.generalError.isNullOrBlank()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(DeventraShapes.Control)
-                            .background(DeventraColors.ErrorContainer)
-                            .border(1.dp, DeventraColors.Error, DeventraShapes.Control)
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.WarningAmber,
-                            contentDescription = null,
-                            tint = DeventraColors.OnErrorContainer,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = uiState.generalError,
-                            style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnErrorContainer
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(spacing.spaceXs))
-
-                DeventraPrimaryButton(
-                    text = "Daftar Sekarang",
-                    onClick = onRegisterClick
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = spacing.margin, vertical = spacing.spaceLg),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Sudah punya akun?",
-                style = DeventraThemeTokens.typography.bodyMd,
-                color = DeventraColors.OnSurfaceVariant
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Box(
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .clip(DeventraShapes.Small)
-                    .clickable(onClick = onBackToLoginClick)
-                    .padding(horizontal = 8.dp),
-                contentAlignment = Alignment.Center
+                    .padding(horizontal = spacing.margin, vertical = spacing.spaceLg),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Masuk",
-                    style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
-                    color = DeventraColors.NavyDeep
+                    text = "Sudah punya akun?",
+                    style = DeventraThemeTokens.typography.bodyMd,
+                    color = DeventraColors.OnSurfaceVariant
                 )
+                Spacer(modifier = Modifier.width(4.dp))
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(DeventraShapes.Small)
+                        .clickable(onClick = onBackToLoginClick)
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Masuk",
+                        style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                        color = DeventraColors.NavyDeep
+                    )
+                }
             }
         }
+
+        DeventraStatusBarProtection(visible = { scrollState.value > 0 })
     }
 }
 
