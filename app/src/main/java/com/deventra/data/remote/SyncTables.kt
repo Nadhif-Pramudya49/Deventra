@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -46,7 +47,19 @@ class SyncTable<T>(
     fun currentRows(): Map<String, JsonObject> =
         current().associate { keyOf(it) to toRow(it) }
 
-    fun replaceFromRows(rows: List<JsonObject>) = replace(rows.map(fromRow))
+    /**
+     * Baris yang tidak bisa dibaca (mis. diedit manual di dashboard Supabase dengan nilai tak dikenal)
+     * dilewati, agar satu baris rusak tidak menggagalkan seluruh pemuatan dan login.
+     */
+    fun replaceFromRows(rows: List<JsonObject>) = replace(rows.mapNotNull(::decodeOrNull))
+
+    private fun decodeOrNull(row: JsonObject): T? = try {
+        fromRow(row)
+    } catch (unreadable: SerializationException) {
+        null
+    } catch (unreadable: IllegalArgumentException) {
+        null
+    }
 
     fun keyOfRow(row: JsonObject): String = row.getValue(keyColumn).jsonPrimitive.content
 }

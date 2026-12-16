@@ -203,4 +203,40 @@ class SyncEngineTest {
         val failure = runCatching { engine.seedIfEmpty() }.exceptionOrNull()
         assertTrue(failure.toString(), failure is RemoteRejectedException)
     }
+
+    @Test
+    fun `baris server yang rusak dilewati tanpa menggagalkan pemuatan`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        val tickets = remote.tables.getValue("tickets")
+        val brokenId = tickets.keys.first()
+        tickets[brokenId] = kotlinx.serialization.json.JsonObject(
+            tickets.getValue(brokenId) + ("status" to kotlinx.serialization.json.JsonPrimitive("STATUS_TIDAK_DIKENAL"))
+        )
+
+        engine.loadAll()
+
+        val loaded = ParticipantEventRepository.tickets.value.map { it.id }
+        assertFalse(brokenId in loaded)
+        assertEquals(tickets.size - 1, loaded.size)
+    }
+
+    @Test
+    fun `tabel events diunggah paling akhir sebagai penanda data awal lengkap`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        assertTrue(remote.calls.toString(), remote.calls.last { it.startsWith("upsert") }.startsWith("upsert:events:"))
+    }
+
+    @Test
+    fun `semua tabel dimuat bersamaan`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        remote.fetchDelayMs = 1_000
+        val started = testScheduler.currentTime
+
+        engine.loadAll()
+
+        assertTrue("${testScheduler.currentTime - started} ms", testScheduler.currentTime - started < 2_000)
+    }
 }

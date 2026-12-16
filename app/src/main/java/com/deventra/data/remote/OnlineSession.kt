@@ -31,12 +31,9 @@ class OnlineSession(
                 return@guarded AuthResult.Error(MSG_WRONG_CREDENTIALS)
             }
             loadServerDataOrSignOut()?.let { return@guarded it }
-            val account = findAccount(normalized)
+            // Akun Auth tanpa profil (mis. aplikasi tertutup tepat setelah mendaftar): buat profilnya.
+            val account = findAccount(normalized) ?: profileForEmailOnlyAccount(normalized)
             when {
-                account == null -> {
-                    signOutQuietly()
-                    AuthResult.Error(MSG_WRONG_CREDENTIALS)
-                }
                 account.accountStatus == UserAccountStatus.NONAKTIF -> {
                     signOutQuietly()
                     AuthResult.Error(MSG_INACTIVE)
@@ -53,22 +50,11 @@ class OnlineSession(
     suspend fun register(name: String, nim: String, email: String, password: String): AuthResult = lock.withLock {
         val normalized = email.trim().lowercase()
         guarded {
-            if (auth.signUp(normalized, password) is RemoteAuthResult.Failure) {
-                return@guarded AuthResult.Error(MSG_EMAIL_TAKEN)
-            }
+            val signUp = auth.signUp(normalized, password)
+            if (signUp is RemoteAuthResult.Failure) return@guarded signUpError(signUp.message)
             // Muat data dulu agar profil baru ikut tersinkron (tabel tanpa data awal tidak dikirim).
             loadServerDataOrSignOut()?.let { return@guarded it }
-            val account = UserAccount(
-                id = "usr-" + UUID.randomUUID().toString().take(8),
-                name = name.trim(),
-                nim = nim.trim(),
-                email = normalized,
-                faculty = "Fakultas Teknologi Industri",
-                role = UserRole.PESERTA,
-                organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN,
-                localAvatarRes = R.drawable.avatar_ahmad_fauzan
-            )
-            LocalSessionRepository.addRemoteRegisteredAccount(account)
+            val account = newParticipant(name = name.trim(), nim = nim.trim(), email = normalized)
             LocalSessionRepository.activateRemoteAccount(account)
             AuthResult.Success(account)
         }
@@ -77,6 +63,9 @@ class OnlineSession(
     /** Kirim semua perubahan yang tertunda dulu, baru keluar, agar akun berikutnya melihatnya. */
     suspend fun logout() = lock.withLock {
         engine.awaitIdle()
+        // Yang belum terkirim (mis. internet mati) ditunda sampai login berikutnya, tidak dikirim
+        // tanpa sesi (ditolak/diabaikan aturan akses server).
+        engine.pauseSending()
         signOutQuietly()
         LocalSessionRepository.logout()
         rememberMe.rememberMe = false
@@ -116,7 +105,8 @@ class OnlineSession(
                 signOutQuietly()
                 return@withLock null
             }
-            withTimeoutOrNull(LOAD_TIMEOUT_MS) { engine.loadAll() } ?: return@withLock null
+            // Termasuk unggah data awal bila server belum lengkap (mis. Reset yang terputus).
+            if (loadServerData() != null) return@withLock null
             val account = findAccount(email)
             if (account == null || account.accountStatus == UserAccountStatus.NONAKTIF) {
                 signOutQuietly()
@@ -137,8 +127,17 @@ class OnlineSession(
      * menunggu selamanya. Gagal ⇒ sesi Supabase ditutup dan pesan galat dikembalikan; berhasil ⇒ null.
      */
     private suspend fun loadServerDataOrSignOut(): AuthResult.Error? {
-        val error = try {
+        val error = loadServerData()
+        if (error != null) signOutQuietly()
+        return error
+    }
+
+    /** Kirim perubahan tertunda dari sesi sebelumnya, unggah data awal bila perlu, lalu muat semua. */
+    private suspend fun loadServerData(): AuthResult.Error? =
+        try {
             val loaded = withTimeoutOrNull(LOAD_TIMEOUT_MS) {
+                engine.resumeSending()
+                engine.awaitIdle()
                 engine.seedIfEmpty()
                 engine.loadAll()
             }
@@ -150,8 +149,43 @@ class OnlineSession(
         } catch (failure: Exception) {
             AuthResult.Error(MSG_NETWORK)
         }
-        if (error != null) signOutQuietly()
-        return error
+
+    private fun newParticipant(name: String, nim: String, email: String): UserAccount {
+        val account = UserAccount(
+            id = "usr-" + UUID.randomUUID().toString().take(8),
+            name = name,
+            nim = nim,
+            email = email,
+            faculty = "Fakultas Teknologi Industri",
+            role = UserRole.PESERTA,
+            organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN,
+            avatarUrl = LocalSessionRepository.AVATAR_STITCH_URL,
+            localAvatarRes = R.drawable.avatar_ahmad_fauzan
+        )
+        LocalSessionRepository.addRemoteRegisteredAccount(account)
+        return account
+    }
+
+    /** Profil sementara dari email; nama bisa diubah lewat Edit Profil. */
+    private fun profileForEmailOnlyAccount(email: String): UserAccount {
+        val localPart = email.substringBefore("@")
+        return newParticipant(
+            name = localPart,
+            nim = localPart.takeIf { part -> part.isNotEmpty() && part.all(Char::isDigit) }.orEmpty(),
+            email = email
+        )
+    }
+
+    private fun signUpError(serverMessage: String): AuthResult.Error {
+        val message = serverMessage.lowercase()
+        return AuthResult.Error(
+            when {
+                "already" in message || "exists" in message -> MSG_EMAIL_TAKEN
+                "password" in message -> MSG_WEAK_PASSWORD
+                "rate" in message || "too many" in message -> MSG_RATE_LIMITED
+                else -> "Pendaftaran gagal: $serverMessage"
+            }
+        )
     }
 
     private fun findAccount(email: String): UserAccount? =
@@ -186,5 +220,8 @@ class OnlineSession(
         const val MSG_SERVER_REJECTED =
             "Server Supabase menolak permintaan. Pastikan supabase/schema.sql sudah dijalankan."
         const val LOAD_TIMEOUT_MS = 20_000L
+        const val MSG_WEAK_PASSWORD =
+            "Kata sandi ditolak server karena terlalu lemah. Gunakan kombinasi huruf dan angka yang lebih panjang."
+        const val MSG_RATE_LIMITED = "Terlalu banyak percobaan pendaftaran. Tunggu sebentar lalu coba lagi."
     }
 }

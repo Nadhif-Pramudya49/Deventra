@@ -14,6 +14,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -77,9 +79,11 @@ class OnlineSessionTest {
         assertTrue(auth.log.toString(), lastTicketUpload in 0 until signOutAt)
         assertNull(LocalSessionRepository.currentUser.value)
 
-        // HP yang sama, akun panitia: data dimuat ulang dari server.
+        // HP yang sama setelah aplikasi dibuka ulang (memori kembali ke data awal), akun panitia:
+        // tiket peserta tampil karena dimuat dari server, bukan dari memori.
         ParticipantEventRepository.resetToSeed()
-        assertTrue(session.login(panitia, "panitia123", remember = false) is AuthResult.Success)
+        val reopened = newSession()
+        assertTrue(reopened.login(panitia, "panitia123", remember = false) is AuthResult.Success)
         assertTrue(ParticipantEventRepository.getTicketsForEvent("evt-explore-01").any { it.id == ticket.id })
     }
 
@@ -169,5 +173,68 @@ class OnlineSessionTest {
 
         assertEquals(AuthResult.Error(OnlineSession.MSG_NETWORK), result)
         assertEquals("signOut", auth.log.last())
+    }
+
+    @Test
+    fun `perubahan tertunda tidak dikirim saat keluar dan terkirim saat login berikutnya`() = runTest {
+        val session = newSession()
+        session.login(peserta, "deventra123", remember = false)
+        val user = LocalSessionRepository.currentUser.value!!
+        remote.failNextCalls = Int.MAX_VALUE
+        val ticket = (ParticipantEventRepository.registerForEvent("evt-explore-02", user) as RegistrationResult.Success).ticket
+
+        session.logout() // internet mati: menunggu sampai batas waktu lalu keluar
+        val signedOutAt = auth.log.lastIndexOf("signOut")
+        remote.failNextCalls = 0
+        advanceTimeBy(120_000)
+        runCurrent()
+        assertTrue(auth.log.toString(), auth.log.drop(signedOutAt + 1).none { it.startsWith("upsert") || it.startsWith("delete") })
+
+        assertTrue(session.login(panitia, "panitia123", remember = false) is AuthResult.Success)
+        assertTrue(ParticipantEventRepository.getTicketsForEvent("evt-explore-02").any { it.id == ticket.id })
+    }
+
+    @Test
+    fun `akun auth tanpa profil dibuatkan profil peserta saat login`() = runTest {
+        val email = "24523077@students.uii.ac.id"
+        auth.accounts[email] = "rahasia123"
+
+        val result = newSession().login(email, "rahasia123", remember = false)
+
+        assertTrue(result.toString(), result is AuthResult.Success)
+        val account = (result as AuthResult.Success).account
+        assertEquals(email, account.email)
+        assertEquals("24523077", account.nim)
+        assertTrue(LocalSessionRepository.allUsers.value.any { it.email == email })
+    }
+
+    @Test
+    fun `daftar online memakai avatar yang sama dengan mode lokal`() = runTest {
+        val result = newSession().register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123")
+        assertEquals(LocalSessionRepository.AVATAR_STITCH_URL, (result as AuthResult.Success).account.avatarUrl)
+    }
+
+    @Test
+    fun `penolakan pendaftaran selain email terdaftar diberi pesan yang sesuai`() = runTest {
+        val session = newSession()
+        auth.signUpRejection = "Password should be at least 12 characters. weak_password"
+        assertEquals(
+            AuthResult.Error(OnlineSession.MSG_WEAK_PASSWORD),
+            session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123")
+        )
+        auth.signUpRejection = "over_email_send_rate_limit Too many requests"
+        assertEquals(
+            AuthResult.Error(OnlineSession.MSG_RATE_LIMITED),
+            session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123")
+        )
+    }
+
+    @Test
+    fun `pemulihan sesi pada server yang belum lengkap mengunggah data awal`() = runTest {
+        auth.persistedSession = panitia
+        remember.rememberMe = true
+
+        assertEquals("usr-panitia-01", newSession().restoreIfRemembered()?.id)
+        assertTrue(remote.rows("events").isNotEmpty())
     }
 }

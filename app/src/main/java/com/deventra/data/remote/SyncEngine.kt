@@ -3,6 +3,9 @@ package com.deventra.data.remote
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +52,12 @@ class SyncEngine(
     private val jobs = mutableListOf<Job>()
     private var lingerJob: Job? = null
 
+    /** Dijeda saat tidak ada akun yang masuk: perubahan tertunda menunggu login berikutnya. */
+    @Volatile
+    private var sendingPaused = false
+
+    private class SendingPausedException : Exception()
+
     fun start() {
         if (jobs.isNotEmpty()) return
         tables.forEach { table ->
@@ -74,6 +83,19 @@ class SyncEngine(
         wakeUp.trySend(Unit)
     }
 
+    /**
+     * Hentikan pengiriman (dipanggil saat keluar akun). Perubahan yang belum terkirim tidak hilang:
+     * dikirim setelah [resumeSending], dengan sesi akun yang masuk berikutnya.
+     */
+    fun pauseSending() {
+        sendingPaused = true
+    }
+
+    fun resumeSending() {
+        sendingPaused = false
+        wakeUp.trySend(Unit)
+    }
+
     /** Tunggu sampai semua perubahan terkirim. False bila waktu habis (mis. masih offline). */
     suspend fun awaitIdle(timeoutMs: Long = 10_000): Boolean {
         // Periksa ulang semua tabel: perubahan yang baru saja terjadi mungkin belum terdeteksi.
@@ -83,14 +105,19 @@ class SyncEngine(
 
     /** Ambil semua tabel dari server dan jadikan isi aplikasi. Tidak ada yang dikirim balik. */
     suspend fun loadAll() = lock.withLock {
-        val fetched = tables.map { it to remote.fetchAll(it.name) }
+        val fetched = coroutineScope {
+            tables.map { table -> async { table to remote.fetchAll(table.name) } }.awaitAll()
+        }
         fetched.forEach { (table, rows) -> table.replaceFromRows(rows) }
         tables.forEach { snapshots[it.name] = it.currentRows() }
     }
 
-    /** Server baru (tabel events kosong): unggah seluruh data awal aplikasi. */
+    /**
+     * Server baru (tabel events kosong): unggah seluruh data awal aplikasi. Tabel events diunggah
+     * paling akhir, jadi unggahan yang terputus (mis. aplikasi ditutup saat Reset) diulang penuh.
+     */
     suspend fun seedIfEmpty(): Boolean = lock.withLock {
-        if (remote.fetchAll("events").isNotEmpty()) return@withLock false
+        if (remote.fetchAll(SEED_MARKER_TABLE).isNotEmpty()) return@withLock false
         uploadEverythingLocked()
         true
     }
@@ -109,7 +136,7 @@ class SyncEngine(
     }
 
     private suspend fun uploadEverythingLocked() {
-        tables.forEach { table ->
+        tables.sortedBy { it.name == SEED_MARKER_TABLE }.forEach { table ->
             val rows = table.currentRows()
             rows.values.toList().asReversed().chunked(UPLOAD_CHUNK).forEach { chunk ->
                 sendWithRetry { remote.upsert(table.name, chunk, table.keyColumn) }
@@ -121,12 +148,13 @@ class SyncEngine(
 
     private suspend fun flushDirtyTables() {
         // Urutan tabel tetap sesuai daftar, bukan urutan perubahan.
-        tables.filter { it.name in dirty }.forEach { table ->
+        for (table in tables.filter { it.name in dirty }) {
+            if (sendingPaused) return
             dirty -= table.name
-            val previous = snapshots[table.name] ?: return@forEach
+            val previous = snapshots[table.name] ?: continue
             val current = table.currentRows()
             val diff = computeSyncDiff(previous, current)
-            if (diff.isEmpty) return@forEach
+            if (diff.isEmpty) continue
             try {
                 if (diff.upserts.isNotEmpty()) {
                     sendWithRetry { remote.upsert(table.name, diff.upserts.asReversed(), table.keyColumn) }
@@ -136,6 +164,10 @@ class SyncEngine(
                 }
             } catch (rejected: RemoteRejectedException) {
                 // Ditolak server: lewati perubahan ini (status FAILED sudah tampil) dan lanjut.
+            } catch (paused: SendingPausedException) {
+                // Keluar akun: simpan sebagai tertunda, snapshot lama tetap jadi pembanding.
+                dirty += table.name
+                return
             }
             snapshots[table.name] = current
         }
@@ -144,6 +176,7 @@ class SyncEngine(
     private suspend fun sendWithRetry(operation: suspend () -> Unit) {
         var attempt = 0
         while (true) {
+            if (sendingPaused) throw SendingPausedException()
             // OFFLINE dan FAILED tetap tampil sampai ada hasil; tidak ditimpa "Menyimpan…".
             if (_status.value == SyncStatus.IDLE || _status.value == SyncStatus.SAVED) {
                 lingerJob?.cancel()
@@ -181,5 +214,6 @@ class SyncEngine(
 
     private companion object {
         const val UPLOAD_CHUNK = 500
+        const val SEED_MARKER_TABLE = "events"
     }
 }

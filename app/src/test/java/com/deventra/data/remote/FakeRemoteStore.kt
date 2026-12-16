@@ -10,6 +10,7 @@ class FakeRemoteStore : RemoteStore {
     val calls = mutableListOf<String>()
     var reachable = true
     var reachableDelayMs = 0L
+    var fetchDelayMs = 0L
     var failNextCalls = 0
     /** Penolakan permanen (mis. kolom tidak ada di server): mengulang tidak akan berhasil. */
     var rejectNextCalls = 0
@@ -40,6 +41,7 @@ class FakeRemoteStore : RemoteStore {
     }
 
     override suspend fun fetchAll(table: String): List<JsonObject> {
+        if (fetchDelayMs > 0) kotlinx.coroutines.delay(fetchDelayMs)
         maybeFail("fetch:$table")
         // Seperti Supabase (order by seq desc): baris yang paling akhir disisipkan muncul pertama;
         // memperbarui baris lama tidak mengubah posisinya.

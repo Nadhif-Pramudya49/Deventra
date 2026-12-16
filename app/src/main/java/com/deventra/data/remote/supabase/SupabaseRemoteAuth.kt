@@ -59,6 +59,7 @@ class SupabaseRemoteAuth(private val client: SupabaseClient) : RemoteAuth {
     private inline fun rejectedAsFailure(block: () -> RemoteAuthResult): RemoteAuthResult = try {
         block()
     } catch (rejected: RestException) {
-        RemoteAuthResult.Failure(rejected.error)
+        // Kode + uraian (mis. "weak_password Password should be…") agar pesan bisa dipetakan.
+        RemoteAuthResult.Failure(listOfNotNull(rejected.error, rejected.description).joinToString(" "))
     }
 }

@@ -8,6 +8,8 @@ class FakeRemoteAuth(
     val accounts = accounts.toMutableMap()
     var sessionEmail: String? = null
     var persistedSession: String? = null
+    /** Bila diisi, signUp ditolak dengan pesan ini (mis. sandi lemah, rate limit). */
+    var signUpRejection: String? = null
 
     override suspend fun signIn(email: String, password: String): RemoteAuthResult {
         log += "signIn:$email"
@@ -19,6 +21,7 @@ class FakeRemoteAuth(
 
     override suspend fun signUp(email: String, password: String): RemoteAuthResult {
         log += "signUp:$email"
+        signUpRejection?.let { return RemoteAuthResult.Failure(it) }
         if (accounts.containsKey(email.lowercase())) return RemoteAuthResult.Failure("User already registered")
         accounts[email.lowercase()] = password
         sessionEmail = email.lowercase()

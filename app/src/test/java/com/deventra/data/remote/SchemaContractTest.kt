@@ -75,4 +75,10 @@ class SchemaContractTest {
         val reset = schema.substring(schema.indexOf("create or replace function public.reset_demo_data()"))
         assertTrue(reset.contains("set encrypted_password = extensions.crypt("))
     }
+
+    @Test
+    fun `hak akses tabel diberikan eksplisit`() {
+        assertTrue(schema.contains("grant select, insert, update, delete on all tables in schema public to authenticated;"))
+        assertTrue(schema.contains("grant select on public.event_categories to anon;"))
+    }
 }

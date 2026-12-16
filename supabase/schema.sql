@@ -323,6 +323,13 @@ drop policy if exists "admin_audit_logs_authenticated_all" on public.admin_audit
 create policy "admin_audit_logs_authenticated_all" on public.admin_audit_logs
     for all to authenticated using (true) with check (true);
 
+-- Hak akses eksplisit (tidak bergantung pengaturan bawaan proyek). Isi tabel tetap dibatasi RLS:
+-- hanya akun yang masuk yang bisa membaca/menulis; anon hanya dipakai aplikasi untuk cek koneksi.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant select on public.event_categories to anon;
+
 -- ----------------------------------------------------------------------------
 -- Akun demo (sama persis dengan README): dibuat di Supabase Auth bila belum ada.
 -- Sandi disimpan sebagai hash bcrypt; email langsung terkonfirmasi.
