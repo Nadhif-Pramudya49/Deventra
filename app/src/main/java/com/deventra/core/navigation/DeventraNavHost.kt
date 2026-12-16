@@ -1,5 +1,6 @@
 package com.deventra.core.navigation
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -745,6 +747,7 @@ fun DeventraNavHost(
                         detailPengelolaanViewModel.loadEvent(eventId)
                     }
                     val state by detailPengelolaanViewModel.uiState.collectAsState()
+                    val context = LocalContext.current
                     DetailPengelolaanAcaraScreen(
                         uiState = state,
                         onOpenQrScannerClick = { id ->
@@ -761,6 +764,24 @@ fun DeventraNavHost(
                         },
                         onOpenCertificatesClick = { id ->
                             navController.navigate(DeventraRoute.KelolaSertifikat.createRoute(id))
+                        },
+                        onConfirmMarkCompleted = {
+                            detailPengelolaanViewModel.markEventCompleted { result ->
+                                result.onSuccess { outcome ->
+                                    if (outcome.organizerTermEnded) {
+                                        Toast.makeText(
+                                            context,
+                                            "Acara selesai. Masa kepanitiaan berakhir, akun kembali menjadi Peserta.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                        switchToParticipantMode()
+                                    } else {
+                                        Toast.makeText(context, "Acara ditandai selesai.", Toast.LENGTH_SHORT).show()
+                                    }
+                                }.onFailure { failure ->
+                                    Toast.makeText(context, failure.message, Toast.LENGTH_LONG).show()
+                                }
+                            }
                         },
                         onBackClick = { navController.popBackStack() },
                         onBottomTabSelected = ::navigateOrganizerTab

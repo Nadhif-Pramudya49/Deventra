@@ -23,11 +23,18 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +48,7 @@ import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraOrganizerBottomBar
 import com.deventra.core.components.DeventraQuotaProgressBar
+import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerMenuActionCard
 import com.deventra.core.components.OrganizerNavTab
@@ -60,6 +68,7 @@ fun DetailPengelolaanAcaraScreen(
     onOpenParticipantsClick: (String) -> Unit,
     onOpenAttendanceReportClick: (String) -> Unit,
     onOpenCertificatesClick: (String) -> Unit,
+    onConfirmMarkCompleted: () -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
     modifier: Modifier = Modifier
@@ -70,6 +79,7 @@ fun DetailPengelolaanAcaraScreen(
     DeventraStatusBarIconEffect(lightIcons = true)
 
     val glass = rememberDeventraGlassState()
+    var showCompleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -260,6 +270,14 @@ fun DetailPengelolaanAcaraScreen(
                 )
             }
 
+            if (uiState.canMarkCompleted) {
+                CompleteEventCard(
+                    isOpen = uiState.isCompletionOpen,
+                    opensOn = uiState.completionOpensOn,
+                    onClick = { showCompleteDialog = true }
+                )
+            }
+
             // Menu Pengelolaan
             DeventraGoldAccentSectionHeader(title = "Menu Pengelolaan")
 
@@ -293,6 +311,95 @@ fun DetailPengelolaanAcaraScreen(
 
             Spacer(modifier = Modifier.height(spacing.spaceSm))
         }
+    }
+
+    if (showCompleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showCompleteDialog = false },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            icon = { Icon(Icons.Rounded.TaskAlt, contentDescription = null, tint = DeventraColors.Primary) },
+            title = {
+                Text(
+                    text = "Tandai Acara Selesai?",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.OnSurface
+                )
+            },
+            text = {
+                Text(
+                    text = buildString {
+                        append("Pendaftaran dan presensi \"${event.title}\" akan ditutup. ")
+                        append("Pastikan presensi dan sertifikat sudah beres.")
+                        if (uiState.completionEndsOrganizerTerm) {
+                            append("\n\nIni acara aktif terakhir Anda. Setelah selesai, masa kepanitiaan berakhir ")
+                            append("dan akun kembali menjadi Peserta. Anda bisa mengajukan verifikasi panitia lagi kapan saja.")
+                        }
+                    },
+                    style = DeventraThemeTokens.typography.bodyMd,
+                    color = DeventraColors.OnSurfaceVariant
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { showCompleteDialog = false }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showCompleteDialog = false
+                        onConfirmMarkCompleted()
+                    }
+                ) {
+                    Text("Ya, Tandai Selesai", color = DeventraColors.Primary)
+                }
+            }
+        )
+    }
+}
+
+/** Kartu penutup acara: aktif mulai hari acara. */
+@Composable
+private fun CompleteEventCard(
+    isOpen: Boolean,
+    opensOn: String,
+    onClick: () -> Unit
+) {
+    val spacing = DeventraThemeTokens.spacing
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(DeventraShapes.Card)
+            .background(DeventraColors.SurfaceContainerLowest)
+            .border(
+                width = DeventraThemeTokens.dimensions.borderWidth,
+                color = DeventraColors.OutlineVariant,
+                shape = DeventraShapes.Card
+            )
+            .padding(spacing.spaceMd),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = "Selesaikan Acara",
+            style = DeventraThemeTokens.typography.h3,
+            color = DeventraColors.NavyDeep
+        )
+        Text(
+            text = if (isOpen) {
+                "Tandai selesai setelah presensi dan sertifikat beres. Acara pindah ke daftar Selesai dan laporannya tetap bisa dibuka."
+            } else {
+                "Bisa ditandai selesai mulai $opensOn."
+            },
+            style = DeventraThemeTokens.typography.caption,
+            color = DeventraColors.OnSurfaceVariant
+        )
+        DeventraSecondaryButton(
+            text = "Tandai Selesai",
+            leadingIcon = Icons.Rounded.TaskAlt,
+            enabled = isOpen,
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 

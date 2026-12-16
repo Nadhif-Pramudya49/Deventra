@@ -50,6 +50,7 @@ Pengelolaan dan partisipasi kegiatan kampus secara konvensional masih menghadapi
 - **Daftar Peserta & Pencarian:** Pemantauan status pendaftaran dan kehadiran peserta per acara.
 - **Pemindai QR Presensi (CameraX + ZXing):** Validasi tiket secara real-time melalui kamera maupun input manual, menolak tiket tidak valid/acara lain/dibatalkan, dan mencegah check-in ganda.
 - **Laporan Kehadiran & Kelola Sertifikat:** Rekap hadir/belum hadir, persentase kehadiran, aturan kelayakan sertifikat berbasis kehadiran, penerbitan nomor sertifikat unik, dan ekspor PDF.
+- **Selesaikan Acara & Masa Kepanitiaan:** Mulai hari acara, panitia menandai acara *Selesai* sehingga pendaftaran dan presensi ditutup. Bila itu acara aktif terakhirnya, masa kepanitiaan berakhir: akun otomatis kembali menjadi Peserta (tercatat di log Admin dan dikabarkan lewat notifikasi), lalu dapat mengajukan verifikasi panitia lagi kapan saja.
 
 ### 3. Mode Admin (Khusus Hak Administrator)
 - **Ringkasan Admin:** KPI total pengguna, panitia terverifikasi, acara dipublikasikan, total pendaftaran, antrean tugas prioritas, dan aktivitas platform terbaru.
@@ -201,7 +202,7 @@ Tanpa langkah ini aplikasi tetap berjalan di **mode lokal** (data hanya di memor
 
 ## Status Pengujian
 
-- **Unit Test:** `206/206` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`) dan pemakaian beberapa HP sekaligus (`MultiDeviceIdsTest`, `CheckInRefreshTest`).
+- **Unit Test:** `215/215` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`) dan pemakaian beberapa HP sekaligus (`MultiDeviceIdsTest`, `CheckInRefreshTest`), serta penyelesaian acara (`EventCompletionTest`).
 - **Verifikasi Emulator:** Diuji pada Android Emulator API 37 (`Medium_Phone_API_37.0`) meliputi alur Peserta, Panitia, Admin, validasi QR Code, ekspor PDF sertifikat, serta sinkronisasi data lintas peran.
 
 ---

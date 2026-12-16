@@ -18,6 +18,24 @@ object EventDeadlineValidator {
         return formatter.format(Date(epochMillis))
     }
 
+    /**
+     * Awal hari acara (00:00 waktu HP) dari teks jadwal seperti "19 Desember 2026 • 08:30 WIB".
+     * Null bila teksnya tidak berformat tanggal.
+     */
+    fun eventDayStartMillis(dateTime: String): Long? {
+        val dateText = dateTime.substringBefore("•").trim()
+        val parsed = runCatching {
+            SimpleDateFormat("d MMMM yyyy", indonesianLocale).apply { isLenient = false }.parse(dateText)
+        }.getOrNull() ?: return null
+        return Calendar.getInstance().apply {
+            time = parsed
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+
     fun formatTimeWib(hourOfDay: Int, minute: Int): String {
         return String.format(Locale.US, "%02d:%02d WIB", hourOfDay.coerceIn(0, 23), minute.coerceIn(0, 59))
     }

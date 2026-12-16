@@ -2,6 +2,7 @@ package com.deventra.data.repository
 
 import com.deventra.core.auth.RoleAccessManager
 import com.deventra.core.time.DeventraDates
+import com.deventra.core.time.EventDeadlineValidator
 import com.deventra.data.model.AttendanceRecord
 import com.deventra.data.model.CertificateItem
 import com.deventra.data.model.CheckInResultType
@@ -16,6 +17,7 @@ import com.deventra.data.model.FacultyAttendanceBreakdown
 import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.OrganizerActivityItem
 import com.deventra.data.model.OrganizerEventFormInput
+import com.deventra.data.model.OrganizerVerificationStatus
 import com.deventra.data.model.TicketStatus
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.UserRole
@@ -60,8 +62,23 @@ interface OrganizerEventRepository {
         organizer: UserAccount
     ): Result<List<CertificateItem>>
 
+    /**
+     * Tandai acara yang sudah dipublikasikan sebagai Selesai, mulai hari acara. Bila itu acara aktif
+     * terakhir panitia, masa kepanitiaannya berakhir dan akunnya kembali menjadi Peserta.
+     */
+    fun markEventCompleted(
+        organizer: UserAccount?,
+        eventId: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Result<EventCompletionOutcome>
+
+    /** True bila menandai [eventId] selesai akan mengakhiri masa kepanitiaan (untuk dialog konfirmasi). */
+    fun endsOrganizerTerm(organizer: UserAccount?, eventId: String): Boolean
+
     fun resetToSeed()
 }
+
+data class EventCompletionOutcome(val event: EventItem, val organizerTermEnded: Boolean)
 
 /**
  * Implementasi lokal terintegrasi dengan [ParticipantEventRepository] untuk alur Panitia UII.
@@ -487,6 +504,16 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
                 )
             }
 
+            event?.isCompleted == true -> {
+                CheckInValidationResult(
+                    type = CheckInResultType.TIDAK_VALID,
+                    title = "Presensi Sudah Ditutup",
+                    message = "Acara \"${event.title}\" sudah ditandai selesai, sehingga presensi tidak lagi diterima.",
+                    ticket = ticket,
+                    scannedInput = cleaned
+                )
+            }
+
             ticket.status == TicketStatus.DIBATALKAN -> {
                 CheckInValidationResult(
                     type = CheckInResultType.TIKET_DIBATALKAN,
@@ -670,6 +697,78 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
         }
         return Result.success(issued)
     }
+
+    override fun markEventCompleted(
+        organizer: UserAccount?,
+        eventId: String,
+        nowMillis: Long
+    ): Result<EventCompletionOutcome> {
+        if (organizer == null || !canManageEvent(eventId, organizer)) {
+            return Result.failure(IllegalStateException("Anda tidak berwenang mengelola acara ini."))
+        }
+        val event = getEventById(eventId)
+            ?: return Result.failure(IllegalArgumentException("Acara tidak ditemukan."))
+        when (event.publishStatus) {
+            EventPublishStatus.DIPUBLIKASIKAN -> Unit
+            EventPublishStatus.SELESAI -> return Result.failure(IllegalStateException("Acara ini sudah ditandai selesai."))
+            else -> return Result.failure(
+                IllegalStateException("Hanya acara yang sudah dipublikasikan yang dapat ditandai selesai.")
+            )
+        }
+        val opensAt = EventDeadlineValidator.eventDayStartMillis(event.dateTime)
+        if (opensAt != null && nowMillis < opensAt) {
+            return Result.failure(
+                IllegalStateException("Acara baru dapat ditandai selesai mulai ${event.dateTime.substringBefore("•").trim()}.")
+            )
+        }
+
+        val termEnds = endsOrganizerTerm(organizer, eventId)
+        val completed = event.copy(
+            isCompleted = true,
+            publishStatus = EventPublishStatus.SELESAI,
+            statusLabel = "Selesai"
+        )
+        _managedEvents.update { list -> list.map { if (it.id == eventId) completed else it } }
+        // Seperti acara selesai lainnya: tidak lagi tampil di katalog dan tidak menerima pendaftaran.
+        ParticipantEventRepository.removeEventFromParticipantCatalog(eventId)
+        appendActivity(organizer.id, "Acara \"${completed.title}\" ditandai selesai")
+        if (termEnds) endOrganizerTerm(organizer.id, completed)
+        return Result.success(EventCompletionOutcome(completed, termEnds))
+    }
+
+    override fun endsOrganizerTerm(organizer: UserAccount?, eventId: String): Boolean {
+        val stored = organizer?.let { LocalSessionRepository.findUserById(it.id) } ?: return false
+        if (stored.role != UserRole.PANITIA) return false
+        return getEventsForOrganizer(stored.id).none { it.id != eventId && it.publishStatus in ACTIVE_STATUSES }
+    }
+
+    /** Akun kembali menjadi Peserta biasa; bisa mengajukan verifikasi panitia lagi kapan saja. */
+    private fun endOrganizerTerm(organizerId: String, lastEvent: EventItem) {
+        val updated = LocalSessionRepository.adminUpdateUserAccount(organizerId) { user ->
+            user.copy(role = UserRole.PESERTA, organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN)
+        } ?: return
+        LocalSessionRepository.addNotification(
+            NotificationItem(
+                id = DeventraIds.next("notif-term-"),
+                recipientId = organizerId,
+                audienceRole = UserRole.PESERTA,
+                title = "Masa Kepanitiaan Berakhir",
+                message = "Acara \"${lastEvent.title}\" telah selesai dan tidak ada acara lain yang Anda kelola. " +
+                    "Akun Anda kembali menjadi Peserta. Ajukan verifikasi panitia lagi bila ingin mengelola acara baru.",
+                timeAgo = DeventraDates.nowShortDateTime(),
+                category = "Verifikasi Panitia",
+                isRead = false
+            )
+        )
+        LocalAdminRepository.recordOrganizerTermEnded(updated, lastEvent)
+    }
+
+    /** Acara yang masih dikelola panitia; acara Ditolak atau Selesai tidak dihitung. */
+    private val ACTIVE_STATUSES = setOf(
+        EventPublishStatus.DRAF,
+        EventPublishStatus.MENUNGGU_TINJAUAN,
+        EventPublishStatus.DIPUBLIKASIKAN
+    )
 
     internal fun replaceManagedEvents(events: List<EventItem>) {
         _managedEvents.value = events

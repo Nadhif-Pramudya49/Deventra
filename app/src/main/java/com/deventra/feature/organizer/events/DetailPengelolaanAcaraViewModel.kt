@@ -1,9 +1,12 @@
 package com.deventra.feature.organizer.events
 
 import androidx.lifecycle.ViewModel
+import com.deventra.core.time.EventDeadlineValidator
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.EventItem
+import com.deventra.data.model.EventPublishStatus
 import com.deventra.data.model.TicketStatus
+import com.deventra.data.repository.EventCompletionOutcome
 import com.deventra.data.repository.LocalOrganizerEventRepository
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.OrganizerEventRepository
@@ -26,11 +29,20 @@ data class DetailPengelolaanUiState(
     val checkedInCount: Int = 0,
     val remainingQuota: Int = 0,
     val fillPercent: Int = 0,
-    val isAuthorizedToManage: Boolean = true
+    val isAuthorizedToManage: Boolean = true,
+    /** Acara dipublikasikan dan dikelola akun ini: kartu "Selesaikan Acara" ditampilkan. */
+    val canMarkCompleted: Boolean = false,
+    /** Hari acara sudah tiba: tombol "Tandai Selesai" aktif. */
+    val isCompletionOpen: Boolean = false,
+    /** Tanggal acara, untuk keterangan "bisa ditandai selesai mulai …". */
+    val completionOpensOn: String = "",
+    /** Acara aktif terakhir panitia: menandainya selesai mengembalikan akun menjadi Peserta. */
+    val completionEndsOrganizerTerm: Boolean = false
 )
 
 class DetailPengelolaanAcaraViewModel(
-    private val repository: OrganizerEventRepository = LocalOrganizerEventRepository
+    private val repository: OrganizerEventRepository = LocalOrganizerEventRepository,
+    private val nowMillis: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -57,6 +69,8 @@ class DetailPengelolaanAcaraViewModel(
                 0
             }
 
+            val authorized = repository.canManageEvent(event.id, user)
+            val opensAt = EventDeadlineValidator.eventDayStartMillis(event.dateTime)
             _uiState.update {
                 DetailPengelolaanUiState(
                     event = event.copy(registeredCount = registered),
@@ -64,7 +78,11 @@ class DetailPengelolaanAcaraViewModel(
                     checkedInCount = checkedIn,
                     remainingQuota = remaining,
                     fillPercent = pct,
-                    isAuthorizedToManage = repository.canManageEvent(event.id, user)
+                    isAuthorizedToManage = authorized,
+                    canMarkCompleted = authorized && event.publishStatus == EventPublishStatus.DIPUBLIKASIKAN,
+                    isCompletionOpen = opensAt == null || nowMillis() >= opensAt,
+                    completionOpensOn = event.dateTime.substringBefore("•").trim(),
+                    completionEndsOrganizerTerm = repository.endsOrganizerTerm(user, event.id)
                 )
             }
         }.launchIn(vmScope)
@@ -77,5 +95,15 @@ class DetailPengelolaanAcaraViewModel(
 
     fun loadEvent(eventId: String) {
         activeEventId.value = eventId
+    }
+
+    fun markEventCompleted(onResult: (Result<EventCompletionOutcome>) -> Unit) {
+        onResult(
+            repository.markEventCompleted(
+                organizer = LocalSessionRepository.currentUser.value,
+                eventId = activeEventId.value,
+                nowMillis = nowMillis()
+            )
+        )
     }
 }

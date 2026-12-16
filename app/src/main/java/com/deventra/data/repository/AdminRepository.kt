@@ -675,6 +675,22 @@ object LocalAdminRepository : AdminRepository {
         return Result.success(admin)
     }
 
+    /** Dicatat otomatis oleh sistem (bukan tindakan Admin) agar Admin tahu peran pengguna berubah. */
+    internal fun recordOrganizerTermEnded(user: UserAccount, lastEvent: EventItem) {
+        val log = AdminAuditLog(
+            id = DeventraIds.next("aud-"),
+            actionType = AdminAuditActionType.MANAJEMEN_PENGGUNA,
+            title = "Masa kepanitiaan ${user.name} berakhir, kembali menjadi Peserta",
+            details = "Acara terakhir \"${lastEvent.title}\" ditandai selesai oleh panitia; tidak ada acara aktif lain.",
+            targetId = user.id,
+            adminId = "system",
+            adminName = "Sistem Deventra",
+            adminEmail = "-",
+            timestamp = formatCurrentTimestamp()
+        )
+        _auditLogs.update { list -> listOf(log) + list }
+    }
+
     private fun appendAuditLog(
         actionType: AdminAuditActionType,
         title: String,
