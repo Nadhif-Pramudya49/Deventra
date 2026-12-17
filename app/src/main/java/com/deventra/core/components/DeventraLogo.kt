@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -22,23 +23,19 @@ import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraThemeTokens
 
 /**
- * Logo resmi Deventra (monogram geometris D dengan aksen emas dan Deep Navy / Putih)
- * berdasarkan aset logo resmi Deventra.
+ * Logo resmi Deventra (ikon megafon/terompet emas-putih dengan lambang UII)
+ * dari aset resmi `LogoDeventra`. Parameter [onDarkSurface] dipertahankan untuk kompatibilitas pemanggil.
  */
 @Composable
 fun DeventraCrestLogo(
     modifier: Modifier = Modifier,
     size: Dp = 28.dp,
-    onDarkSurface: Boolean = false
+    @Suppress("UNUSED_PARAMETER") onDarkSurface: Boolean = false
 ) {
-    val resId = if (onDarkSurface) {
-        R.drawable.ic_deventra_mark_dark
-    } else {
-        R.drawable.ic_deventra_mark_light
-    }
     Image(
-        painter = painterResource(id = resId),
+        painter = painterResource(id = R.drawable.ic_deventra_logo_trumpet),
         contentDescription = "Logo Deventra",
+        contentScale = ContentScale.Fit,
         modifier = modifier.size(size)
     )
 }
@@ -63,7 +60,7 @@ fun DeventraBrandTitle(
 }
 
 /**
- * Brand header Beranda dengan monogram D resmi, judul Deventra, dan subjudul institusi UII.
+ * Brand header dengan logo terompet resmi, judul Deventra, dan subjudul institusi UII.
  */
 @Composable
 fun DeventraBrandHeaderLogo(
