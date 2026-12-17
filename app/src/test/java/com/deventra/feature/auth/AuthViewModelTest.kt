@@ -136,6 +136,37 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun register_emailMustBeNimAtStudentsDomain() {
+        val viewModel = AuthViewModel()
+        viewModel.onRegisterNimChange("22523017")
+        // Terisi otomatis dari NIM.
+        assertEquals("22523017@students.uii.ac.id", viewModel.registerState.value.email)
+
+        viewModel.onRegisterNameChange("Budi Santoso")
+        viewModel.onRegisterFacultyChange("Fakultas Teknik Desain Inovasi")
+        viewModel.onRegisterStudyProgramChange("Arsitektur")
+        viewModel.onRegisterPhoneChange("081234567890")
+        viewModel.onRegisterPasswordChange("rahasia123")
+        viewModel.onRegisterConfirmPasswordChange("rahasia123")
+        viewModel.onRegisterEmailChange("budi@students.uii.ac.id")
+
+        var registered = false
+        viewModel.submitRegister { _, _ -> registered = true }
+        assertEquals(false, registered)
+        assertEquals(
+            "Email harus sesuai NIM: 22523017@students.uii.ac.id",
+            viewModel.registerState.value.emailError
+        )
+
+        viewModel.onRegisterEmailChange("22523017@students.uii.ac.id")
+        viewModel.submitRegister { account, _ ->
+            registered = true
+            assertEquals("22523017@students.uii.ac.id", account.email)
+        }
+        assertEquals(true, registered)
+    }
+
+    @Test
     fun register_changingFacultyClearsStudyProgram() {
         val viewModel = AuthViewModel()
         viewModel.onRegisterFacultyChange("Fakultas Teknologi Industri")

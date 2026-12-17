@@ -163,8 +163,21 @@ class AuthViewModel : ViewModel() {
         _registerState.update { it.copy(fullName = value, nameError = null, generalError = null) }
     }
 
+    /**
+     * Email mahasiswa selalu NIM@students.uii.ac.id, jadi email ikut terisi dari NIM selama belum
+     * diubah sendiri oleh pengguna.
+     */
     fun onRegisterNimChange(value: String) {
-        _registerState.update { it.copy(nim = value, nimError = null, generalError = null) }
+        _registerState.update {
+            val emailFollowsNim = it.email.isBlank() || it.email.equals(studentEmailFor(it.nim.trim()), ignoreCase = true)
+            it.copy(
+                nim = value,
+                email = if (emailFollowsNim) studentEmailFor(value.trim()) else it.email,
+                nimError = null,
+                emailError = if (emailFollowsNim) null else it.emailError,
+                generalError = null
+            )
+        }
     }
 
     /** Ganti fakultas mengosongkan prodi, karena daftar prodinya ikut berganti. */
@@ -231,7 +244,7 @@ class AuthViewModel : ViewModel() {
             else -> null
         }
         val phoneError = phoneNumberError(phone)
-        val emailError = validateUiiEmail(email)
+        val emailError = registerEmailError(email, nim)
         val passwordError = when {
             password.isBlank() -> "Kata sandi wajib diisi."
             password.length < 8 -> "Kata sandi minimal 8 karakter."
@@ -323,6 +336,18 @@ class AuthViewModel : ViewModel() {
     }
 
     private fun validateUiiEmail(email: String): String? = uiiEmailError(email)
+}
+
+/** Email mahasiswa UII untuk [nim]; kosong bila NIM belum diisi. */
+internal fun studentEmailFor(nim: String): String = if (nim.isBlank()) "" else "$nim@students.uii.ac.id"
+
+/** Akun baru adalah akun mahasiswa: emailnya harus tepat NIM@students.uii.ac.id. */
+internal fun registerEmailError(email: String, nim: String): String? {
+    if (email.isBlank()) return "Email UII wajib diisi."
+    val validNim = nim.isNotBlank() && nim.all { it.isDigit() } && nim.length in 8..12
+    if (!validNim) return uiiEmailError(email)
+    val expected = studentEmailFor(nim)
+    return if (email.equals(expected, ignoreCase = true)) null else "Email harus sesuai NIM: $expected"
 }
 
 internal fun uiiEmailError(email: String): String? {

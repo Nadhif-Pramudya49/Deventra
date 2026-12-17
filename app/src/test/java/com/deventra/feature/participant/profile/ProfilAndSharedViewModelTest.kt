@@ -38,7 +38,7 @@ class ProfilAndSharedViewModelTest {
         profilVm.prepareEditProfile()
         assertEquals("Informatika", profilVm.editState.value.studyProgram)
 
-        profilVm.onEditFacultyChange("Fakultas Teknik Sipil dan Perencanaan")
+        profilVm.onEditFacultyChange("Fakultas Teknik Desain Inovasi")
         profilVm.saveProfile()
         assertFalse(profilVm.editState.value.isSaved)
         assertNotNull(profilVm.editState.value.studyProgramError)
@@ -47,7 +47,7 @@ class ProfilAndSharedViewModelTest {
         profilVm.saveProfile()
         assertTrue(profilVm.editState.value.isSaved)
         val user = LocalSessionRepository.currentUser.value!!
-        assertEquals("Fakultas Teknik Sipil dan Perencanaan", user.faculty)
+        assertEquals("Fakultas Teknik Desain Inovasi", user.faculty)
         assertEquals("Arsitektur", user.studyProgram)
     }
 

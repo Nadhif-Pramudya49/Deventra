@@ -118,7 +118,7 @@ object LocalAdminRepository : AdminRepository {
             applicantName = "Aulia Rahmawati",
             applicantNim = "21523089",
             applicantEmail = "21523089@students.uii.ac.id",
-            faculty = "Fakultas Teknik Sipil dan Perencanaan",
+            faculty = "Fakultas Teknik Desain Inovasi",
             organizationName = "UKM Penalaran & Riset UII",
             position = "Sekretaris Umum",
             documentFileName = "Surat_Tugas_UKM_Riset_UII.pdf",

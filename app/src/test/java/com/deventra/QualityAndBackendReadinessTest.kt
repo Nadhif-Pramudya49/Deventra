@@ -163,7 +163,7 @@ class QualityAndBackendReadinessTest {
         val eventMillis = EventDeadlineValidator.futureDateMillis(5)
         val invalidDeadlineMillis = EventDeadlineValidator.futureDateMillis(8)
         vm.onTitleChange("Seminar Arsitektur Digital UII")
-        vm.onLocationChange("Auditorium FTSP UII")
+        vm.onLocationChange("Auditorium FTDI UII")
         vm.setEventAndDeadlineEpochMillis(eventMillis = eventMillis, deadlineMillis = invalidDeadlineMillis)
 
         var successCalled = false

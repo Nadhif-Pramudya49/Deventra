@@ -206,7 +206,7 @@ object ParticipantEventRepository : ParticipantRepository {
             qrPayload = generateOpaqueQrPayload("tkt-org-102", "evt-featured-01", 102),
             registeredAt = DeventraDates.dateTime(-3, 9, 30),
             isEventCompleted = false,
-            participantFaculty = "Fakultas Teknik Sipil dan Perencanaan"
+            participantFaculty = "Fakultas Teknik Desain Inovasi"
         ),
         DigitalTicket(
             id = "tkt-org-103",

@@ -7,7 +7,7 @@
 ![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20Material%203-4285F4?logo=jetpackcompose&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Repository-17365D)
-![Tests](https://img.shields.io/badge/Unit%20Tests-219%2F219%20Passing-27845A)
+![Tests](https://img.shields.io/badge/Unit%20Tests-220%2F220%20Passing-27845A)
 
 ---
 
@@ -152,7 +152,7 @@ Aplikasi sudah terhubung ke proyek Supabase tim (Auth + Postgres). Seluruh data 
 
 ## Status Pengujian
 
-- **Unit Test:** `219/219` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`) dan pemakaian beberapa HP sekaligus (`MultiDeviceIdsTest`, `CheckInRefreshTest`), penyelesaian acara (`EventCompletionTest`), serta kesegaran tanggal data demo (`DemoDataFreshnessTest`).
+- **Unit Test:** `220/220` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`) dan pemakaian beberapa HP sekaligus (`MultiDeviceIdsTest`, `CheckInRefreshTest`), penyelesaian acara (`EventCompletionTest`), serta kesegaran tanggal data demo (`DemoDataFreshnessTest`).
 - **Verifikasi Emulator:** Diuji pada Android Emulator API 37 (`Medium_Phone_API_37.0`) meliputi alur Peserta, Panitia, Admin, validasi QR Code, ekspor PDF sertifikat, serta sinkronisasi data lintas peran.
 
 ---

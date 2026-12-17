@@ -26,13 +26,17 @@ object UiiFaculties {
             "Statistika",
             "Pendidikan Kimia"
         ),
-        "Fakultas Psikologi dan Ilmu Sosial Budaya" to listOf(
-            "Psikologi",
+        // FPSB dimekarkan menjadi FP dan FISB (2025).
+        "Fakultas Psikologi" to listOf(
+            "Psikologi"
+        ),
+        "Fakultas Ilmu Sosial Budaya" to listOf(
             "Ilmu Komunikasi",
             "Hubungan Internasional",
             "Pendidikan Bahasa Inggris"
         ),
-        "Fakultas Teknik Sipil dan Perencanaan" to listOf(
+        // Dahulu Fakultas Teknik Sipil dan Perencanaan (FTSP).
+        "Fakultas Teknik Desain Inovasi" to listOf(
             "Teknik Sipil",
             "Arsitektur",
             "Teknik Lingkungan"
