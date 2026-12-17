@@ -69,7 +69,8 @@ fun ProfilPanitiaScreen(
     onNotificationClick: () -> Unit,
     onConfirmLogout: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -92,7 +93,8 @@ fun ProfilPanitiaScreen(
             DeventraOrganizerBottomBar(
                 glassState = glass,
                 selectedTab = OrganizerNavTab.PROFIL,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

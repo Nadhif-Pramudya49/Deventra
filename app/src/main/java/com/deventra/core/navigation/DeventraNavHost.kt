@@ -3,21 +3,45 @@ package com.deventra.core.navigation
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -39,6 +63,8 @@ import com.deventra.core.components.ParticipantNavTab
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.data.model.EventItem
+import com.deventra.data.model.EventPublishStatus
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.UserRole
 import com.deventra.data.remote.BackendMode
@@ -101,6 +127,7 @@ import com.deventra.feature.participant.profile.EditProfilScreen
 import com.deventra.feature.participant.profile.PengajuanVerifikasiPanitiaScreen
 import com.deventra.feature.participant.profile.ProfilScreen
 import com.deventra.feature.participant.profile.ProfilViewModel
+import com.deventra.feature.participant.scan.PemindaiRegistrasiScreen
 import com.deventra.feature.participant.tickets.DetailTiketDigitalScreen
 import com.deventra.feature.participant.tickets.TiketSayaScreen
 import com.deventra.feature.participant.tickets.TiketViewModel
@@ -144,6 +171,9 @@ fun DeventraNavHost(
     val profilState by profilViewModel.profilState.collectAsState()
     val sessionUser by LocalSessionRepository.currentUser.collectAsState()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val hostContext = LocalContext.current
+    var showOrganizerScanPicker by remember { mutableStateOf(false) }
+    var organizerScanCandidates by remember { mutableStateOf<List<EventItem>>(emptyList()) }
 
     // Setelah Android memulihkan aplikasi yang sempat dimatikan, sesi dan data di memori sudah hilang:
     // kembali ke Splash agar data dimuat ulang (lihat shouldRedirectToSplash).
@@ -268,6 +298,35 @@ fun DeventraNavHost(
         }
     }
 
+    fun openParticipantQuickScan() {
+        navController.navigate(DeventraRoute.PemindaiRegistrasi.route) {
+            launchSingleTop = true
+        }
+    }
+
+    fun openOrganizerQuickScan() {
+        val organizerId = LocalSessionRepository.currentUser.value?.id.orEmpty()
+        val candidates = LocalOrganizerEventRepository.getEventsForOrganizer(organizerId)
+            .filter { it.publishStatus == EventPublishStatus.DIPUBLIKASIKAN }
+        when {
+            candidates.size == 1 -> {
+                navController.navigate(DeventraRoute.PemindaiQr.createRoute(candidates.first().id))
+            }
+            candidates.size > 1 -> {
+                organizerScanCandidates = candidates
+                showOrganizerScanPicker = true
+            }
+            else -> {
+                Toast.makeText(
+                    hostContext,
+                    "Belum ada acara dipublikasikan untuk dipindai.",
+                    Toast.LENGTH_SHORT
+                ).show()
+                navigateOrganizerTab(OrganizerNavTab.ACARA_SAYA)
+            }
+        }
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
@@ -388,7 +447,8 @@ fun DeventraNavHost(
                     onProfileClick = {
                         navigateBottomTab(ParticipantNavTab.PROFIL)
                     },
-                    onBottomTabSelected = ::navigateBottomTab
+                    onBottomTabSelected = ::navigateBottomTab,
+                    onScanClick = ::openParticipantQuickScan
                 )
             }
 
@@ -408,7 +468,24 @@ fun DeventraNavHost(
                     onEventClick = { event ->
                         navController.navigate(DeventraRoute.DetailAcara.createRoute(event.id))
                     },
-                    onBottomTabSelected = ::navigateBottomTab
+                    onBottomTabSelected = ::navigateBottomTab,
+                    onScanClick = ::openParticipantQuickScan
+                )
+            }
+
+            // Pemindai QR Registrasi Acara Cepat (Peserta)
+            composable(DeventraRoute.PemindaiRegistrasi.route) {
+                PemindaiRegistrasiScreen(
+                    onEventResolved = { eventId ->
+                        navController.navigate(DeventraRoute.DetailAcara.createRoute(eventId)) {
+                            popUpTo(DeventraRoute.PemindaiRegistrasi.route) { inclusive = true }
+                        }
+                    },
+                    onOpenMyTicketsClick = {
+                        navController.popBackStack()
+                        navigateBottomTab(ParticipantNavTab.TIKET)
+                    },
+                    onBackClick = { navController.popBackStack() }
                 )
             }
 
@@ -478,7 +555,8 @@ fun DeventraNavHost(
                     onNotificationClick = {
                         navController.navigate(DeventraRoute.Notifikasi.route)
                     },
-                    onBottomTabSelected = ::navigateBottomTab
+                    onBottomTabSelected = ::navigateBottomTab,
+                    onScanClick = ::openParticipantQuickScan
                 )
             }
 
@@ -537,7 +615,8 @@ fun DeventraNavHost(
                         navController.navigate(DeventraRoute.BantuanDukungan.route)
                     },
                     onConfirmLogout = ::navigateToLoginClearingStack,
-                    onBottomTabSelected = ::navigateBottomTab
+                    onBottomTabSelected = ::navigateBottomTab,
+                    onScanClick = ::openParticipantQuickScan
                 )
             }
 
@@ -618,7 +697,8 @@ fun DeventraNavHost(
                         onNotificationClick = {
                             navController.navigate(DeventraRoute.Notifikasi.route)
                         },
-                        onBottomTabSelected = ::navigateOrganizerTab
+                        onBottomTabSelected = ::navigateOrganizerTab,
+                        onScanClick = ::openOrganizerQuickScan
                     )
                 }
             }
@@ -651,7 +731,8 @@ fun DeventraNavHost(
                             navController.navigate(DeventraRoute.LaporanKehadiran.createRoute(eventId))
                         },
                         onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateOrganizerTab
+                        onBottomTabSelected = ::navigateOrganizerTab,
+                        onScanClick = ::openOrganizerQuickScan
                     )
                 }
             }
@@ -787,7 +868,8 @@ fun DeventraNavHost(
                             }
                         },
                         onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateOrganizerTab
+                        onBottomTabSelected = ::navigateOrganizerTab,
+                        onScanClick = { navController.navigate(DeventraRoute.PemindaiQr.createRoute(eventId)) }
                     )
                 }
             }
@@ -825,7 +907,8 @@ fun DeventraNavHost(
                         onExportClick = daftarPesertaViewModel::exportAttendeesCsv,
                         onClearFeedback = daftarPesertaViewModel::clearFeedback,
                         onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateOrganizerTab
+                        onBottomTabSelected = ::navigateOrganizerTab,
+                        onScanClick = ::openOrganizerQuickScan
                     )
                 }
             }
@@ -992,7 +1075,8 @@ fun DeventraNavHost(
                             navController.navigate(DeventraRoute.Notifikasi.route)
                         },
                         onConfirmLogout = ::navigateToLoginClearingStack,
-                        onBottomTabSelected = ::navigateOrganizerTab
+                        onBottomTabSelected = ::navigateOrganizerTab,
+                        onScanClick = ::openOrganizerQuickScan
                     )
                 }
             }
@@ -1336,6 +1420,116 @@ fun DeventraNavHost(
         }
         if (currentRoute != null && currentRoute != DeventraRoute.Splash.route) {
             DeventraSyncStatusOverlay()
+        }
+
+        if (showOrganizerScanPicker && organizerScanCandidates.isNotEmpty()) {
+            OrganizerQuickScanPickerSheet(
+                events = organizerScanCandidates,
+                onDismiss = { showOrganizerScanPicker = false },
+                onEventPicked = { event ->
+                    showOrganizerScanPicker = false
+                    navController.navigate(DeventraRoute.PemindaiQr.createRoute(event.id))
+                }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OrganizerQuickScanPickerSheet(
+    events: List<EventItem>,
+    onDismiss: () -> Unit,
+    onEventPicked: (EventItem) -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = DeventraColors.SurfaceContainerLowest
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(DeventraColors.NavyDeep),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.QrCodeScanner,
+                        contentDescription = null,
+                        tint = DeventraColors.GoldMuted,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Pilih Acara untuk Presensi QR",
+                        style = DeventraThemeTokens.typography.h3,
+                        color = DeventraColors.NavyDeep
+                    )
+                    Text(
+                        text = "Pilih acara aktif yang ingin Anda pindai tiket pesertanya.",
+                        style = DeventraThemeTokens.typography.caption,
+                        color = DeventraColors.OnSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            events.forEach { event ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(DeventraShapes.Card)
+                        .background(DeventraColors.Background)
+                        .border(1.dp, DeventraColors.OutlineVariant, DeventraShapes.Card)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = "Pindai QR untuk ${event.title}",
+                            onClick = { onEventPicked(event) }
+                        )
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = event.title,
+                            style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                            color = DeventraColors.NavyDeep,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${event.dateTime} • ${event.registeredCount}/${event.totalQuota} peserta",
+                            style = DeventraThemeTokens.typography.caption,
+                            color = DeventraColors.OnSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = DeventraColors.NavyDeep
+                    )
+                }
+            }
         }
     }
 }

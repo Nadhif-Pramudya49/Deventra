@@ -83,7 +83,8 @@ fun ProfilScreen(
     onHelpSupportClick: () -> Unit,
     onConfirmLogout: () -> Unit,
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     val user = uiState.user
@@ -111,7 +112,8 @@ fun ProfilScreen(
             DeventraParticipantBottomBar(
                 glassState = glass,
                 selectedTab = ParticipantNavTab.PROFIL,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

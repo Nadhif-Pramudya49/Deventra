@@ -90,7 +90,8 @@ fun JelajahiAcaraScreen(
     onNotificationClick: () -> Unit,
     onEventClick: (EventItem) -> Unit,
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     DeventraStatusBarIconEffect(lightIcons = true)
 
@@ -112,7 +113,8 @@ fun JelajahiAcaraScreen(
             DeventraParticipantBottomBar(
                 glassState = glass,
                 selectedTab = ParticipantNavTab.JELAJAHI,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

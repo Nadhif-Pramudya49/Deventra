@@ -85,7 +85,8 @@ fun BerandaScreen(
     onSeeAllClick: (String) -> Unit,
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
     modifier: Modifier = Modifier,
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onScanClick: (() -> Unit)? = null
 ) {
     DeventraStatusBarIconEffect(lightIcons = true)
 
@@ -101,7 +102,8 @@ fun BerandaScreen(
             DeventraParticipantBottomBar(
                 glassState = glass,
                 selectedTab = ParticipantNavTab.BERANDA,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

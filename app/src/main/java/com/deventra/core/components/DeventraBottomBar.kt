@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.EventNote
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,9 +56,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraThemeTokens
 import dev.chrisbanes.haze.HazeStyle
@@ -72,15 +78,20 @@ private data class DeventraBottomNavEntry(
     val unselectedIcon: ImageVector
 )
 
+private data class DeventraCenterScanAction(
+    val label: String,
+    val contentDescription: String,
+    val onClick: () -> Unit
+)
+
 /**
  * Komponen reusable tunggal bilah navigasi bawah bergaya liquid glass: pil melayang berkaca navy
  * buram (konten layar terlihat samar di belakangnya), tepi berkilau tipis, dan indikator Muted Gold
  * yang mengalir di antara tab (tepi depan bergerak lebih cepat daripada tepi belakang sehingga
  * indikator meregang seperti cairan). Ikon 24dp terisi saat aktif, garis saat nonaktif.
  *
- * Bilah mengapung di atas system navigation bar; agar efek kaca terlihat, layar harus menandai
- * daftar kontennya dengan [deventraGlassSource] dan memberi ruang bawah lewat [plusBottom].
- * Tanpa [glassState] (atau di bawah Android 12) bilah memakai kaca navy pekat tanpa blur.
+ * Jika [centerAction] diisi, bilah menyisipkan tombol Scan QR menonjol bergaya QRIS di tengah
+ * tanpa mengganggu animasi pil melayang antar-tab.
  */
 @Composable
 private fun DeventraNavyBottomBar(
@@ -88,7 +99,8 @@ private fun DeventraNavyBottomBar(
     selectedIndex: Int,
     onEntrySelected: (Int) -> Unit,
     glassState: DeventraGlassState?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    centerAction: DeventraCenterScanAction? = null
 ) {
     val barNavy = DeventraColors.NavyDeep
     val activeGold = DeventraColors.GoldMuted
@@ -111,115 +123,199 @@ private fun DeventraNavyBottomBar(
         Modifier.background(tint)
     }
 
+    val hasCenterScan = centerAction != null
+    val splitIndex = entries.size / 2
+    val totalSlots = (entries.size + if (hasCenterScan) 1 else 0).coerceAtLeast(1)
+    val visualSelectedSlot = if (hasCenterScan && selectedIndex >= splitIndex) {
+        selectedIndex + 1
+    } else {
+        selectedIndex
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp)
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = if (hasCenterScan) 4.dp else 6.dp,
+                bottom = 10.dp
+            )
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(elevation = 18.dp, shape = pillShape, ambientColor = barNavy, spotColor = barNavy)
-                .clip(pillShape)
-                .then(glassModifier)
-                // Kilau kaca: pantulan cahaya lembut di separuh atas.
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.16f),
-                        0.5f to Color.White.copy(alpha = 0.02f),
-                        1f to Color.Transparent
-                    )
-                )
-                // Tepi kaca: lebih terang di atas, memudar ke bawah.
-                .border(
-                    width = 1.dp,
-                    brush = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.06f))
-                    ),
-                    shape = pillShape
-                )
-                .padding(6.dp)
-        ) {
-            val itemWidth = maxWidth / entries.size.coerceAtLeast(1)
-            val target = itemWidth * selectedIndex
-            // Dua tepi dengan pegas berbeda menghasilkan regangan "cair" saat berpindah tab.
-            val fastEdge by animateDpAsState(
-                targetValue = target,
-                animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
-                label = "glassIndicatorFast"
-            )
-            val slowEdge by animateDpAsState(
-                targetValue = target,
-                animationSpec = spring(dampingRatio = 0.86f, stiffness = 190f),
-                label = "glassIndicatorSlow"
-            )
-            val indicatorStart = minOf(fastEdge, slowEdge)
-            val indicatorWidth = (maxOf(fastEdge, slowEdge) - indicatorStart) + itemWidth
-
-            Box(
-                modifier = Modifier
-                    .offset(x = indicatorStart)
-                    .width(indicatorWidth)
-                    .height(54.dp)
-                    .shadow(elevation = 6.dp, shape = RoundedCornerShape(24.dp), spotColor = activeGold)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0xFFF1D79F), activeGold)
-                        )
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = Color.White.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(24.dp)
-                    )
-            )
-
-            Row(
+        Box(modifier = Modifier.fillMaxWidth()) {
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp)
-                    .selectableGroup(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                entries.forEachIndexed { index, entry ->
-                    val isSelected = index == selectedIndex
-                    val contentColor by animateColorAsState(
-                        targetValue = if (isSelected) barNavy else Color.White.copy(alpha = 0.92f),
-                        label = "bottomNavContent"
-                    )
-
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(24.dp))
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.Tab,
-                                onClick = { onEntrySelected(index) }
-                            )
-                            .padding(horizontal = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        // Label teks di bawah sudah dibacakan TalkBack; ikon cukup dekoratif.
-                        Icon(
-                            imageVector = if (isSelected) entry.selectedIcon else entry.unselectedIcon,
-                            contentDescription = null,
-                            tint = contentColor,
-                            modifier = Modifier.size(24.dp)
+                    .padding(top = if (hasCenterScan) 16.dp else 0.dp)
+                    .shadow(elevation = 18.dp, shape = pillShape, ambientColor = barNavy, spotColor = barNavy)
+                    .clip(pillShape)
+                    .then(glassModifier)
+                    // Kilau kaca: pantulan cahaya lembut di separuh atas.
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.White.copy(alpha = 0.16f),
+                            0.5f to Color.White.copy(alpha = 0.02f),
+                            1f to Color.Transparent
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = entry.label,
-                            style = DeventraThemeTokens.typography.caption.copy(
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                            ),
-                            color = contentColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                    )
+                    // Tepi kaca: lebih terang di atas, memudar ke bawah.
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.06f))
+                        ),
+                        shape = pillShape
+                    )
+                    .padding(6.dp)
+            ) {
+                val itemWidth = maxWidth / totalSlots
+                val target = itemWidth * visualSelectedSlot
+                // Dua tepi dengan pegas berbeda menghasilkan regangan "cair" saat berpindah tab.
+                val fastEdge by animateDpAsState(
+                    targetValue = target,
+                    animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
+                    label = "glassIndicatorFast"
+                )
+                val slowEdge by animateDpAsState(
+                    targetValue = target,
+                    animationSpec = spring(dampingRatio = 0.86f, stiffness = 190f),
+                    label = "glassIndicatorSlow"
+                )
+                val indicatorStart = minOf(fastEdge, slowEdge)
+                val indicatorWidth = (maxOf(fastEdge, slowEdge) - indicatorStart) + itemWidth
+
+                Box(
+                    modifier = Modifier
+                        .offset(x = indicatorStart)
+                        .width(indicatorWidth)
+                        .height(54.dp)
+                        .shadow(elevation = 6.dp, shape = RoundedCornerShape(24.dp), spotColor = activeGold)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0xFFF1D79F), activeGold)
+                            )
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = Color.White.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .selectableGroup(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    entries.forEachIndexed { index, entry ->
+                        if (hasCenterScan && index == splitIndex) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .padding(bottom = 2.dp),
+                                contentAlignment = Alignment.BottomCenter
+                            ) {
+                                Text(
+                                    text = centerAction!!.label,
+                                    style = DeventraThemeTokens.typography.caption.copy(
+                                        fontSize = 10.sp,
+                                        lineHeight = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    color = Color.White.copy(alpha = 0.92f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
+                        val isSelected = index == selectedIndex
+                        val contentColor by animateColorAsState(
+                            targetValue = if (isSelected) barNavy else Color.White.copy(alpha = 0.92f),
+                            label = "bottomNavContent"
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(24.dp))
+                                .selectable(
+                                    selected = isSelected,
+                                    role = Role.Tab,
+                                    onClick = { onEntrySelected(index) }
+                                )
+                                .padding(horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            // Label teks di bawah sudah dibacakan TalkBack; ikon cukup dekoratif.
+                            Icon(
+                                imageVector = if (isSelected) entry.selectedIcon else entry.unselectedIcon,
+                                contentDescription = null,
+                                tint = contentColor,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = entry.label,
+                                style = DeventraThemeTokens.typography.caption.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                ),
+                                color = contentColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (centerAction != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .size(58.dp)
+                        .shadow(elevation = 14.dp, shape = CircleShape, ambientColor = barNavy, spotColor = activeGold)
+                        .clip(CircleShape)
+                        .background(barNavy)
+                        .border(
+                            width = 1.5.dp,
+                            color = Color.White.copy(alpha = 0.48f),
+                            shape = CircleShape
+                        )
+                        .padding(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth()
+                            .clip(CircleShape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFFF4DC9E), activeGold)
+                                )
+                            )
+                            .clickable(
+                                role = Role.Button,
+                                onClickLabel = centerAction.contentDescription,
+                                onClick = centerAction.onClick
+                            )
+                            .semantics {
+                                contentDescription = centerAction.contentDescription
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.QrCodeScanner,
+                            contentDescription = null,
+                            tint = barNavy,
+                            modifier = Modifier.size(25.dp)
                         )
                     }
                 }
@@ -240,15 +336,15 @@ enum class ParticipantNavTab(
 }
 
 /**
- * Bilah navigasi bawah untuk peran Peserta dengan 4 tab tetap:
- * Beranda, Jelajahi, Tiket, dan Profil.
+ * Bilah navigasi bawah untuk peran Peserta dengan 4 tab tetap dan tombol Scan QR registrasi di tengah.
  */
 @Composable
 fun DeventraParticipantBottomBar(
     selectedTab: ParticipantNavTab,
     onTabSelected: (ParticipantNavTab) -> Unit,
     modifier: Modifier = Modifier,
-    glassState: DeventraGlassState? = null
+    glassState: DeventraGlassState? = null,
+    onScanClick: (() -> Unit)? = null
 ) {
     val tabs = ParticipantNavTab.entries
     DeventraNavyBottomBar(
@@ -256,7 +352,14 @@ fun DeventraParticipantBottomBar(
         selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0),
         onEntrySelected = { index -> onTabSelected(tabs[index]) },
         glassState = glassState,
-        modifier = modifier
+        modifier = modifier,
+        centerAction = onScanClick?.let {
+            DeventraCenterScanAction(
+                label = "Scan",
+                contentDescription = "Pindai QR registrasi acara",
+                onClick = it
+            )
+        }
     )
 }
 
@@ -272,14 +375,15 @@ enum class OrganizerNavTab(
 }
 
 /**
- * Bilah navigasi bawah khusus peran Panitia: Ringkasan, Acara Saya, Peserta, dan Profil.
+ * Bilah navigasi bawah khusus peran Panitia dengan pintasan Scan QR presensi di tengah.
  */
 @Composable
 fun DeventraOrganizerBottomBar(
     selectedTab: OrganizerNavTab,
     onTabSelected: (OrganizerNavTab) -> Unit,
     modifier: Modifier = Modifier,
-    glassState: DeventraGlassState? = null
+    glassState: DeventraGlassState? = null,
+    onScanClick: (() -> Unit)? = null
 ) {
     val tabs = OrganizerNavTab.entries
     DeventraNavyBottomBar(
@@ -287,7 +391,14 @@ fun DeventraOrganizerBottomBar(
         selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0),
         onEntrySelected = { index -> onTabSelected(tabs[index]) },
         glassState = glassState,
-        modifier = modifier
+        modifier = modifier,
+        centerAction = onScanClick?.let {
+            DeventraCenterScanAction(
+                label = "Scan",
+                contentDescription = "Pindai QR presensi peserta",
+                onClick = it
+            )
+        }
     )
 }
 

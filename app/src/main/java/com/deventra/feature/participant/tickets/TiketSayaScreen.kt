@@ -62,7 +62,8 @@ fun TiketSayaScreen(
     onExploreEventsClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     DeventraStatusBarIconEffect(lightIcons = true)
@@ -87,7 +88,8 @@ fun TiketSayaScreen(
             DeventraParticipantBottomBar(
                 glassState = glass,
                 selectedTab = ParticipantNavTab.TIKET,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

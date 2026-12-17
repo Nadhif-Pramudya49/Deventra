@@ -71,7 +71,8 @@ fun RingkasanPanitiaScreen(
     onManageEventClick: (String) -> Unit,
     onNotificationClick: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     val organizer = uiState.organizer
@@ -94,7 +95,8 @@ fun RingkasanPanitiaScreen(
             DeventraOrganizerBottomBar(
                 glassState = glass,
                 selectedTab = OrganizerNavTab.RINGKASAN,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

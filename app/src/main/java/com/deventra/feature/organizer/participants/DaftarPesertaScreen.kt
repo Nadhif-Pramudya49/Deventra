@@ -68,7 +68,8 @@ fun DaftarPesertaScreen(
     onClearFeedback: () -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     val context = LocalContext.current
@@ -101,7 +102,8 @@ fun DaftarPesertaScreen(
             DeventraOrganizerBottomBar(
                 glassState = glass,
                 selectedTab = OrganizerNavTab.PESERTA,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

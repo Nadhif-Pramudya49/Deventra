@@ -70,7 +70,8 @@ fun AcaraSayaScreen(
     onOpenReportClick: (String) -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     DeventraStatusBarIconEffect(lightIcons = true)
@@ -93,7 +94,8 @@ fun AcaraSayaScreen(
             DeventraOrganizerBottomBar(
                 glassState = glass,
                 selectedTab = OrganizerNavTab.ACARA_SAYA,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

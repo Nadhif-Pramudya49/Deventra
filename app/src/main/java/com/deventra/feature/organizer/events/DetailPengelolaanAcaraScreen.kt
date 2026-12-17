@@ -2,6 +2,7 @@ package com.deventra.feature.organizer.events
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +24,7 @@ import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -40,6 +43,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraGoldAccentSectionHeader
@@ -47,6 +53,7 @@ import com.deventra.core.components.DeventraGoldButton
 import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraOrganizerBottomBar
+import com.deventra.core.components.DeventraQrCodeView
 import com.deventra.core.components.DeventraQuotaProgressBar
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraStatusBarIconEffect
@@ -59,6 +66,7 @@ import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.core.qr.EventRegistrationQrCodec
 
 @Composable
 fun DetailPengelolaanAcaraScreen(
@@ -71,7 +79,8 @@ fun DetailPengelolaanAcaraScreen(
     onConfirmMarkCompleted: () -> Unit,
     onBackClick: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onScanClick: (() -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     val event = uiState.event
@@ -80,6 +89,7 @@ fun DetailPengelolaanAcaraScreen(
 
     val glass = rememberDeventraGlassState()
     var showCompleteDialog by remember { mutableStateOf(false) }
+    var showRegistrationQrDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -94,7 +104,8 @@ fun DetailPengelolaanAcaraScreen(
             DeventraOrganizerBottomBar(
                 glassState = glass,
                 selectedTab = OrganizerNavTab.ACARA_SAYA,
-                onTabSelected = onBottomTabSelected
+                onTabSelected = onBottomTabSelected,
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->
@@ -268,6 +279,39 @@ fun DetailPengelolaanAcaraScreen(
                     leadingIcon = Icons.Rounded.QrCodeScanner,
                     onClick = { onOpenQrScannerClick(event.id) }
                 )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(DeventraShapes.Control)
+                        .border(
+                            width = 1.dp,
+                            color = DeventraColors.GoldMuted.copy(alpha = 0.72f),
+                            shape = DeventraShapes.Control
+                        )
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = "Tampilkan QR registrasi acara",
+                            onClick = { showRegistrationQrDialog = true }
+                        )
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.QrCode2,
+                        contentDescription = null,
+                        tint = DeventraColors.GoldMuted,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "QR Registrasi Acara",
+                        style = DeventraThemeTokens.typography.labelLg,
+                        color = Color.White
+                    )
+                }
             }
 
             if (uiState.canMarkCompleted) {
@@ -352,6 +396,71 @@ fun DetailPengelolaanAcaraScreen(
                     }
                 ) {
                     Text("Ya, Tandai Selesai", color = DeventraColors.Primary)
+                }
+            }
+        )
+    }
+
+    if (showRegistrationQrDialog) {
+        AlertDialog(
+            onDismissRequest = { showRegistrationQrDialog = false },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            title = {
+                Text(
+                    text = "QR Registrasi Acara",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.NavyDeep
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = event.title,
+                        style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                        color = DeventraColors.NavyDeep,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "${event.dateTime} • ${event.location}",
+                        style = DeventraThemeTokens.typography.caption,
+                        color = DeventraColors.OnSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    DeventraQrCodeView(
+                        payload = EventRegistrationQrCodec.encodeEventId(event.id),
+                        size = 212.dp
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(DeventraShapes.Medium)
+                            .background(DeventraColors.SurfaceContainerLow)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "Kode: ${event.id}",
+                            style = DeventraThemeTokens.typography.labelMd,
+                            color = DeventraColors.NavyDeep
+                        )
+                    }
+                    Text(
+                        text = "Peserta dapat memindai QR ini melalui tombol Scan di bilah bawah untuk langsung membuka halaman pendaftaran.",
+                        style = DeventraThemeTokens.typography.caption,
+                        color = DeventraColors.OnSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showRegistrationQrDialog = false }) {
+                    Text(
+                        text = "Tutup",
+                        color = DeventraColors.NavyDeep,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         )
