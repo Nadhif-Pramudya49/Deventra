@@ -262,7 +262,7 @@ fun PusatNotifikasiScreenPreview() {
                     NotificationItem(
                         id = "1",
                         recipientId = "pratinjau",
-                        title = "Pengingat Acara Besok",
+                        title = "Pengingat Acara Hari Ini",
                         message = "Seminar Nasional dimulai pukul 08:30 WIB.",
                         timeAgo = "15 menit lalu",
                         category = "Jadwal Acara",

@@ -81,6 +81,9 @@ class AuthViewModelTest {
         val viewModel = AuthViewModel()
         viewModel.onRegisterNameChange("Budi Santoso")
         viewModel.onRegisterNimChange("22523015")
+        viewModel.onRegisterFacultyChange("Fakultas Hukum")
+        viewModel.onRegisterStudyProgramChange("Hukum")
+        viewModel.onRegisterPhoneChange("0856-1234-5678")
         viewModel.onRegisterEmailChange("22523015@students.uii.ac.id")
         viewModel.onRegisterPasswordChange("rahasia123")
         viewModel.onRegisterConfirmPasswordChange("beda12345")
@@ -95,8 +98,52 @@ class AuthViewModelTest {
             registered = true
             assertEquals("Budi Santoso", account.name)
             assertEquals(UserRole.PESERTA, role)
+            // Profil hanya berisi yang diisi saat daftar, bukan nilai contoh.
+            assertEquals("Fakultas Hukum", account.faculty)
+            assertEquals("Hukum", account.studyProgram)
+            assertEquals("0856-1234-5678", account.phoneNumber)
+            assertEquals("", account.bio)
         }
         assertEquals(true, registered)
+    }
+
+    @Test
+    fun register_requiresFacultyStudyProgramAndPhone() {
+        val viewModel = AuthViewModel()
+        viewModel.onRegisterNameChange("Budi Santoso")
+        viewModel.onRegisterNimChange("22523016")
+        viewModel.onRegisterEmailChange("22523016@students.uii.ac.id")
+        viewModel.onRegisterPasswordChange("rahasia123")
+        viewModel.onRegisterConfirmPasswordChange("rahasia123")
+
+        var registered = false
+        viewModel.submitRegister { _, _ -> registered = true }
+        assertEquals(false, registered)
+        assertNotNull(viewModel.registerState.value.facultyError)
+        assertNotNull(viewModel.registerState.value.phoneError)
+
+        viewModel.onRegisterFacultyChange("Fakultas Teknologi Industri")
+        viewModel.onRegisterPhoneChange("12345")
+        viewModel.submitRegister { _, _ -> registered = true }
+        assertEquals(false, registered)
+        assertNotNull(viewModel.registerState.value.studyProgramError)
+        assertNotNull(viewModel.registerState.value.phoneError)
+
+        viewModel.onRegisterStudyProgramChange("Informatika")
+        viewModel.onRegisterPhoneChange("+62 812 3456 7890")
+        viewModel.submitRegister { _, _ -> registered = true }
+        assertEquals(true, registered)
+    }
+
+    @Test
+    fun register_changingFacultyClearsStudyProgram() {
+        val viewModel = AuthViewModel()
+        viewModel.onRegisterFacultyChange("Fakultas Teknologi Industri")
+        viewModel.onRegisterStudyProgramChange("Informatika")
+
+        viewModel.onRegisterFacultyChange("Fakultas Hukum")
+
+        assertEquals("", viewModel.registerState.value.studyProgram)
     }
 
     @Test

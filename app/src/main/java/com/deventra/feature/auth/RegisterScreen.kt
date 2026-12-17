@@ -20,10 +20,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -37,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraPrimaryButton
+import com.deventra.core.components.DeventraSelectField
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraStatusBarProtection
 import com.deventra.core.components.DeventraTextField
@@ -44,6 +48,7 @@ import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraTheme
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.data.model.UiiFaculties
 
 /**
  * Layar Daftar Akun Baru selaras Institutional Premium Navy & Gold.
@@ -53,6 +58,9 @@ fun RegisterScreen(
     uiState: RegisterUiState,
     onNameChange: (String) -> Unit,
     onNimChange: (String) -> Unit,
+    onFacultyChange: (String) -> Unit,
+    onStudyProgramChange: (String) -> Unit,
+    onPhoneChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
@@ -120,6 +128,39 @@ fun RegisterScreen(
                         leadingIcon = Icons.Rounded.Badge,
                         errorMessage = uiState.nimError,
                         keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    )
+
+                    DeventraSelectField(
+                        value = uiState.faculty,
+                        options = UiiFaculties.faculties,
+                        onSelected = onFacultyChange,
+                        label = "Fakultas",
+                        placeholder = "Pilih fakultas",
+                        leadingIcon = Icons.Rounded.AccountBalance,
+                        errorMessage = uiState.facultyError
+                    )
+
+                    DeventraSelectField(
+                        value = uiState.studyProgram,
+                        options = UiiFaculties.programsOf(uiState.faculty),
+                        onSelected = onStudyProgramChange,
+                        label = "Program Studi",
+                        placeholder = "Pilih program studi",
+                        leadingIcon = Icons.Rounded.School,
+                        errorMessage = uiState.studyProgramError,
+                        enabled = uiState.faculty.isNotBlank(),
+                        disabledHint = "Pilih fakultas terlebih dahulu."
+                    )
+
+                    DeventraTextField(
+                        value = uiState.phoneNumber,
+                        onValueChange = onPhoneChange,
+                        label = "Nomor HP",
+                        placeholder = "Contoh: 0812-3456-7890",
+                        leadingIcon = Icons.Rounded.Phone,
+                        errorMessage = uiState.phoneError,
+                        keyboardType = KeyboardType.Phone,
                         imeAction = ImeAction.Next
                     )
 
@@ -236,6 +277,9 @@ fun RegisterScreenPreview() {
             uiState = RegisterUiState(),
             onNameChange = {},
             onNimChange = {},
+            onFacultyChange = {},
+            onStudyProgramChange = {},
+            onPhoneChange = {},
             onEmailChange = {},
             onPasswordChange = {},
             onConfirmPasswordChange = {},

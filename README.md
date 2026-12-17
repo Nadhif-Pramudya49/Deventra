@@ -7,7 +7,7 @@
 ![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20Material%203-4285F4?logo=jetpackcompose&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Repository-17365D)
-![Tests](https://img.shields.io/badge/Unit%20Tests-40%2F40%20Passing-27845A)
+![Tests](https://img.shields.io/badge/Unit%20Tests-219%2F219%20Passing-27845A)
 
 ---
 
@@ -58,44 +58,6 @@ Pengelolaan dan partisipasi kegiatan kampus secara konvensional masih menghadapi
 - **Moderasi Acara & Data Acara Mobile:** Persetujuan publikasi acara (langsung tersinkron ke katalog Peserta & Panitia), penolakan dengan catatan revisi, serta manajemen data acara berformat kartu vertikal mobile.
 - **Manajemen Pengguna & Kategori Acara:** Pencarian pengguna (nama/NIM/email), pengelolaan status aktif/nonaktif & izin panitia, serta CRUD kategori acara.
 - **Laporan, Analitik & Log Audit:** Grafik tren publikasi & pendaftaran, kategori terpopuler, serta log audit lengkap dengan waktu dan identitas administrator pelaku.
-
----
-
-## Contoh Hasil Render Aplikasi
-
-Seluruh tangkapan layar di bawah ini merupakan **hasil render aktual aplikasi Android Deventra** pada emulator Android API 37 (`1080 × 2400`).
-
-### Autentikasi & Identitas Merek
-
-| Splash Screen | Halaman Masuk (Login) |
-| :---: | :---: |
-| <img src="docs/renders/auth_splash.png" width="220" alt="Splash Screen Deventra" /> | <img src="docs/renders/auth_login.png" width="220" alt="Login Deventra" /> |
-
-### Mode Peserta
-
-| Beranda Peserta | Jelajahi Acara | Detail Acara |
-| :---: | :---: | :---: |
-| <img src="docs/renders/peserta_beranda.png" width="220" alt="Beranda Peserta" /> | <img src="docs/renders/peserta_jelajahi.png" width="220" alt="Jelajahi Acara" /> | <img src="docs/renders/peserta_detail_acara.png" width="220" alt="Detail Acara" /> |
-
-| Tiket Digital QR | Sertifikat Saya | Profil & Gerbang Mode Panitia |
-| :---: | :---: | :---: |
-| <img src="docs/renders/peserta_tiket_qr.png" width="220" alt="Tiket Digital QR" /> | <img src="docs/renders/peserta_sertifikat.png" width="220" alt="Sertifikat Saya" /> | <img src="docs/renders/peserta_profil.png" width="220" alt="Profil Peserta" /> |
-
-### Mode Panitia
-
-| Ringkasan Panitia | Acara Saya | Pemindai QR Presensi | Laporan Kehadiran |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/renders/panitia_dashboard.png" width="200" alt="Ringkasan Panitia" /> | <img src="docs/renders/panitia_acara_saya.png" width="200" alt="Acara Saya" /> | <img src="docs/renders/panitia_qr_scanner.png" width="200" alt="Pemindai QR" /> | <img src="docs/renders/panitia_laporan_kehadiran.png" width="200" alt="Laporan Kehadiran" /> |
-
-### Mode Admin
-
-| Ringkasan Admin | Verifikasi Panitia | Moderasi Acara |
-| :---: | :---: | :---: |
-| <img src="docs/renders/admin_dashboard.png" width="220" alt="Ringkasan Admin" /> | <img src="docs/renders/admin_verifikasi_panitia.png" width="220" alt="Verifikasi Panitia" /> | <img src="docs/renders/admin_moderasi_acara.png" width="220" alt="Moderasi Acara" /> |
-
-| Manajemen Data Acara | Manajemen Pengguna | Laporan, Analitik & Audit |
-| :---: | :---: | :---: |
-| <img src="docs/renders/admin_data_acara.png" width="220" alt="Data Acara Mobile" /> | <img src="docs/renders/admin_manajemen_pengguna.png" width="220" alt="Manajemen Pengguna" /> | <img src="docs/renders/admin_laporan_analitik.png" width="220" alt="Laporan dan Analitik" /> |
 
 ---
 
@@ -178,31 +140,19 @@ Untuk kebutuhan demonstrasi akademik, tekan tombol **Peserta**, **Panitia**, ata
 
 ---
 
-## Menyiapkan Supabase (Tim)
+## Data Online (Supabase)
 
-Tanpa langkah ini aplikasi tetap berjalan di **mode lokal** (data hanya di memori HP, hilang saat aplikasi ditutup). Dengan Supabase, semua perubahan tersimpan online sehingga bisa dilihat dari akun lain, termasuk saat logout lalu masuk dengan akun lain di HP yang sama.
+Aplikasi sudah terhubung ke proyek Supabase tim (Auth + Postgres). Seluruh data aplikasi tersimpan di 14 tabel: `profiles`, `event_categories`, `events`, `tickets`, `attendance_records`, `certificates`, `activity_history`, `organizer_activities`, `notifications`, `notification_prefs`, `privacy_prefs`, `verification_requests`, `verification_applications`, dan `admin_audit_logs`. Perubahan seperti pembatalan pendaftaran memperbarui baris yang sudah ada (mis. kolom `status` tiket menjadi `DIBATALKAN`), bukan menambah baris baru.
 
-1. **Buat proyek:** daftar di [supabase.com](https://supabase.com), buat proyek baru dengan region **Southeast Asia (Singapore)**.
-2. **Buat tabel & akun demo:** buka **SQL Editor → New query**, tempel seluruh isi [`supabase/schema.sql`](supabase/schema.sql), lalu **Run**. File ini aman dijalankan ulang dan membuat ke-14 tabel, aturan akses (RLS), fungsi Reset Data Demo, serta akun demo pada tabel di atas.
-3. **Matikan konfirmasi email:** **Authentication → Sign In / Providers → Email**, matikan **Confirm email** agar akun yang didaftarkan saat demo bisa langsung masuk.
-4. **Salin kunci ke `local.properties`** (file ini tidak di-commit). Ambil dari **Project Settings → API**:
-   ```properties
-   SUPABASE_URL=https://xxxxxxxx.supabase.co
-   SUPABASE_ANON_KEY=kunci-anon-atau-publishable
-   ```
-   > ⚠️ Pakai hanya kunci **anon / publishable**. Jangan pernah memakai kunci **service_role / secret** di aplikasi.
-5. **Build ulang** aplikasi. Saat login pertama, data awal demo diunggah otomatis ke Supabase.
-
-**Saat demo:**
-- Proyek Supabase gratis tertidur setelah lama tidak dipakai: buka dashboard proyek beberapa menit sebelum demo untuk membangunkannya.
-- H-1 demo, masuk sebagai **Admin → Profil → Reset Data Demo** agar data kembali ke kondisi awal (akun yang didaftarkan saat latihan ikut dihapus; akun demo tetap ada).
-- Bila server tidak terjangkau, halaman Masuk menampilkan **Mode lokal** dengan tombol **Coba lagi**. Saat online, pil kecil di atas layar menunjukkan status *Menyimpan… / Tersimpan / Offline — akan dikirim ulang*.
+- **Kunci koneksi:** isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` (kunci anon/publishable, minta ke tim) di `local.properties`, lalu build ulang. File ini tidak di-commit. Tanpa kunci, aplikasi berjalan di **mode lokal** (data hanya di memori HP).
+- **Data demo:** seluruh tanggal data awal tidak melewati hari ini; acara aktif dijadwalkan hari ini. Masuk sebagai **Admin → Profil → Reset Data Demo** untuk mengembalikan data ke kondisi awal (akun yang didaftarkan saat latihan ikut dihapus; akun demo tetap ada).
+- **Status sinkron:** bila server tidak terjangkau, halaman Masuk menampilkan **Mode lokal** dengan tombol **Coba lagi**. Saat online, pil kecil di atas layar menunjukkan *Menyimpan… / Tersimpan / Offline — akan dikirim ulang*.
 
 ---
 
 ## Status Pengujian
 
-- **Unit Test:** `215/215` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`) dan pemakaian beberapa HP sekaligus (`MultiDeviceIdsTest`, `CheckInRefreshTest`), serta penyelesaian acara (`EventCompletionTest`).
+- **Unit Test:** `219/219` lulus (`0 failed`, `0 skipped`) mencakup `RoleAccessManagerTest`, `AuthViewModelTest`, `BerandaViewModelTest`, `ProfilAndSharedViewModelTest`, `ParticipantStage3Test`, `TechnicalAuditTest`, `OrganizerStage4Test`, `AdminStage5Test`, serta sinkronisasi Supabase (`SyncEngineTest`, `OnlineSessionTest`, `SchemaContractTest`, `DemoDataResetTest`) dan pemakaian beberapa HP sekaligus (`MultiDeviceIdsTest`, `CheckInRefreshTest`), penyelesaian acara (`EventCompletionTest`), serta kesegaran tanggal data demo (`DemoDataFreshnessTest`).
 - **Verifikasi Emulator:** Diuji pada Android Emulator API 37 (`Medium_Phone_API_37.0`) meliputi alur Peserta, Panitia, Admin, validasi QR Code, ekspor PDF sertifikat, serta sinkronisasi data lintas peran.
 
 ---

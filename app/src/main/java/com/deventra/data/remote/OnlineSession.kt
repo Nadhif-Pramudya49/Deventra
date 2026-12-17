@@ -47,14 +47,29 @@ class OnlineSession(
         }
     }
 
-    suspend fun register(name: String, nim: String, email: String, password: String): AuthResult = lock.withLock {
+    suspend fun register(
+        name: String,
+        nim: String,
+        email: String,
+        password: String,
+        faculty: String,
+        studyProgram: String,
+        phoneNumber: String
+    ): AuthResult = lock.withLock {
         val normalized = email.trim().lowercase()
         guarded {
             val signUp = auth.signUp(normalized, password)
             if (signUp is RemoteAuthResult.Failure) return@guarded signUpError(signUp.message)
             // Muat data dulu agar profil baru ikut tersinkron (tabel tanpa data awal tidak dikirim).
             loadServerDataOrSignOut()?.let { return@guarded it }
-            val account = newParticipant(name = name.trim(), nim = nim.trim(), email = normalized)
+            val account = newParticipant(
+                name = name.trim(),
+                nim = nim.trim(),
+                email = normalized,
+                faculty = faculty.trim(),
+                studyProgram = studyProgram.trim(),
+                phoneNumber = phoneNumber.trim()
+            )
             LocalSessionRepository.activateRemoteAccount(account)
             AuthResult.Success(account)
         }
@@ -173,13 +188,23 @@ class OnlineSession(
             AuthResult.Error(MSG_NETWORK)
         }
 
-    private fun newParticipant(name: String, nim: String, email: String): UserAccount {
+    /** Fakultas, prodi, dan nomor HP hanya dari isian pemilik akun; kosong bila belum diisi. */
+    private fun newParticipant(
+        name: String,
+        nim: String,
+        email: String,
+        faculty: String = "",
+        studyProgram: String = "",
+        phoneNumber: String = ""
+    ): UserAccount {
         val account = UserAccount(
             id = "usr-" + UUID.randomUUID().toString().take(8),
             name = name,
             nim = nim,
             email = email,
-            faculty = "Fakultas Teknologi Industri",
+            faculty = faculty,
+            studyProgram = studyProgram,
+            phoneNumber = phoneNumber,
             role = UserRole.PESERTA,
             organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN,
             avatarUrl = LocalSessionRepository.AVATAR_STITCH_URL,

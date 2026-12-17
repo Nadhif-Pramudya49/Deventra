@@ -7,6 +7,7 @@ import com.deventra.feature.shared.NotifikasiViewModel
 import com.deventra.feature.shared.SettingsViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -29,6 +30,25 @@ class ProfilAndSharedViewModelTest {
 
         assertTrue(profilVm.editState.value.isSaved)
         assertEquals("Ahmad Fauzan, S.Kom.", LocalSessionRepository.currentUser.value?.name)
+    }
+
+    @Test
+    fun editProfile_changesFacultyAndStudyProgramTogether() {
+        val profilVm = ProfilViewModel()
+        profilVm.prepareEditProfile()
+        assertEquals("Informatika", profilVm.editState.value.studyProgram)
+
+        profilVm.onEditFacultyChange("Fakultas Teknik Sipil dan Perencanaan")
+        profilVm.saveProfile()
+        assertFalse(profilVm.editState.value.isSaved)
+        assertNotNull(profilVm.editState.value.studyProgramError)
+
+        profilVm.onEditStudyProgramChange("Arsitektur")
+        profilVm.saveProfile()
+        assertTrue(profilVm.editState.value.isSaved)
+        val user = LocalSessionRepository.currentUser.value!!
+        assertEquals("Fakultas Teknik Sipil dan Perencanaan", user.faculty)
+        assertEquals("Arsitektur", user.studyProgram)
     }
 
     @Test

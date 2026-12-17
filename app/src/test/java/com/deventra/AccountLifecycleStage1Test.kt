@@ -101,7 +101,8 @@ class AccountLifecycleStage1Test {
     fun certificateIsNotIssuedWhenTicketOwnerAccountDoesNotExist() {
         val newcomer = (
             LocalSessionRepository.register(
-                "Budi Santoso", "22523015", "22523015@students.uii.ac.id", "rahasia123"
+                "Budi Santoso", "22523015", "22523015@students.uii.ac.id", "rahasia123",
+                "Fakultas Teknologi Industri", "Informatika", "081234567890"
             ) as AuthResult.Success
             ).account
         val ticket = (

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,6 +41,7 @@ import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraMultilineTextField
 import com.deventra.core.components.DeventraNavyTopBar
 import com.deventra.core.components.DeventraPrimaryButton
+import com.deventra.core.components.DeventraSelectField
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
@@ -55,6 +57,7 @@ fun EditProfilScreen(
     uiState: EditProfilUiState,
     onNameChange: (String) -> Unit,
     onFacultyChange: (String) -> Unit,
+    onStudyProgramChange: (String) -> Unit,
     onPhoneChange: (String) -> Unit,
     onBioChange: (String) -> Unit,
     onSaveClick: () -> Unit,
@@ -148,20 +151,34 @@ fun EditProfilScreen(
                     imeAction = ImeAction.Next
                 )
 
-                DeventraTextField(
+                DeventraSelectField(
                     value = uiState.faculty,
-                    onValueChange = onFacultyChange,
-                    label = "Fakultas / Program Studi",
-                    placeholder = "Contoh: Fakultas Teknologi Industri",
+                    options = uiState.facultyOptions,
+                    onSelected = onFacultyChange,
+                    label = "Fakultas",
+                    placeholder = "Pilih fakultas",
                     leadingIcon = Icons.Rounded.AccountBalance,
-                    errorMessage = uiState.facultyError,
-                    imeAction = ImeAction.Next
+                    errorMessage = uiState.facultyError
                 )
+
+                if (uiState.studyProgramOptions.isNotEmpty() || uiState.faculty.isBlank()) {
+                    DeventraSelectField(
+                        value = uiState.studyProgram,
+                        options = uiState.studyProgramOptions,
+                        onSelected = onStudyProgramChange,
+                        label = "Program Studi",
+                        placeholder = "Pilih program studi",
+                        leadingIcon = Icons.Rounded.School,
+                        errorMessage = uiState.studyProgramError,
+                        enabled = uiState.faculty.isNotBlank(),
+                        disabledHint = "Pilih fakultas terlebih dahulu."
+                    )
+                }
 
                 DeventraTextField(
                     value = uiState.phoneNumber,
                     onValueChange = onPhoneChange,
-                    label = "Nomor Telepon",
+                    label = "Nomor HP",
                     placeholder = "0812-xxxx-xxxx",
                     leadingIcon = Icons.Rounded.Phone,
                     errorMessage = uiState.phoneError,
@@ -220,6 +237,7 @@ fun EditProfilScreenPreview() {
             uiState = EditProfilUiState(
                 fullName = "Ahmad Fauzan",
                 faculty = "Fakultas Teknologi Industri",
+                studyProgram = "Informatika",
                 phoneNumber = "0812-3456-7890",
                 bio = "Mahasiswa Informatika UII",
                 nim = "21523001",
@@ -227,6 +245,7 @@ fun EditProfilScreenPreview() {
             ),
             onNameChange = {},
             onFacultyChange = {},
+            onStudyProgramChange = {},
             onPhoneChange = {},
             onBioChange = {},
             onSaveClick = {},

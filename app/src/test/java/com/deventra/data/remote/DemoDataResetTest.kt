@@ -27,7 +27,7 @@ class DemoDataResetTest {
 
     @Test
     fun `mode lokal mengembalikan data awal dan admin tetap masuk`() = runTest {
-        LocalSessionRepository.register("Akun Demo", "24523001", "24523001@students.uii.ac.id", "rahasia123")
+        LocalSessionRepository.register("Akun Demo", "24523001", "24523001@students.uii.ac.id", "rahasia123", "Fakultas Teknologi Industri", "Informatika", "081234567890")
         LocalSessionRepository.login("admin@uii.ac.id", "admin123")
         val seedCategoryCount = LocalAdminRepository.categories.value.size
         LocalAdminRepository.replaceCategories(LocalAdminRepository.categories.value.drop(1))

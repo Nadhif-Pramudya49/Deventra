@@ -7,7 +7,9 @@ import com.deventra.core.auth.RoleAccessManager
 import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.OrganizerVerificationRequest
 import com.deventra.data.model.OrganizerVerificationStatus
+import com.deventra.data.model.UiiFaculties
 import com.deventra.data.model.UserAccount
+import com.deventra.data.model.phoneNumberError
 import com.deventra.data.model.unreadCountFor
 import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.repository.LocalSessionRepository
@@ -35,6 +37,7 @@ data class ProfilUiState(
 data class EditProfilUiState(
     val fullName: String = "",
     val faculty: String = "",
+    val studyProgram: String = "",
     val phoneNumber: String = "",
     val bio: String = "",
     val nim: String = "",
@@ -43,9 +46,21 @@ data class EditProfilUiState(
     val localAvatarRes: Int = R.drawable.avatar_ahmad_fauzan,
     val nameError: String? = null,
     val facultyError: String? = null,
+    val studyProgramError: String? = null,
     val phoneError: String? = null,
     val isSaved: Boolean = false
-)
+) {
+    /** Daftar fakultas UII; fakultas lama di luar daftar (mis. unit Admin) tetap bisa dipertahankan. */
+    val facultyOptions: List<String>
+        get() = if (faculty.isBlank() || faculty in UiiFaculties.faculties) {
+            UiiFaculties.faculties
+        } else {
+            listOf(faculty) + UiiFaculties.faculties
+        }
+
+    val studyProgramOptions: List<String>
+        get() = UiiFaculties.programsOf(faculty)
+}
 
 data class OrganizerVerificationUiState(
     val organizationName: String = "",
@@ -108,7 +123,8 @@ class ProfilViewModel : ViewModel() {
         val user = _profilState.value.user
         _editState.value = EditProfilUiState(
             fullName = user.name,
-            faculty = user.faculty,
+            faculty = user.faculty.takeUnless { it == "-" }.orEmpty(),
+            studyProgram = user.studyProgram,
             phoneNumber = user.phoneNumber,
             bio = user.bio,
             nim = user.nim,
@@ -123,8 +139,22 @@ class ProfilViewModel : ViewModel() {
         _editState.update { it.copy(fullName = value, nameError = null, isSaved = false) }
     }
 
+    /** Ganti fakultas mengosongkan prodi, karena daftar prodinya ikut berganti. */
     fun onEditFacultyChange(value: String) {
-        _editState.update { it.copy(faculty = value, facultyError = null, isSaved = false) }
+        _editState.update {
+            if (it.faculty == value) return@update it
+            it.copy(
+                faculty = value,
+                studyProgram = "",
+                facultyError = null,
+                studyProgramError = null,
+                isSaved = false
+            )
+        }
+    }
+
+    fun onEditStudyProgramChange(value: String) {
+        _editState.update { it.copy(studyProgram = value, studyProgramError = null, isSaved = false) }
     }
 
     fun onEditPhoneChange(value: String) {
@@ -139,17 +169,27 @@ class ProfilViewModel : ViewModel() {
         val current = _editState.value
         val name = current.fullName.trim()
         val faculty = current.faculty.trim()
+        val studyProgram = current.studyProgram.trim()
         val phone = current.phoneNumber.trim()
 
         val nameError = if (name.length < 3) "Nama lengkap minimal 3 karakter." else null
-        val facultyError = if (faculty.isBlank()) "Fakultas / Program Studi wajib diisi." else null
-        val phoneError = if (phone.length < 9) "Nomor telepon tidak valid." else null
+        val facultyError = if (faculty.isBlank()) "Pilih fakultas." else null
+        // Prodi wajib untuk fakultas UII; unit di luar daftar (mis. Direktorat untuk Admin) tidak punya prodi.
+        val studyProgramError = if (
+            faculty in UiiFaculties.faculties && !UiiFaculties.isValidPair(faculty, studyProgram)
+        ) {
+            "Pilih program studi."
+        } else {
+            null
+        }
+        val phoneError = phoneNumberError(phone)
 
-        if (nameError != null || facultyError != null || phoneError != null) {
+        if (listOf(nameError, facultyError, studyProgramError, phoneError).any { it != null }) {
             _editState.update {
                 it.copy(
                     nameError = nameError,
                     facultyError = facultyError,
+                    studyProgramError = studyProgramError,
                     phoneError = phoneError,
                     isSaved = false
                 )
@@ -160,6 +200,7 @@ class ProfilViewModel : ViewModel() {
         LocalSessionRepository.updateProfile(
             name = name,
             faculty = faculty,
+            studyProgram = if (faculty in UiiFaculties.faculties) studyProgram else "",
             phoneNumber = phone,
             bio = current.bio.trim()
         )

@@ -32,8 +32,10 @@ data class UserAccount(
     val role: UserRole,
     val organizerStatus: OrganizerVerificationStatus,
     val organizationName: String? = null,
-    val phoneNumber: String = "0812-3456-7890",
-    val bio: String = "Mahasiswa Informatika UII yang aktif dalam kegiatan teknologi dan inovasi kampus.",
+    // Kosong sampai diisi pemilik akun: tidak ada nilai contoh yang tiba-tiba muncul di profil.
+    val phoneNumber: String = "",
+    val bio: String = "",
+    val studyProgram: String = "",
     val avatarUrl: String? = null,
     @Serializable(with = AvatarImageSerializer::class)
     @param:DrawableRes val localAvatarRes: Int = 0,

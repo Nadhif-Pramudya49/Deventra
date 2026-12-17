@@ -161,7 +161,7 @@ class OnlineSessionTest {
     @Test
     fun `daftar akun baru menyimpan profil peserta di server`() = runTest {
         val session = newSession()
-        val result = session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123")
+        val result = session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123", "Fakultas Teknologi Industri", "Informatika", "081234567890")
 
         assertTrue(result.toString(), result is AuthResult.Success)
         val account = (result as AuthResult.Success).account
@@ -175,7 +175,7 @@ class OnlineSessionTest {
 
     @Test
     fun `daftar dengan email yang sudah ada memakai pesan mode lokal`() = runTest {
-        val result = newSession().register("Siapa", "21523001", peserta, "apapun123")
+        val result = newSession().register("Siapa", "21523001", peserta, "apapun123", "Fakultas Teknologi Industri", "Informatika", "081234567890")
         assertEquals(AuthResult.Error("Email UII tersebut sudah terdaftar. Silakan masuk."), result)
     }
 
@@ -237,7 +237,7 @@ class OnlineSessionTest {
 
     @Test
     fun `daftar online memakai avatar yang sama dengan mode lokal`() = runTest {
-        val result = newSession().register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123")
+        val result = newSession().register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123", "Fakultas Teknologi Industri", "Informatika", "081234567890")
         assertEquals(LocalSessionRepository.AVATAR_STITCH_URL, (result as AuthResult.Success).account.avatarUrl)
     }
 
@@ -247,12 +247,12 @@ class OnlineSessionTest {
         auth.signUpRejection = "Password should be at least 12 characters. weak_password"
         assertEquals(
             AuthResult.Error(OnlineSession.MSG_WEAK_PASSWORD),
-            session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123")
+            session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123", "Fakultas Teknologi Industri", "Informatika", "081234567890")
         )
         auth.signUpRejection = "over_email_send_rate_limit Too many requests"
         assertEquals(
             AuthResult.Error(OnlineSession.MSG_RATE_LIMITED),
-            session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123")
+            session.register("Budi Santoso", "24523099", "24523099@students.uii.ac.id", "rahasia123", "Fakultas Teknologi Industri", "Informatika", "081234567890")
         )
     }
 

@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.deventra.core.auth.DemoLoginAccount
 import com.deventra.core.auth.RoleAccessManager
+import com.deventra.data.model.UiiFaculties
 import com.deventra.data.model.UserAccount
+import com.deventra.data.model.phoneNumberError
 import com.deventra.data.model.UserRole
 import com.deventra.data.repository.AuthResult
 import com.deventra.data.remote.DeventraBackend
@@ -32,11 +34,17 @@ data class LoginUiState(
 data class RegisterUiState(
     val fullName: String = "",
     val nim: String = "",
+    val faculty: String = "",
+    val studyProgram: String = "",
+    val phoneNumber: String = "",
     val email: String = "",
     val password: String = "",
     val confirmPassword: String = "",
     val nameError: String? = null,
     val nimError: String? = null,
+    val facultyError: String? = null,
+    val studyProgramError: String? = null,
+    val phoneError: String? = null,
     val emailError: String? = null,
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
@@ -159,6 +167,28 @@ class AuthViewModel : ViewModel() {
         _registerState.update { it.copy(nim = value, nimError = null, generalError = null) }
     }
 
+    /** Ganti fakultas mengosongkan prodi, karena daftar prodinya ikut berganti. */
+    fun onRegisterFacultyChange(value: String) {
+        _registerState.update {
+            if (it.faculty == value) return@update it
+            it.copy(
+                faculty = value,
+                studyProgram = "",
+                facultyError = null,
+                studyProgramError = null,
+                generalError = null
+            )
+        }
+    }
+
+    fun onRegisterStudyProgramChange(value: String) {
+        _registerState.update { it.copy(studyProgram = value, studyProgramError = null, generalError = null) }
+    }
+
+    fun onRegisterPhoneChange(value: String) {
+        _registerState.update { it.copy(phoneNumber = value, phoneError = null, generalError = null) }
+    }
+
     fun onRegisterEmailChange(value: String) {
         _registerState.update { it.copy(email = value, emailError = null, generalError = null) }
     }
@@ -177,6 +207,9 @@ class AuthViewModel : ViewModel() {
         val current = _registerState.value
         val name = current.fullName.trim()
         val nim = current.nim.trim()
+        val faculty = current.faculty
+        val studyProgram = current.studyProgram
+        val phone = current.phoneNumber.trim()
         val email = current.email.trim()
         val password = current.password
         val confirm = current.confirmPassword
@@ -191,6 +224,13 @@ class AuthViewModel : ViewModel() {
             !nim.all { it.isDigit() } || nim.length !in 8..12 -> "NIM harus terdiri dari 8–12 digit angka."
             else -> null
         }
+        val facultyError = if (faculty !in UiiFaculties.faculties) "Pilih fakultas." else null
+        val studyProgramError = when {
+            facultyError != null -> null
+            !UiiFaculties.isValidPair(faculty, studyProgram) -> "Pilih program studi."
+            else -> null
+        }
+        val phoneError = phoneNumberError(phone)
         val emailError = validateUiiEmail(email)
         val passwordError = when {
             password.isBlank() -> "Kata sandi wajib diisi."
@@ -203,11 +243,17 @@ class AuthViewModel : ViewModel() {
             else -> null
         }
 
-        if (listOf(nameError, nimError, emailError, passwordError, confirmError).any { it != null }) {
+        val errors = listOf(
+            nameError, nimError, facultyError, studyProgramError, phoneError, emailError, passwordError, confirmError
+        )
+        if (errors.any { it != null }) {
             _registerState.update {
                 it.copy(
                     nameError = nameError,
                     nimError = nimError,
+                    facultyError = facultyError,
+                    studyProgramError = studyProgramError,
+                    phoneError = phoneError,
                     emailError = emailError,
                     passwordError = passwordError,
                     confirmPasswordError = confirmError,
@@ -222,14 +268,17 @@ class AuthViewModel : ViewModel() {
             if (current.isLoading) return
             _registerState.update { it.copy(isLoading = true, generalError = null) }
             viewModelScope.launch {
-                val result = online.register(name, nim, email, password)
+                val result = online.register(name, nim, email, password, faculty, studyProgram, phone)
                 _registerState.update { it.copy(isLoading = false) }
                 handleRegisterResult(result, onRegistered)
             }
             return
         }
 
-        handleRegisterResult(LocalSessionRepository.register(name, nim, email, password), onRegistered)
+        handleRegisterResult(
+            LocalSessionRepository.register(name, nim, email, password, faculty, studyProgram, phone),
+            onRegistered
+        )
     }
 
     private fun handleRegisterResult(result: AuthResult, onRegistered: (UserAccount, UserRole) -> Unit) {

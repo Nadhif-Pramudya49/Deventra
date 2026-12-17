@@ -28,9 +28,23 @@ interface SessionRepository {
     val verificationRequests: StateFlow<Map<String, OrganizerVerificationRequest>>
 
     fun login(email: String, password: String): AuthResult
-    fun register(name: String, nim: String, email: String, password: String): AuthResult
+    fun register(
+        name: String,
+        nim: String,
+        email: String,
+        password: String,
+        faculty: String,
+        studyProgram: String,
+        phoneNumber: String
+    ): AuthResult
     fun requestPasswordReset(email: String): Boolean
-    fun updateProfile(name: String, faculty: String, phoneNumber: String, bio: String): UserAccount?
+    fun updateProfile(
+        name: String,
+        faculty: String,
+        studyProgram: String,
+        phoneNumber: String,
+        bio: String
+    ): UserAccount?
     fun changePassword(oldPassword: String, newPassword: String): AuthResult
     fun submitOrganizerVerification(
         organizationName: String,

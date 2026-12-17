@@ -4,6 +4,7 @@ import com.deventra.core.auth.DemoAccounts
 import com.deventra.core.components.DeventraQrMatrixGenerator
 import com.deventra.data.model.AttendanceStatus
 import com.deventra.data.model.EventCategory
+import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.TicketStatus
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
@@ -51,8 +52,9 @@ class ParticipantStage3Test {
         assertTrue(vm.uiState.value.events.any { it.id == "evt-explore-01" })
 
         vm.onDateFilterSelected("Hari Ini")
-        // Kompetisi ada di Minggu Ini/Bulan Ini sehingga kosong ketika difilter Hari Ini
-        assertTrue(vm.uiState.value.events.isEmpty())
+        // Seluruh acara demo dijadwalkan hari ini, jadi filter Hari Ini tetap memuatnya
+        assertTrue(vm.uiState.value.events.any { it.id == "evt-explore-01" })
+        assertTrue(vm.uiState.value.events.all { it.dateBucket == EventDateFilter.HARI_INI })
 
         vm.resetFilters()
         vm.onSearchQueryChange("Bedah Buku")

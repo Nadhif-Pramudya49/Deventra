@@ -58,8 +58,11 @@ object DemoAccounts {
         nim = "21523001",
         email = "21523001@students.uii.ac.id",
         faculty = "Fakultas Teknologi Industri",
+        studyProgram = "Informatika",
         role = UserRole.PESERTA,
-        organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN
+        organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN,
+        phoneNumber = "0812-3456-7890",
+        bio = "Mahasiswa Informatika UII yang aktif dalam kegiatan teknologi dan inovasi kampus."
     )
 
     val panitiaTerverifikasi = UserAccount(
@@ -68,9 +71,12 @@ object DemoAccounts {
         nim = "21523001",
         email = "panitia.fti@students.uii.ac.id",
         faculty = "Fakultas Teknologi Industri",
+        studyProgram = "Informatika",
+        phoneNumber = "0812-3456-7890",
+        bio = "Mahasiswa Informatika UII yang aktif dalam kegiatan teknologi dan inovasi kampus.",
         role = UserRole.PANITIA,
         organizerStatus = OrganizerVerificationStatus.TERVERIFIKASI,
-        organizationName = "BEM Fakultas Teknologi Industri UII"
+        organizationName = "LEM Fakultas Teknologi Industri UII"
     )
 
     val admin = UserAccount(
@@ -81,6 +87,8 @@ object DemoAccounts {
         faculty = "Direktorat Pembinaan Kemahasiswaan UII",
         role = UserRole.ADMIN,
         organizerStatus = OrganizerVerificationStatus.TERVERIFIKASI,
-        organizationName = "Universitas Islam Indonesia"
+        organizationName = "Universitas Islam Indonesia",
+        phoneNumber = "0812-2700-1945",
+        bio = "Administrator Direktorat Pembinaan Kemahasiswaan UII."
     )
 }

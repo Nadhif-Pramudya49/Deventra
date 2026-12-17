@@ -68,7 +68,7 @@ fun PengajuanVerifikasiPanitiaScreen(
     val spacing = DeventraThemeTokens.spacing
     val sampleDocuments = listOf(
         "SK_Kepanitiaan_UII_${DeventraDates.currentYear()}.pdf",
-        "Surat_Tugas_BEM_FTI.pdf"
+        "Surat_Tugas_LEM_FTI.pdf"
     )
 
     DeventraStatusBarIconEffect(
@@ -173,7 +173,7 @@ fun PengajuanVerifikasiPanitiaScreen(
                     value = uiState.organizationName,
                     onValueChange = onOrganizationChange,
                     label = "Nama Organisasi / UKM / Lembaga",
-                    placeholder = "Contoh: BEM Fakultas Teknologi Industri UII",
+                    placeholder = "Contoh: LEM Fakultas Teknologi Industri UII",
                     leadingIcon = Icons.Rounded.Groups,
                     errorMessage = uiState.organizationError,
                     imeAction = ImeAction.Next

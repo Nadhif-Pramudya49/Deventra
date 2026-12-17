@@ -230,10 +230,13 @@ fun ProfilScreen(
                             )
                             Spacer(modifier = Modifier.width(spacing.spaceSm))
                             Text(
-                                text = user.faculty,
+                                text = listOf(user.studyProgram, user.faculty)
+                                    .filter { it.isNotBlank() && it != "-" }
+                                    .joinToString(" · ")
+                                    .ifBlank { "Fakultas belum diisi" },
                                 style = DeventraThemeTokens.typography.bodyMd,
                                 color = Color.White.copy(alpha = 0.90f),
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }

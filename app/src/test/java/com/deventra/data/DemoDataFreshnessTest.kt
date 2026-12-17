@@ -35,15 +35,23 @@ class DemoDataFreshnessTest {
         }.filterNot { it.id == "evt-explore-04" }
 
     @Test
-    fun `acara mendatang bertanggal setelah hari ini dan sesuai filter tanggal`() {
+    fun `acara aktif bertanggal hari ini dan masuk filter Hari Ini`() {
         upcoming.forEach { event ->
-            val days = daysFromToday(event.dateTime)!!
-            assertTrue("${event.id} harus setelah hari ini: ${event.dateTime}", days > 0)
-            when (event.dateBucket) {
-                EventDateFilter.MINGGU_INI -> assertTrue("${event.id} Minggu Ini: $days hari", days in 0..6)
-                EventDateFilter.BULAN_INI -> assertTrue("${event.id} Bulan Ini: $days hari", days in 7..30)
-                else -> Unit
-            }
+            assertEquals("${event.id} harus hari ini: ${event.dateTime}", 0L, daysFromToday(event.dateTime))
+            assertEquals(event.id, EventDateFilter.HARI_INI, event.dateBucket)
+        }
+    }
+
+    @Test
+    fun `tidak ada data seed yang melewati hari ini`() {
+        ParticipantEventRepository.resetToSeed()
+        val dates = DemoEventRepository.allOrganizerSeedEvents.flatMap { listOf(it.dateTime, it.registrationDeadline) } +
+            ParticipantEventRepository.tickets.value.flatMap { listOf(it.eventDateTime, it.registeredAt) } +
+            ParticipantEventRepository.certificates.value.map { it.issueDate } +
+            ParticipantEventRepository.activityHistory.value.map { it.eventDate }
+        dates.forEach { text ->
+            val days = daysFromToday(text) ?: return@forEach
+            assertTrue("Melewati hari ini: $text", days <= 0)
         }
     }
 

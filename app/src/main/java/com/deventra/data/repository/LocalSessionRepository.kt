@@ -80,6 +80,7 @@ object LocalSessionRepository : SessionRepository {
                 organizationName = "HMTI UII",
                 phoneNumber = "0813-2840-1122",
                 bio = "Ketua Divisi Akademik HMTI Universitas Islam Indonesia.",
+                studyProgram = "Teknik Industri",
                 localAvatarRes = R.drawable.avatar_ahmad_fauzan,
                 accountStatus = UserAccountStatus.AKTIF
             ),
@@ -97,6 +98,7 @@ object LocalSessionRepository : SessionRepository {
                 organizationName = "HMIF UII",
                 phoneNumber = "0857-2910-4455",
                 bio = "Koordinator Divisi Workshop HMIF Universitas Islam Indonesia.",
+                studyProgram = "Informatika",
                 localAvatarRes = R.drawable.avatar_ahmad_fauzan,
                 accountStatus = UserAccountStatus.AKTIF
             ),
@@ -114,6 +116,7 @@ object LocalSessionRepository : SessionRepository {
                 organizationName = "UKM Penalaran & Riset UII",
                 phoneNumber = "0821-3880-7761",
                 bio = "Sekretaris Umum UKM Penalaran & Riset UII.",
+                studyProgram = "Teknik Sipil",
                 localAvatarRes = R.drawable.avatar_ahmad_fauzan,
                 accountStatus = UserAccountStatus.AKTIF
             ),
@@ -130,6 +133,7 @@ object LocalSessionRepository : SessionRepository {
                 organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN,
                 phoneNumber = "0852-9012-3344",
                 bio = "Mahasiswa Manajemen FBE UII yang aktif mengikuti seminar kewirausahaan.",
+                studyProgram = "Manajemen",
                 localAvatarRes = R.drawable.avatar_ahmad_fauzan,
                 accountStatus = UserAccountStatus.AKTIF
             ),
@@ -146,6 +150,7 @@ object LocalSessionRepository : SessionRepository {
                 organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN,
                 phoneNumber = "0819-4402-9811",
                 bio = "Mahasiswi Arsitektur FTSP UII.",
+                studyProgram = "Arsitektur",
                 localAvatarRes = R.drawable.avatar_ahmad_fauzan,
                 accountStatus = UserAccountStatus.NONAKTIF
             ),
@@ -160,7 +165,7 @@ object LocalSessionRepository : SessionRepository {
         NotificationItem(
             id = "notif-1",
             recipientId = DemoAccounts.peserta.id,
-            title = "Pengingat Acara Besok",
+            title = "Pengingat Acara Hari Ini",
             message = "Seminar Nasional Teknologi dan Inovasi dimulai pukul 08:30 WIB di Auditorium Kahar Muzakir UII.",
             timeAgo = "15 menit lalu",
             category = "Jadwal Acara",
@@ -301,7 +306,10 @@ object LocalSessionRepository : SessionRepository {
         name: String,
         nim: String,
         email: String,
-        password: String
+        password: String,
+        faculty: String,
+        studyProgram: String,
+        phoneNumber: String
     ): AuthResult {
         val normalizedEmail = email.trim().lowercase()
         if (registeredCredentials.any { it.account.email.lowercase() == normalizedEmail }) {
@@ -313,7 +321,9 @@ object LocalSessionRepository : SessionRepository {
             name = name.trim(),
             nim = nim.trim(),
             email = normalizedEmail,
-            faculty = "Fakultas Teknologi Industri",
+            faculty = faculty.trim(),
+            studyProgram = studyProgram.trim(),
+            phoneNumber = phoneNumber.trim(),
             role = UserRole.PESERTA,
             organizerStatus = OrganizerVerificationStatus.BELUM_MENGAJUKAN,
             avatarUrl = AVATAR_STITCH_URL,
@@ -333,6 +343,7 @@ object LocalSessionRepository : SessionRepository {
     override fun updateProfile(
         name: String,
         faculty: String,
+        studyProgram: String,
         phoneNumber: String,
         bio: String
     ): UserAccount? {
@@ -340,6 +351,7 @@ object LocalSessionRepository : SessionRepository {
         val updated = existing.copy(
             name = name.trim(),
             faculty = faculty.trim(),
+            studyProgram = studyProgram.trim(),
             phoneNumber = phoneNumber.trim(),
             bio = bio.trim()
         )

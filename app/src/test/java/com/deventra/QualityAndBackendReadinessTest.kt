@@ -62,7 +62,7 @@ class QualityAndBackendReadinessTest {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = "18 Oktober 2024 • 08:30 WIB",
             eventLocation = "Auditorium Kahar Muzakir UII",
-            organizer = "BEM FTI UII",
+            organizer = "LEM FTI UII",
             participantId = DemoAccounts.peserta.id,
             participantName = "Fulan, S.T.",
             participantNim = "21523099",
