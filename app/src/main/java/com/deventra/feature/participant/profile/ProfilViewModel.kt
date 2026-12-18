@@ -35,6 +35,7 @@ data class ProfilUiState(
 )
 
 data class EditProfilUiState(
+    val userId: String = "",
     val fullName: String = "",
     val faculty: String = "",
     val studyProgram: String = "",
@@ -44,6 +45,8 @@ data class EditProfilUiState(
     val email: String = "",
     val avatarUrl: String? = null,
     val localAvatarRes: Int = R.drawable.avatar_ahmad_fauzan,
+    val avatarChanged: Boolean = false,
+    val avatarError: String? = null,
     val nameError: String? = null,
     val facultyError: String? = null,
     val studyProgramError: String? = null,
@@ -122,6 +125,7 @@ class ProfilViewModel : ViewModel() {
     fun prepareEditProfile() {
         val user = _profilState.value.user
         _editState.value = EditProfilUiState(
+            userId = user.id,
             fullName = user.name,
             faculty = user.faculty.takeUnless { it == "-" }.orEmpty(),
             studyProgram = user.studyProgram,
@@ -131,8 +135,37 @@ class ProfilViewModel : ViewModel() {
             email = user.email,
             avatarUrl = user.avatarUrl,
             localAvatarRes = if (user.localAvatarRes != 0) user.localAvatarRes else R.drawable.avatar_ahmad_fauzan,
+            avatarChanged = false,
+            avatarError = null,
             isSaved = false
         )
+    }
+
+    fun onEditAvatarSelected(avatarUri: String) {
+        _editState.update {
+            it.copy(
+                avatarUrl = avatarUri,
+                avatarChanged = true,
+                avatarError = null,
+                isSaved = false
+            )
+        }
+    }
+
+    fun onResetAvatar() {
+        _editState.update {
+            it.copy(
+                avatarUrl = null,
+                localAvatarRes = R.drawable.avatar_ahmad_fauzan,
+                avatarChanged = true,
+                avatarError = null,
+                isSaved = false
+            )
+        }
+    }
+
+    fun onEditAvatarError(message: String) {
+        _editState.update { it.copy(avatarError = message, isSaved = false) }
     }
 
     fun onEditNameChange(value: String) {
@@ -202,9 +235,11 @@ class ProfilViewModel : ViewModel() {
             faculty = faculty,
             studyProgram = if (faculty in UiiFaculties.faculties) studyProgram else "",
             phoneNumber = phone,
-            bio = current.bio.trim()
+            bio = current.bio.trim(),
+            avatarUrl = current.avatarUrl,
+            updateAvatar = current.avatarChanged
         )
-        _editState.update { it.copy(isSaved = true) }
+        _editState.update { it.copy(isSaved = true, avatarChanged = false, avatarError = null) }
     }
 
     fun prepareVerificationForm() {

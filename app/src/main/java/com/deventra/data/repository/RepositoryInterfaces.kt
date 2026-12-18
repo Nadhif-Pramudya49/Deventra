@@ -43,7 +43,9 @@ interface SessionRepository {
         faculty: String,
         studyProgram: String,
         phoneNumber: String,
-        bio: String
+        bio: String,
+        avatarUrl: String? = null,
+        updateAvatar: Boolean = false
     ): UserAccount?
     fun changePassword(oldPassword: String, newPassword: String): AuthResult
     fun submitOrganizerVerification(

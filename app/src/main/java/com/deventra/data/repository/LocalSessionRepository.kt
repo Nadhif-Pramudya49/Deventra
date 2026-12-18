@@ -183,8 +183,8 @@ object LocalSessionRepository : SessionRepository {
         NotificationItem(
             id = "notif-3",
             recipientId = DemoAccounts.peserta.id,
-            title = "Rekomendasi Workshop AI",
-            message = "Pendaftaran Workshop Artificial Intelligence di Lab Terpadu FTI UII masih terbuka dengan sisa 16 kursi.",
+            title = "Rekomendasi Cyber Security & AI",
+            message = "Pendaftaran Seminar & Workshop Cyber Security dan AI di Auditorium FTI Lantai 2 masih terbuka dengan sisa 34 kursi.",
             timeAgo = "3 jam lalu",
             category = "Rekomendasi",
             isRead = false
@@ -345,7 +345,9 @@ object LocalSessionRepository : SessionRepository {
         faculty: String,
         studyProgram: String,
         phoneNumber: String,
-        bio: String
+        bio: String,
+        avatarUrl: String?,
+        updateAvatar: Boolean
     ): UserAccount? {
         val existing = _currentUser.value ?: return null
         val updated = existing.copy(
@@ -353,7 +355,9 @@ object LocalSessionRepository : SessionRepository {
             faculty = faculty.trim(),
             studyProgram = studyProgram.trim(),
             phoneNumber = phoneNumber.trim(),
-            bio = bio.trim()
+            bio = bio.trim(),
+            avatarUrl = if (updateAvatar) avatarUrl else existing.avatarUrl,
+            localAvatarRes = existing.localAvatarRes.takeIf { it != 0 } ?: R.drawable.avatar_ahmad_fauzan
         )
         updateStoredAccount(updated)
         _currentUser.value = updated

@@ -1092,7 +1092,10 @@ fun DeventraNavHost(
                     onPhoneChange = profilViewModel::onEditPhoneChange,
                     onBioChange = profilViewModel::onEditBioChange,
                     onSaveClick = profilViewModel::saveProfile,
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    onAvatarSelected = profilViewModel::onEditAvatarSelected,
+                    onResetAvatar = profilViewModel::onResetAvatar,
+                    onAvatarError = profilViewModel::onEditAvatarError
                 )
             }
 

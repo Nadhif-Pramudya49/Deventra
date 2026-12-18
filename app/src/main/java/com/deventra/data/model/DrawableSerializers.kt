@@ -24,7 +24,29 @@ object DrawableNames {
         "event_simposium_riset" to R.drawable.event_simposium_riset,
         "event_talkshow_karier" to R.drawable.event_talkshow_karier,
         "event_workshop_ai" to R.drawable.event_workshop_ai,
-        "poster_seminar_nasional" to R.drawable.poster_seminar_nasional
+        "poster_seminar_nasional" to R.drawable.poster_seminar_nasional,
+        "uii_auditorium_kahar_muzakkir" to R.drawable.uii_auditorium_kahar_muzakkir,
+        "uii_gor_depan" to R.drawable.uii_gor_depan,
+        "uii_gor_acara" to R.drawable.uii_gor_acara,
+        "uii_gor_dalam_1" to R.drawable.uii_gor_dalam_1,
+        "uii_gor_dalam_2" to R.drawable.uii_gor_dalam_2,
+        "uii_gor_drone" to R.drawable.uii_gor_drone,
+        "uii_fti_depan" to R.drawable.uii_fti_depan,
+        "uii_fti_drone" to R.drawable.uii_fti_drone,
+        "uii_fti_plang" to R.drawable.uii_fti_plang,
+        "uii_fh_depan" to R.drawable.uii_fh_depan,
+        "uii_fh_dalam" to R.drawable.uii_fh_dalam,
+        "uii_feb_depan" to R.drawable.uii_feb_depan,
+        "uii_fk_depan" to R.drawable.uii_fk_depan,
+        "uii_fk_plang" to R.drawable.uii_fk_plang,
+        "uii_perpustakaan" to R.drawable.uii_perpustakaan,
+        "uii_rektorat" to R.drawable.uii_rektorat,
+        "uii_kampus_terpadu_aerial" to R.drawable.uii_kampus_terpadu_aerial,
+        "uii_ulil_albab_depan" to R.drawable.uii_ulil_albab_depan,
+        "uii_ulil_albab_interior" to R.drawable.uii_ulil_albab_interior,
+        "uii_ulil_albab_aerial" to R.drawable.uii_ulil_albab_aerial,
+        "uii_ulil_albab_maskot" to R.drawable.uii_ulil_albab_maskot,
+        "uii_pmb_banner" to R.drawable.uii_pmb_banner
     )
     private val byId: Map<Int, String> = byName.entries.associate { (name, id) -> id to name }
 

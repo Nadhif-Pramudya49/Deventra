@@ -75,11 +75,14 @@ class BuatAcaraViewModel(
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     val posterPresets = listOf(
-        PosterPresetOption("Poster Seminar UII", R.drawable.poster_seminar_nasional),
-        PosterPresetOption("Workshop Lab FTI", R.drawable.event_workshop_ai),
-        PosterPresetOption("Kompetisi Mahasiswa", R.drawable.event_kompetisi_pemrograman),
-        PosterPresetOption("Talkshow Karier", R.drawable.event_talkshow_karier),
-        PosterPresetOption("Auditorium Kahar Muzakir", R.drawable.event_auditorium_uii)
+        PosterPresetOption("Auditorium Kahar Muzakkir", R.drawable.poster_seminar_nasional),
+        PosterPresetOption("Gedung FTI (K.H. Mas Mansur)", R.drawable.event_workshop_ai),
+        PosterPresetOption("GOR Ki Bagoes Hadikoesoemo", R.drawable.uii_gor_acara),
+        PosterPresetOption("Masjid Ulil Albab UII", R.drawable.uii_ulil_albab_depan),
+        PosterPresetOption("Perpustakaan Moh. Hatta", R.drawable.uii_perpustakaan),
+        PosterPresetOption("Gedung Fakultas Hukum UII", R.drawable.uii_fh_depan),
+        PosterPresetOption("Gedung FBE UII", R.drawable.uii_feb_depan),
+        PosterPresetOption("Gedung Kedokteran (FK) UII", R.drawable.uii_fk_depan)
     )
 
     private val _uiState = MutableStateFlow(BuatAcaraUiState())
