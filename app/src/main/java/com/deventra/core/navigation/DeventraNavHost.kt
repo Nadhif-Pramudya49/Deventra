@@ -92,6 +92,7 @@ import com.deventra.feature.admin.users.ManajemenPenggunaViewModel
 import com.deventra.feature.auth.AuthViewModel
 import com.deventra.feature.auth.LoginScreen
 import com.deventra.feature.auth.LupaPasswordScreen
+import com.deventra.feature.auth.PanduanLoginScreen
 import com.deventra.feature.auth.RegisterScreen
 import com.deventra.feature.auth.SplashScreen
 import com.deventra.feature.organizer.certificates.KelolaSertifikatScreen
@@ -381,8 +382,12 @@ fun DeventraNavHost(
                             navigateToLanding(landingRole)
                         }
                     },
+                    onGuideClick = {
+                        navController.navigate(DeventraRoute.PanduanLogin.route)
+                    },
                     backendNotice = {
                         DeventraBackendBanner(
+                            compactLightStyle = true,
                             onWentOnline = {
                                 // Data lokal tidak dikirim ke server; data server dimuat saat login.
                                 LocalSessionRepository.logout()
@@ -422,6 +427,24 @@ fun DeventraNavHost(
                     onEmailChange = authViewModel::onForgotEmailChange,
                     onSubmitClick = authViewModel::submitForgotPassword,
                     onBackToLoginClick = { navController.popBackStack() }
+                )
+            }
+
+            // 5. Panduan Login (halaman terpisah agar Login tetap bersih)
+            composable(DeventraRoute.PanduanLogin.route) {
+                PanduanLoginScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onGoToRegisterClick = {
+                        navController.navigate(DeventraRoute.Register.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onGoToForgotPasswordClick = {
+                        authViewModel.resetForgotPasswordFeedback()
+                        navController.navigate(DeventraRoute.LupaPassword.route) {
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
 

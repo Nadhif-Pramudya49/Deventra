@@ -6,7 +6,8 @@ private val routesWithoutSession = setOf(
     DeventraRoute.Splash.route,
     DeventraRoute.Login.route,
     DeventraRoute.Register.route,
-    DeventraRoute.LupaPassword.route
+    DeventraRoute.LupaPassword.route,
+    DeventraRoute.PanduanLogin.route
 )
 
 /**

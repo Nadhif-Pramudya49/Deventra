@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -56,13 +58,21 @@ fun DeventraSelectField(
     leadingIcon: ImageVector? = null,
     errorMessage: String? = null,
     enabled: Boolean = true,
-    disabledHint: String? = null
+    disabledHint: String? = null,
+    containerColor: Color = DeventraColors.SurfaceContainerLowest,
+    disabledContainerColor: Color = DeventraColors.Background,
+    unfocusedBorderColor: Color = DeventraColors.OutlineVariant,
+    leadingIconTint: Color = DeventraColors.OnSurfaceVariant,
+    leadingIconSize: Dp = 20.dp,
+    dropdownIcon: ImageVector = Icons.Rounded.KeyboardArrowDown,
+    dropdownIconTint: Color = DeventraColors.OnSurfaceVariant,
+    dropdownIconSize: Dp = 20.dp
 ) {
     var expanded by remember { mutableStateOf(false) }
     val borderColor = when {
         !errorMessage.isNullOrBlank() -> DeventraColors.Error
         expanded -> DeventraColors.NavyDeep
-        else -> DeventraColors.OutlineVariant
+        else -> unfocusedBorderColor
     }
     val contentColor = if (enabled) DeventraColors.OnSurface else DeventraColors.OnSurfaceVariant
 
@@ -83,7 +93,7 @@ fun DeventraSelectField(
                     .heightIn(min = DeventraThemeTokens.dimensions.inputHeight)
                     .clip(DeventraShapes.Control)
                     .background(
-                        if (enabled) DeventraColors.SurfaceContainerLowest else DeventraColors.Background
+                        if (enabled) containerColor else disabledContainerColor
                     )
                     .border(
                         width = DeventraThemeTokens.dimensions.borderWidth,
@@ -102,8 +112,8 @@ fun DeventraSelectField(
                     Icon(
                         imageVector = leadingIcon,
                         contentDescription = null,
-                        tint = DeventraColors.OnSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        tint = leadingIconTint,
+                        modifier = Modifier.size(leadingIconSize)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                 }
@@ -115,10 +125,10 @@ fun DeventraSelectField(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    imageVector = dropdownIcon,
                     contentDescription = null,
-                    tint = DeventraColors.OnSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
+                    tint = dropdownIconTint,
+                    modifier = Modifier.size(dropdownIconSize)
                 )
             }
 

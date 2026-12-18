@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -70,7 +72,15 @@ fun DeventraTextField(
     onImeAction: () -> Unit = {},
     helperText: String? = null,
     isValid: Boolean = false,
-    onFocusLost: () -> Unit = {}
+    onFocusLost: () -> Unit = {},
+    containerColor: Color = DeventraColors.SurfaceContainerLowest,
+    unfocusedBorderColor: Color = DeventraColors.OutlineVariant,
+    leadingIconTint: Color = DeventraColors.OnSurfaceVariant,
+    leadingIconSize: Dp = 20.dp,
+    trailingIconTint: Color = DeventraColors.OnSurfaceVariant,
+    trailingIconSize: Dp = 20.dp,
+    passwordVisibleIcon: ImageVector = Icons.Rounded.VisibilityOff,
+    passwordHiddenIcon: ImageVector = Icons.Rounded.Visibility
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -79,7 +89,7 @@ fun DeventraTextField(
     val borderColor = when {
         !errorMessage.isNullOrBlank() -> DeventraColors.Error
         isFocused -> DeventraColors.NavyDeep
-        else -> DeventraColors.OutlineVariant
+        else -> unfocusedBorderColor
     }
 
     Column(
@@ -99,7 +109,7 @@ fun DeventraTextField(
                 .fillMaxWidth()
                 .heightIn(min = DeventraThemeTokens.dimensions.inputHeight)
                 .clip(DeventraShapes.Control)
-                .background(DeventraColors.SurfaceContainerLowest)
+                .background(containerColor)
                 .border(
                     width = DeventraThemeTokens.dimensions.borderWidth,
                     color = borderColor,
@@ -112,8 +122,8 @@ fun DeventraTextField(
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
-                    tint = DeventraColors.OnSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
+                    tint = leadingIconTint,
+                    modifier = Modifier.size(leadingIconSize)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
             }
@@ -195,13 +205,13 @@ fun DeventraTextField(
                 ) {
                     Icon(
                         imageVector = if (passwordVisible) {
-                            Icons.Rounded.VisibilityOff
+                            passwordVisibleIcon
                         } else {
-                            Icons.Rounded.Visibility
+                            passwordHiddenIcon
                         },
                         contentDescription = if (passwordVisible) "Sembunyikan sandi" else "Tampilkan sandi",
-                        tint = DeventraColors.OnSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        tint = trailingIconTint,
+                        modifier = Modifier.size(trailingIconSize)
                     )
                 }
             }
