@@ -51,6 +51,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.deventra.core.auth.RoleAccessManager
+import com.deventra.core.components.deventraGlassSource
+import com.deventra.core.components.rememberDeventraGlassState
 import com.deventra.core.components.AdminAccessDeniedScreen
 import com.deventra.core.components.AdminNavTab
 import com.deventra.core.components.DeventraBackendBanner
@@ -330,11 +332,16 @@ fun DeventraNavHost(
         }
     }
 
+    // Kaca bilah navigasi tetap: seluruh isi NavHost terlihat buram di belakangnya.
+    val tabBarGlass = rememberDeventraGlassState()
+
     Box(modifier = modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = DeventraRoute.Splash.route,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .deventraGlassSource(tabBarGlass),
             // Fade through antar-tab, shared axis X untuk halaman bertingkat, circle reveal untuk tombol Scan.
             enterTransition = DeventraNavTransitions.enter,
             exitTransition = DeventraNavTransitions.exit,
@@ -343,187 +350,218 @@ fun DeventraNavHost(
         ) {
             // 1. Splash Screen
             composable(DeventraRoute.Splash.route) {
-                SplashScreen(
-                    prepare = {
-                        val mode = DeventraBackend.ensureInitialized()
-                        if (mode == BackendMode.ONLINE && LocalSessionRepository.currentUser.value == null) {
-                            DeventraBackend.onlineSession?.restoreIfRemembered()
-                        }
-                    },
-                    onFinished = {
-                        val activeUser = LocalSessionRepository.currentUser.value
-                        if (activeUser != null) {
-                            navigateToLanding(RoleAccessManager.defaultLandingRole(activeUser))
-                        } else {
-                            navController.navigate(DeventraRoute.Login.route) {
-                                popUpTo(DeventraRoute.Splash.route) { inclusive = true }
+                DeventraPage {
+                    SplashScreen(
+                        prepare = {
+                            val mode = DeventraBackend.ensureInitialized()
+                            if (mode == BackendMode.ONLINE && LocalSessionRepository.currentUser.value == null) {
+                                DeventraBackend.onlineSession?.restoreIfRemembered()
+                            }
+                        },
+                        onFinished = {
+                            val activeUser = LocalSessionRepository.currentUser.value
+                            if (activeUser != null) {
+                                navigateToLanding(RoleAccessManager.defaultLandingRole(activeUser))
+                            } else {
+                                navController.navigate(DeventraRoute.Login.route) {
+                                    popUpTo(DeventraRoute.Splash.route) { inclusive = true }
+                                }
                             }
                         }
-                    }
-                )
+                    )
+            
+                }
             }
 
             // 2. Login
             composable(DeventraRoute.Login.route) {
-                val loginState by authViewModel.loginState.collectAsState()
-                LoginScreen(
-                    uiState = loginState,
-                    onEmailChange = authViewModel::onLoginEmailChange,
-                    onPasswordChange = authViewModel::onLoginPasswordChange,
-                    onRememberMeChange = authViewModel::onRememberMeChange,
-                    onLoginClick = {
-                        authViewModel.submitLogin { _, landingRole ->
-                            navigateToLanding(landingRole)
-                        }
-                    },
-                    onForgotPasswordClick = {
-                        authViewModel.resetForgotPasswordFeedback()
-                        navController.navigate(DeventraRoute.LupaPassword.route)
-                    },
-                    onRegisterClick = {
-                        navController.navigate(DeventraRoute.Register.route)
-                    },
-                    onEmailFocusLost = authViewModel::onLoginEmailFocusLost,
-                    onDemoAccountClick = { account ->
-                        authViewModel.loginWithDemoAccount(account) { _, landingRole ->
-                            navigateToLanding(landingRole)
-                        }
-                    },
-                    onGuideClick = {
-                        navController.navigate(DeventraRoute.PanduanLogin.route)
-                    },
-                    backendNotice = {
-                        DeventraBackendBanner(
-                            compactLightStyle = true,
-                            onWentOnline = {
-                                // Data lokal tidak dikirim ke server; data server dimuat saat login.
-                                LocalSessionRepository.logout()
+                DeventraPage {
+                    val loginState by authViewModel.loginState.collectAsState()
+                    LoginScreen(
+                        uiState = loginState,
+                        onEmailChange = authViewModel::onLoginEmailChange,
+                        onPasswordChange = authViewModel::onLoginPasswordChange,
+                        onRememberMeChange = authViewModel::onRememberMeChange,
+                        onLoginClick = {
+                            authViewModel.submitLogin { _, landingRole ->
+                                navigateToLanding(landingRole)
                             }
-                        )
-                    }
-                )
+                        },
+                        onForgotPasswordClick = {
+                            authViewModel.resetForgotPasswordFeedback()
+                            navController.navigate(DeventraRoute.LupaPassword.route)
+                        },
+                        onRegisterClick = {
+                            navController.navigate(DeventraRoute.Register.route)
+                        },
+                        onEmailFocusLost = authViewModel::onLoginEmailFocusLost,
+                        onDemoAccountClick = { account ->
+                            authViewModel.loginWithDemoAccount(account) { _, landingRole ->
+                                navigateToLanding(landingRole)
+                            }
+                        },
+                        onGuideClick = {
+                            navController.navigate(DeventraRoute.PanduanLogin.route)
+                        },
+                        backendNotice = {
+                            DeventraBackendBanner(
+                                compactLightStyle = true,
+                                onWentOnline = {
+                                    // Data lokal tidak dikirim ke server; data server dimuat saat login.
+                                    LocalSessionRepository.logout()
+                                }
+                            )
+                        }
+                    )
+            
+                }
             }
 
             // 3. Register
             composable(DeventraRoute.Register.route) {
-                val registerState by authViewModel.registerState.collectAsState()
-                RegisterScreen(
-                    uiState = registerState,
-                    onNameChange = authViewModel::onRegisterNameChange,
-                    onNimChange = authViewModel::onRegisterNimChange,
-                    onFacultyChange = authViewModel::onRegisterFacultyChange,
-                    onStudyProgramChange = authViewModel::onRegisterStudyProgramChange,
-                    onPhoneChange = authViewModel::onRegisterPhoneChange,
-                    onEmailChange = authViewModel::onRegisterEmailChange,
-                    onPasswordChange = authViewModel::onRegisterPasswordChange,
-                    onConfirmPasswordChange = authViewModel::onRegisterConfirmPasswordChange,
-                    onRegisterClick = {
-                        authViewModel.submitRegister { _, landingRole ->
-                            navigateToLanding(landingRole)
-                        }
-                    },
-                    onBackToLoginClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val registerState by authViewModel.registerState.collectAsState()
+                    RegisterScreen(
+                        uiState = registerState,
+                        onNameChange = authViewModel::onRegisterNameChange,
+                        onNimChange = authViewModel::onRegisterNimChange,
+                        onFacultyChange = authViewModel::onRegisterFacultyChange,
+                        onStudyProgramChange = authViewModel::onRegisterStudyProgramChange,
+                        onPhoneChange = authViewModel::onRegisterPhoneChange,
+                        onEmailChange = authViewModel::onRegisterEmailChange,
+                        onPasswordChange = authViewModel::onRegisterPasswordChange,
+                        onConfirmPasswordChange = authViewModel::onRegisterConfirmPasswordChange,
+                        onRegisterClick = {
+                            authViewModel.submitRegister { _, landingRole ->
+                                navigateToLanding(landingRole)
+                            }
+                        },
+                        onBackToLoginClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // 4. Lupa Password
             composable(DeventraRoute.LupaPassword.route) {
-                val forgotState by authViewModel.forgotPasswordState.collectAsState()
-                LupaPasswordScreen(
-                    uiState = forgotState,
-                    onEmailChange = authViewModel::onForgotEmailChange,
-                    onSubmitClick = authViewModel::submitForgotPassword,
-                    onBackToLoginClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val forgotState by authViewModel.forgotPasswordState.collectAsState()
+                    LupaPasswordScreen(
+                        uiState = forgotState,
+                        onEmailChange = authViewModel::onForgotEmailChange,
+                        onSubmitClick = authViewModel::submitForgotPassword,
+                        onBackToLoginClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // 5. Panduan Login (halaman terpisah agar Login tetap bersih)
             composable(DeventraRoute.PanduanLogin.route) {
-                PanduanLoginScreen(
-                    onBackClick = { navController.popBackStack() },
-                    onGoToRegisterClick = {
-                        navController.navigate(DeventraRoute.Register.route) {
-                            launchSingleTop = true
+                DeventraPage {
+                    PanduanLoginScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onGoToRegisterClick = {
+                            navController.navigate(DeventraRoute.Register.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onGoToForgotPasswordClick = {
+                            authViewModel.resetForgotPasswordFeedback()
+                            navController.navigate(DeventraRoute.LupaPassword.route) {
+                                launchSingleTop = true
+                            }
                         }
-                    },
-                    onGoToForgotPasswordClick = {
-                        authViewModel.resetForgotPasswordFeedback()
-                        navController.navigate(DeventraRoute.LupaPassword.route) {
-                            launchSingleTop = true
-                        }
-                    }
-                )
+                    )
+            
+                }
             }
 
             // Beranda Peserta (Tahap 1 — tetap utuh)
             composable(DeventraRoute.Beranda.route) {
-                BerandaScreen(
-                    uiState = berandaState,
-                    onSearchClick = {
-                        jelajahiViewModel.resetFilters()
-                        navigateBottomTab(ParticipantNavTab.JELAJAHI)
-                    },
-                    onCategoryShortcutClick = { category ->
-                        jelajahiViewModel.resetFilters()
-                        jelajahiViewModel.onCategorySelected(category)
-                        navigateBottomTab(ParticipantNavTab.JELAJAHI)
-                    },
-                    onNotificationClick = {
-                        navController.navigate(DeventraRoute.Notifikasi.route)
-                    },
-                    onEventClick = { event ->
-                        navController.navigate(DeventraRoute.DetailAcara.createRoute(event.id))
-                    },
-                    onRegisterFeaturedClick = { event ->
-                        navController.navigate(DeventraRoute.DetailAcara.createRoute(event.id))
-                    },
-                    onSeeAllClick = {
-                        navigateBottomTab(ParticipantNavTab.JELAJAHI)
-                    },
-                    onProfileClick = {
-                        navigateBottomTab(ParticipantNavTab.PROFIL)
-                    },
-                    onBottomTabSelected = ::navigateBottomTab,
-                    onScanClick = ::openParticipantQuickScan
-                )
+                DeventraPage {
+                    HostedTabPage {
+                        BerandaScreen(
+                            uiState = berandaState,
+                            onSearchClick = {
+                                jelajahiViewModel.resetFilters()
+                                navigateBottomTab(ParticipantNavTab.JELAJAHI)
+                            },
+                            onCategorySelected = berandaViewModel::onCategorySelected,
+                            onNotificationClick = {
+                                navController.navigate(DeventraRoute.Notifikasi.route)
+                            },
+                            onEventClick = { event ->
+                                navController.navigate(DeventraRoute.DetailAcara.createRoute(event.id))
+                            },
+                            onRegisterFeaturedClick = { event ->
+                                navController.navigate(DeventraRoute.DetailAcara.createRoute(event.id))
+                            },
+                            onSeeAllClick = { section ->
+                                // "Lihat Semua" Acara Mendatang membawa kategori yang sedang dipilih ke Jelajahi.
+                                jelajahiViewModel.resetFilters()
+                                if (section == "Acara Mendatang") {
+                                    jelajahiViewModel.onCategorySelected(berandaState.selectedCategory)
+                                }
+                                navigateBottomTab(ParticipantNavTab.JELAJAHI)
+                            },
+                            onProfileClick = {
+                                navigateBottomTab(ParticipantNavTab.PROFIL)
+                            },
+                            onBottomTabSelected = ::navigateBottomTab,
+                            onScanClick = ::openParticipantQuickScan
+                        )
+            
+                    }
+            
+                }
             }
 
             // Tahap 3.1 — Jelajahi Acara
             composable(DeventraRoute.Jelajahi.route) {
-                val jelajahiState by jelajahiViewModel.uiState.collectAsState()
-                JelajahiAcaraScreen(
-                    uiState = jelajahiState,
-                    onSearchQueryChange = jelajahiViewModel::onSearchQueryChange,
-                    onCategorySelected = jelajahiViewModel::onCategorySelected,
-                    onDateFilterSelected = jelajahiViewModel::onDateFilterSelected,
-                    onLocationSelected = jelajahiViewModel::onLocationSelected,
-                    onResetFilters = jelajahiViewModel::resetFilters,
-                    onNotificationClick = {
-                        navController.navigate(DeventraRoute.Notifikasi.route)
-                    },
-                    onEventClick = { event ->
-                        navController.navigate(DeventraRoute.DetailAcara.createRoute(event.id))
-                    },
-                    onBottomTabSelected = ::navigateBottomTab,
-                    onScanClick = ::openParticipantQuickScan
-                )
+                DeventraPage {
+                    HostedTabPage {
+                        val jelajahiState by jelajahiViewModel.uiState.collectAsState()
+                        JelajahiAcaraScreen(
+                            uiState = jelajahiState,
+                            onSearchQueryChange = jelajahiViewModel::onSearchQueryChange,
+                            onCategorySelected = jelajahiViewModel::onCategorySelected,
+                            onDateFilterSelected = jelajahiViewModel::onDateFilterSelected,
+                            onLocationSelected = jelajahiViewModel::onLocationSelected,
+                            onResetFilters = jelajahiViewModel::resetFilters,
+                            onNotificationClick = {
+                                navController.navigate(DeventraRoute.Notifikasi.route)
+                            },
+                            onEventClick = { event ->
+                                navController.navigate(DeventraRoute.DetailAcara.createRoute(event.id))
+                            },
+                            onBottomTabSelected = ::navigateBottomTab,
+                            onScanClick = ::openParticipantQuickScan
+                        )
+            
+                    }
+            
+                }
             }
 
             // Pemindai QR Registrasi Acara Cepat (Peserta)
             composable(DeventraRoute.PemindaiRegistrasi.route) {
-                ScannerReveal(navController = navController) {
-                PemindaiRegistrasiScreen(
-                    onEventResolved = { eventId ->
-                        navController.navigate(DeventraRoute.DetailAcara.createRoute(eventId)) {
-                            popUpTo(DeventraRoute.PemindaiRegistrasi.route) { inclusive = true }
-                        }
-                    },
-                    onOpenMyTicketsClick = {
-                        navController.popBackStack()
-                        navigateBottomTab(ParticipantNavTab.TIKET)
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    ScannerReveal(navController = navController) {
+                    PemindaiRegistrasiScreen(
+                        onEventResolved = { eventId ->
+                            navController.navigate(DeventraRoute.DetailAcara.createRoute(eventId)) {
+                                popUpTo(DeventraRoute.PemindaiRegistrasi.route) { inclusive = true }
+                            }
+                        },
+                        onOpenMyTicketsClick = {
+                            navController.popBackStack()
+                            navigateBottomTab(ParticipantNavTab.TIKET)
+                        },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                    }
+            
                 }
             }
 
@@ -532,22 +570,25 @@ fun DeventraNavHost(
                 route = DeventraRoute.DetailAcara.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
-                LaunchedEffect(eventId) {
-                    detailAcaraViewModel.loadEvent(eventId)
-                }
-                val detailState by detailAcaraViewModel.uiState.collectAsState()
-                DetailAcaraScreen(
-                    uiState = detailState,
-                    onBackClick = { navController.popBackStack() },
-                    onRegisterClick = { targetEventId ->
-                        detailAcaraViewModel.clearRegistrationFeedback()
-                        navController.navigate(DeventraRoute.KonfirmasiPendaftaran.createRoute(targetEventId))
-                    },
-                    onOpenTicketClick = { ticketId ->
-                        navController.navigate(DeventraRoute.DetailTiket.createRoute(ticketId))
+                DeventraPage {
+                    val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
+                    LaunchedEffect(eventId) {
+                        detailAcaraViewModel.loadEvent(eventId)
                     }
-                )
+                    val detailState by detailAcaraViewModel.uiState.collectAsState()
+                    DetailAcaraScreen(
+                        uiState = detailState,
+                        onBackClick = { navController.popBackStack() },
+                        onRegisterClick = { targetEventId ->
+                            detailAcaraViewModel.clearRegistrationFeedback()
+                            navController.navigate(DeventraRoute.KonfirmasiPendaftaran.createRoute(targetEventId))
+                        },
+                        onOpenTicketClick = { ticketId ->
+                            navController.navigate(DeventraRoute.DetailTiket.createRoute(ticketId))
+                        }
+                    )
+            
+                }
             }
 
             // Tahap 3.3 & 3.4 — Konfirmasi & Proses Pendaftaran Acara
@@ -555,47 +596,56 @@ fun DeventraNavHost(
                 route = DeventraRoute.KonfirmasiPendaftaran.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
-                LaunchedEffect(eventId) {
-                    if (detailAcaraViewModel.uiState.value.event.id != eventId) {
-                        detailAcaraViewModel.loadEvent(eventId)
-                    }
-                }
-                val detailState by detailAcaraViewModel.uiState.collectAsState()
-                KonfirmasiPendaftaranScreen(
-                    uiState = detailState,
-                    onConfirmRegistration = detailAcaraViewModel::submitRegistration,
-                    onOpenDigitalTicket = { ticketId ->
-                        navController.navigate(DeventraRoute.DetailTiket.createRoute(ticketId)) {
-                            popUpTo(DeventraRoute.DetailAcara.route) { inclusive = false }
+                DeventraPage {
+                    val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
+                    LaunchedEffect(eventId) {
+                        if (detailAcaraViewModel.uiState.value.event.id != eventId) {
+                            detailAcaraViewModel.loadEvent(eventId)
                         }
-                    },
-                    onGoToTicketsTab = {
-                        detailAcaraViewModel.clearRegistrationFeedback()
-                        navigateBottomTab(ParticipantNavTab.TIKET)
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                    }
+                    val detailState by detailAcaraViewModel.uiState.collectAsState()
+                    KonfirmasiPendaftaranScreen(
+                        uiState = detailState,
+                        onConfirmRegistration = detailAcaraViewModel::submitRegistration,
+                        onOpenDigitalTicket = { ticketId ->
+                            navController.navigate(DeventraRoute.DetailTiket.createRoute(ticketId)) {
+                                popUpTo(DeventraRoute.DetailAcara.route) { inclusive = false }
+                            }
+                        },
+                        onGoToTicketsTab = {
+                            detailAcaraViewModel.clearRegistrationFeedback()
+                            navigateBottomTab(ParticipantNavTab.TIKET)
+                        },
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // Tahap 3.5 — Tiket Saya
             composable(DeventraRoute.Tiket.route) {
-                val tiketState by tiketViewModel.uiState.collectAsState()
-                TiketSayaScreen(
-                    uiState = tiketState,
-                    onTabSelected = tiketViewModel::selectTab,
-                    onTicketClick = { ticket ->
-                        navController.navigate(DeventraRoute.DetailTiket.createRoute(ticket.id))
-                    },
-                    onExploreEventsClick = {
-                        navigateBottomTab(ParticipantNavTab.JELAJAHI)
-                    },
-                    onNotificationClick = {
-                        navController.navigate(DeventraRoute.Notifikasi.route)
-                    },
-                    onBottomTabSelected = ::navigateBottomTab,
-                    onScanClick = ::openParticipantQuickScan
-                )
+                DeventraPage {
+                    HostedTabPage {
+                        val tiketState by tiketViewModel.uiState.collectAsState()
+                        TiketSayaScreen(
+                            uiState = tiketState,
+                            onTabSelected = tiketViewModel::selectTab,
+                            onTicketClick = { ticket ->
+                                navController.navigate(DeventraRoute.DetailTiket.createRoute(ticket.id))
+                            },
+                            onExploreEventsClick = {
+                                navigateBottomTab(ParticipantNavTab.JELAJAHI)
+                            },
+                            onNotificationClick = {
+                                navController.navigate(DeventraRoute.Notifikasi.route)
+                            },
+                            onBottomTabSelected = ::navigateBottomTab,
+                            onScanClick = ::openParticipantQuickScan
+                        )
+            
+                    }
+            
+                }
             }
 
             // Tahap 3.6 — Detail Tiket Digital dengan QR Code
@@ -603,78 +653,90 @@ fun DeventraNavHost(
                 route = DeventraRoute.DetailTiket.route,
                 arguments = listOf(navArgument("ticketId") { type = NavType.StringType })
             ) { backStackEntry ->
-                val ticketId = backStackEntry.arguments?.getString("ticketId").orEmpty()
-                val tiketState by tiketViewModel.uiState.collectAsState()
-                val matchedTicket = (tiketState.upcomingTickets + tiketState.completedTickets)
-                    .firstOrNull { it.id == ticketId }
-                    ?: tiketViewModel.findTicket(ticketId)
+                DeventraPage {
+                    val ticketId = backStackEntry.arguments?.getString("ticketId").orEmpty()
+                    val tiketState by tiketViewModel.uiState.collectAsState()
+                    val matchedTicket = (tiketState.upcomingTickets + tiketState.completedTickets)
+                        .firstOrNull { it.id == ticketId }
+                        ?: tiketViewModel.findTicket(ticketId)
 
-                DetailTiketDigitalScreen(
-                    ticket = matchedTicket,
-                    feedbackMessage = tiketState.feedbackMessage,
-                    onClearFeedback = tiketViewModel::clearFeedback,
-                    onCancelTicket = tiketViewModel::cancelTicket,
-                    onBackClick = { navController.popBackStack() }
-                )
+                    DetailTiketDigitalScreen(
+                        ticket = matchedTicket,
+                        feedbackMessage = tiketState.feedbackMessage,
+                        onClearFeedback = tiketViewModel::clearFeedback,
+                        onCancelTicket = tiketViewModel::cancelTicket,
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // 5. Profil Peserta (Tahap 2 + Gerbang ke Mode Panitia Tahap 4)
             composable(DeventraRoute.Profil.route) {
-                ProfilScreen(
-                    uiState = profilState,
-                    onNotificationClick = { navController.navigate(DeventraRoute.Notifikasi.route) },
-                    onEditProfileClick = {
-                        profilViewModel.prepareEditProfile()
-                        navController.navigate(DeventraRoute.EditProfil.route)
-                    },
-                    onHistoryClick = {
-                        navController.navigate(DeventraRoute.RiwayatAktivitas.route)
-                    },
-                    onCertificatesClick = {
-                        navController.navigate(DeventraRoute.SertifikatSaya.createRoute())
-                    },
-                    onOrganizerModeClick = {
-                        if (RoleAccessManager.canSwitchToOrganizerMode(profilState.user)) {
-                            navController.navigate(DeventraRoute.RingkasanPanitia.route) {
-                                launchSingleTop = true
-                            }
-                        } else {
-                            profilViewModel.prepareVerificationForm()
-                            navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                        }
-                    },
-                    onNotificationSettingsClick = {
-                        navController.navigate(DeventraRoute.PengaturanNotifikasi.route)
-                    },
-                    onPrivacySettingsClick = {
-                        navController.navigate(DeventraRoute.PengaturanPrivasi.route)
-                    },
-                    onHelpSupportClick = {
-                        navController.navigate(DeventraRoute.BantuanDukungan.route)
-                    },
-                    onConfirmLogout = ::navigateToLoginClearingStack,
-                    onBottomTabSelected = ::navigateBottomTab,
-                    onScanClick = ::openParticipantQuickScan
-                )
+                DeventraPage {
+                    HostedTabPage {
+                        ProfilScreen(
+                            uiState = profilState,
+                            onNotificationClick = { navController.navigate(DeventraRoute.Notifikasi.route) },
+                            onEditProfileClick = {
+                                profilViewModel.prepareEditProfile()
+                                navController.navigate(DeventraRoute.EditProfil.route)
+                            },
+                            onHistoryClick = {
+                                navController.navigate(DeventraRoute.RiwayatAktivitas.route)
+                            },
+                            onCertificatesClick = {
+                                navController.navigate(DeventraRoute.SertifikatSaya.createRoute())
+                            },
+                            onOrganizerModeClick = {
+                                if (RoleAccessManager.canSwitchToOrganizerMode(profilState.user)) {
+                                    navController.navigate(DeventraRoute.RingkasanPanitia.route) {
+                                        launchSingleTop = true
+                                    }
+                                } else {
+                                    profilViewModel.prepareVerificationForm()
+                                    navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
+                                }
+                            },
+                            onNotificationSettingsClick = {
+                                navController.navigate(DeventraRoute.PengaturanNotifikasi.route)
+                            },
+                            onPrivacySettingsClick = {
+                                navController.navigate(DeventraRoute.PengaturanPrivasi.route)
+                            },
+                            onHelpSupportClick = {
+                                navController.navigate(DeventraRoute.BantuanDukungan.route)
+                            },
+                            onConfirmLogout = ::navigateToLoginClearingStack,
+                            onBottomTabSelected = ::navigateBottomTab,
+                            onScanClick = ::openParticipantQuickScan
+                        )
+            
+                    }
+            
+                }
             }
 
             // Tahap 3.7 — Riwayat Aktivitas
             composable(DeventraRoute.RiwayatAktivitas.route) {
-                val riwayatState by riwayatViewModel.uiState.collectAsState()
-                RiwayatAktivitasScreen(
-                    uiState = riwayatState,
-                    onFilterSelected = riwayatViewModel::selectFilter,
-                    onOpenUpcomingTicketsClick = {
-                        navigateBottomTab(ParticipantNavTab.TIKET)
-                    },
-                    onEventDetailClick = { eventId ->
-                        navController.navigate(DeventraRoute.DetailAcara.createRoute(eventId))
-                    },
-                    onOpenCertificateClick = { certId ->
-                        navController.navigate(DeventraRoute.SertifikatSaya.createRoute(certId))
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val riwayatState by riwayatViewModel.uiState.collectAsState()
+                    RiwayatAktivitasScreen(
+                        uiState = riwayatState,
+                        onFilterSelected = riwayatViewModel::selectFilter,
+                        onOpenUpcomingTicketsClick = {
+                            navigateBottomTab(ParticipantNavTab.TIKET)
+                        },
+                        onEventDetailClick = { eventId ->
+                            navController.navigate(DeventraRoute.DetailAcara.createRoute(eventId))
+                        },
+                        onOpenCertificateClick = { certId ->
+                            navController.navigate(DeventraRoute.SertifikatSaya.createRoute(certId))
+                        },
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // Tahap 3.8 & 3.9 — Sertifikat Saya + Pratinjau & Unduh PDF
@@ -687,91 +749,106 @@ fun DeventraNavHost(
                     }
                 )
             ) { backStackEntry ->
-                val certId = backStackEntry.arguments?.getString("certId").orEmpty()
-                LaunchedEffect(certId) {
-                    if (certId.isNotBlank()) {
-                        sertifikatViewModel.openPreview(certId)
+                DeventraPage {
+                    val certId = backStackEntry.arguments?.getString("certId").orEmpty()
+                    LaunchedEffect(certId) {
+                        if (certId.isNotBlank()) {
+                            sertifikatViewModel.openPreview(certId)
+                        }
                     }
+                    val sertifikatState by sertifikatViewModel.uiState.collectAsState()
+                    SertifikatSayaScreen(
+                        uiState = sertifikatState,
+                        onPreviewClick = sertifikatViewModel::openPreview,
+                        onClosePreview = sertifikatViewModel::closePreview,
+                        onDownloadPdfClick = sertifikatViewModel::downloadCertificatePdf,
+                        onStartPdfExport = sertifikatViewModel::startPdfExport,
+                        onPdfSaved = sertifikatViewModel::onPdfSaved,
+                        onPdfError = sertifikatViewModel::onPdfError,
+                        onOpenSavedPdfViewer = sertifikatViewModel::openSavedPdfViewer,
+                        onCloseSavedPdfViewer = sertifikatViewModel::closeSavedPdfViewer,
+                        onClearDownloadFeedback = sertifikatViewModel::clearDownloadFeedback,
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
                 }
-                val sertifikatState by sertifikatViewModel.uiState.collectAsState()
-                SertifikatSayaScreen(
-                    uiState = sertifikatState,
-                    onPreviewClick = sertifikatViewModel::openPreview,
-                    onClosePreview = sertifikatViewModel::closePreview,
-                    onDownloadPdfClick = sertifikatViewModel::downloadCertificatePdf,
-                    onStartPdfExport = sertifikatViewModel::startPdfExport,
-                    onPdfSaved = sertifikatViewModel::onPdfSaved,
-                    onPdfError = sertifikatViewModel::onPdfError,
-                    onOpenSavedPdfViewer = sertifikatViewModel::openSavedPdfViewer,
-                    onCloseSavedPdfViewer = sertifikatViewModel::closeSavedPdfViewer,
-                    onClearDownloadFeedback = sertifikatViewModel::clearDownloadFeedback,
-                    onBackClick = { navController.popBackStack() }
-                )
             }
 
             // ==================== TAHAP 4 — PANEL PANITIA (RBAC GUARDED) ====================
 
             // 4.1 Dashboard Panitia (Ringkasan)
             composable(DeventraRoute.RingkasanPanitia.route) {
-                OrganizerRbacGuard(
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = { navController.popBackStack() }
-                ) {
-                    val state by ringkasanPanitiaViewModel.uiState.collectAsState()
-                    RingkasanPanitiaScreen(
-                        uiState = state,
-                        onCreateEventClick = {
-                            navController.navigate(DeventraRoute.BuatAcara.createRoute())
-                        },
-                        onSeeAllEventsClick = {
-                            navigateOrganizerTab(OrganizerNavTab.ACARA_SAYA)
-                        },
-                        onManageEventClick = { eventId ->
-                            navController.navigate(DeventraRoute.DetailPengelolaanAcara.createRoute(eventId))
-                        },
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onBottomTabSelected = ::navigateOrganizerTab,
-                        onScanClick = ::openOrganizerQuickScan
-                    )
+                DeventraPage {
+                    HostedTabPage {
+                        OrganizerRbacGuard(
+                            onRequestVerificationClick = {
+                                profilViewModel.prepareVerificationForm()
+                                navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
+                            },
+                            onBackToParticipantClick = { navController.popBackStack() }
+                        ) {
+                            val state by ringkasanPanitiaViewModel.uiState.collectAsState()
+                            RingkasanPanitiaScreen(
+                                uiState = state,
+                                onCreateEventClick = {
+                                    navController.navigate(DeventraRoute.BuatAcara.createRoute())
+                                },
+                                onSeeAllEventsClick = {
+                                    navigateOrganizerTab(OrganizerNavTab.ACARA_SAYA)
+                                },
+                                onManageEventClick = { eventId ->
+                                    navController.navigate(DeventraRoute.DetailPengelolaanAcara.createRoute(eventId))
+                                },
+                                onNotificationClick = {
+                                    navController.navigate(DeventraRoute.Notifikasi.route)
+                                },
+                                onBottomTabSelected = ::navigateOrganizerTab,
+                                onScanClick = ::openOrganizerQuickScan
+                            )
+                        }
+            
+                    }
+            
                 }
             }
 
             // 4.2 Acara Saya
             composable(DeventraRoute.AcaraSaya.route) {
-                OrganizerRbacGuard(
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode
-                ) {
-                    val state by acaraSayaViewModel.uiState.collectAsState()
-                    AcaraSayaScreen(
-                        uiState = state,
-                        onSearchQueryChange = acaraSayaViewModel::onSearchQueryChange,
-                        onFilterSelected = acaraSayaViewModel::onFilterSelected,
-                        onResetFilters = acaraSayaViewModel::resetFilters,
-                        onCreateEventClick = {
-                            navController.navigate(DeventraRoute.BuatAcara.createRoute())
-                        },
-                        onManageEventClick = { eventId ->
-                            navController.navigate(DeventraRoute.DetailPengelolaanAcara.createRoute(eventId))
-                        },
-                        onEditDraftClick = { eventId ->
-                            navController.navigate(DeventraRoute.BuatAcara.createRoute(eventId))
-                        },
-                        onOpenReportClick = { eventId ->
-                            navController.navigate(DeventraRoute.LaporanKehadiran.createRoute(eventId))
-                        },
-                        onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateOrganizerTab,
-                        onScanClick = ::openOrganizerQuickScan
-                    )
+                DeventraPage {
+                    HostedTabPage {
+                        OrganizerRbacGuard(
+                            onRequestVerificationClick = {
+                                profilViewModel.prepareVerificationForm()
+                                navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
+                            },
+                            onBackToParticipantClick = ::switchToParticipantMode
+                        ) {
+                            val state by acaraSayaViewModel.uiState.collectAsState()
+                            AcaraSayaScreen(
+                                uiState = state,
+                                onSearchQueryChange = acaraSayaViewModel::onSearchQueryChange,
+                                onFilterSelected = acaraSayaViewModel::onFilterSelected,
+                                onResetFilters = acaraSayaViewModel::resetFilters,
+                                onCreateEventClick = {
+                                    navController.navigate(DeventraRoute.BuatAcara.createRoute())
+                                },
+                                onManageEventClick = { eventId ->
+                                    navController.navigate(DeventraRoute.DetailPengelolaanAcara.createRoute(eventId))
+                                },
+                                onEditDraftClick = { eventId ->
+                                    navController.navigate(DeventraRoute.BuatAcara.createRoute(eventId))
+                                },
+                                onOpenReportClick = { eventId ->
+                                    navController.navigate(DeventraRoute.LaporanKehadiran.createRoute(eventId))
+                                },
+                                onBackClick = { navController.popBackStack() },
+                                onBottomTabSelected = ::navigateOrganizerTab,
+                                onScanClick = ::openOrganizerQuickScan
+                            )
+                        }
+            
+                    }
+            
                 }
             }
 
@@ -785,69 +862,72 @@ fun DeventraNavHost(
                     }
                 )
             ) { backStackEntry ->
-                OrganizerRbacGuard(
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode
-                ) { currentUser ->
-                    val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
-                    val isAuthorized = eventId.isBlank() ||
-                        LocalOrganizerEventRepository.canManageEvent(eventId, currentUser)
-                    if (!isAuthorized) {
-                        StagePlaceholderScreen(
-                            title = "Akses Acara Dibatasi",
-                            description = "Anda hanya dapat menyunting acara yang berada di bawah tanggung jawab organisasi Anda.",
-                            onBackClick = { navController.popBackStack() }
-                        )
-                    } else {
-                        LaunchedEffect(eventId) {
-                            if (eventId.isNotBlank()) {
-                                buatAcaraViewModel.loadForEdit(eventId)
-                            } else {
-                                buatAcaraViewModel.loadForCreate()
-                            }
-                        }
-                        val state by buatAcaraViewModel.uiState.collectAsState()
-                        BuatAcaraScreen(
-                            uiState = state,
-                            posterPresets = buatAcaraViewModel.posterPresets,
-                            selectableCategories = state.selectableCategories,
-                            onTitleChange = buatAcaraViewModel::onTitleChange,
-                            onCategoryChange = buatAcaraViewModel::onCategoryChange,
-                            onDescriptionChange = buatAcaraViewModel::onDescriptionChange,
-                            onDateChange = buatAcaraViewModel::onDateChange,
-                            onEventDatePicked = buatAcaraViewModel::onEventDatePicked,
-                            onStartTimeChange = buatAcaraViewModel::onStartTimeChange,
-                            onStartTimePicked = buatAcaraViewModel::onStartTimePicked,
-                            onEndTimeChange = buatAcaraViewModel::onEndTimeChange,
-                            onEndTimePicked = buatAcaraViewModel::onEndTimePicked,
-                            onLocationChange = buatAcaraViewModel::onLocationChange,
-                            onQuotaChange = buatAcaraViewModel::onQuotaChange,
-                            onDeadlineChange = buatAcaraViewModel::onDeadlineChange,
-                            onDeadlineDatePicked = buatAcaraViewModel::onDeadlineDatePicked,
-                            onNotesChange = buatAcaraViewModel::onNotesChange,
-                            onPosterSelected = buatAcaraViewModel::onPosterSelected,
-                            onSaveDraftClick = {
-                                buatAcaraViewModel.submit(publishDirectly = false) {
-                                    navController.popBackStack()
+                DeventraPage {
+                    OrganizerRbacGuard(
+                        onRequestVerificationClick = {
+                            profilViewModel.prepareVerificationForm()
+                            navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
+                        },
+                        onBackToParticipantClick = ::switchToParticipantMode
+                    ) { currentUser ->
+                        val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
+                        val isAuthorized = eventId.isBlank() ||
+                            LocalOrganizerEventRepository.canManageEvent(eventId, currentUser)
+                        if (!isAuthorized) {
+                            StagePlaceholderScreen(
+                                title = "Akses Acara Dibatasi",
+                                description = "Anda hanya dapat menyunting acara yang berada di bawah tanggung jawab organisasi Anda.",
+                                onBackClick = { navController.popBackStack() }
+                            )
+                        } else {
+                            LaunchedEffect(eventId) {
+                                if (eventId.isNotBlank()) {
+                                    buatAcaraViewModel.loadForEdit(eventId)
+                                } else {
+                                    buatAcaraViewModel.loadForCreate()
                                 }
-                            },
-                            onPublishClick = {
-                                buatAcaraViewModel.submit(publishDirectly = true) { savedId ->
-                                    if (state.isEditMode) {
+                            }
+                            val state by buatAcaraViewModel.uiState.collectAsState()
+                            BuatAcaraScreen(
+                                uiState = state,
+                                posterPresets = buatAcaraViewModel.posterPresets,
+                                selectableCategories = state.selectableCategories,
+                                onTitleChange = buatAcaraViewModel::onTitleChange,
+                                onCategoryChange = buatAcaraViewModel::onCategoryChange,
+                                onDescriptionChange = buatAcaraViewModel::onDescriptionChange,
+                                onDateChange = buatAcaraViewModel::onDateChange,
+                                onEventDatePicked = buatAcaraViewModel::onEventDatePicked,
+                                onStartTimeChange = buatAcaraViewModel::onStartTimeChange,
+                                onStartTimePicked = buatAcaraViewModel::onStartTimePicked,
+                                onEndTimeChange = buatAcaraViewModel::onEndTimeChange,
+                                onEndTimePicked = buatAcaraViewModel::onEndTimePicked,
+                                onLocationChange = buatAcaraViewModel::onLocationChange,
+                                onQuotaChange = buatAcaraViewModel::onQuotaChange,
+                                onDeadlineChange = buatAcaraViewModel::onDeadlineChange,
+                                onDeadlineDatePicked = buatAcaraViewModel::onDeadlineDatePicked,
+                                onNotesChange = buatAcaraViewModel::onNotesChange,
+                                onPosterSelected = buatAcaraViewModel::onPosterSelected,
+                                onSaveDraftClick = {
+                                    buatAcaraViewModel.submit(publishDirectly = false) {
                                         navController.popBackStack()
-                                    } else {
-                                        navController.navigate(DeventraRoute.DetailPengelolaanAcara.createRoute(savedId)) {
-                                            popUpTo(DeventraRoute.AcaraSaya.route) { inclusive = false }
+                                    }
+                                },
+                                onPublishClick = {
+                                    buatAcaraViewModel.submit(publishDirectly = true) { savedId ->
+                                        if (state.isEditMode) {
+                                            navController.popBackStack()
+                                        } else {
+                                            navController.navigate(DeventraRoute.DetailPengelolaanAcara.createRoute(savedId)) {
+                                                popUpTo(DeventraRoute.AcaraSaya.route) { inclusive = false }
+                                            }
                                         }
                                     }
-                                }
-                            },
-                            onBackClick = { navController.popBackStack() }
-                        )
+                                },
+                                onBackClick = { navController.popBackStack() }
+                            )
+                        }
                     }
+            
                 }
             }
 
@@ -856,59 +936,62 @@ fun DeventraNavHost(
                 route = DeventraRoute.DetailPengelolaanAcara.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                OrganizerEventRbacGuard(
-                    eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode,
-                    onUnauthorizedEventBack = { navController.popBackStack() }
-                ) { _, eventId ->
-                    LaunchedEffect(eventId) {
-                        detailPengelolaanViewModel.loadEvent(eventId)
-                    }
-                    val state by detailPengelolaanViewModel.uiState.collectAsState()
-                    val context = LocalContext.current
-                    DetailPengelolaanAcaraScreen(
-                        uiState = state,
-                        onOpenQrScannerClick = { id ->
-                            navController.navigate(DeventraRoute.PemindaiQr.createRoute(id))
+                DeventraPage {
+                    OrganizerEventRbacGuard(
+                        eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
+                        onRequestVerificationClick = {
+                            profilViewModel.prepareVerificationForm()
+                            navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
                         },
-                        onEditEventClick = { id ->
-                            navController.navigate(DeventraRoute.BuatAcara.createRoute(id))
-                        },
-                        onOpenParticipantsClick = { id ->
-                            navController.navigate(DeventraRoute.DaftarPeserta.createRoute(id))
-                        },
-                        onOpenAttendanceReportClick = { id ->
-                            navController.navigate(DeventraRoute.LaporanKehadiran.createRoute(id))
-                        },
-                        onOpenCertificatesClick = { id ->
-                            navController.navigate(DeventraRoute.KelolaSertifikat.createRoute(id))
-                        },
-                        onConfirmMarkCompleted = {
-                            detailPengelolaanViewModel.markEventCompleted { result ->
-                                result.onSuccess { outcome ->
-                                    if (outcome.organizerTermEnded) {
-                                        Toast.makeText(
-                                            context,
-                                            "Acara selesai. Masa kepanitiaan berakhir, akun kembali menjadi Peserta.",
-                                            Toast.LENGTH_LONG
-                                        ).show()
-                                        switchToParticipantMode()
-                                    } else {
-                                        Toast.makeText(context, "Acara ditandai selesai.", Toast.LENGTH_SHORT).show()
+                        onBackToParticipantClick = ::switchToParticipantMode,
+                        onUnauthorizedEventBack = { navController.popBackStack() }
+                    ) { _, eventId ->
+                        LaunchedEffect(eventId) {
+                            detailPengelolaanViewModel.loadEvent(eventId)
+                        }
+                        val state by detailPengelolaanViewModel.uiState.collectAsState()
+                        val context = LocalContext.current
+                        DetailPengelolaanAcaraScreen(
+                            uiState = state,
+                            onOpenQrScannerClick = { id ->
+                                navController.navigate(DeventraRoute.PemindaiQr.createRoute(id))
+                            },
+                            onEditEventClick = { id ->
+                                navController.navigate(DeventraRoute.BuatAcara.createRoute(id))
+                            },
+                            onOpenParticipantsClick = { id ->
+                                navController.navigate(DeventraRoute.DaftarPeserta.createRoute(id))
+                            },
+                            onOpenAttendanceReportClick = { id ->
+                                navController.navigate(DeventraRoute.LaporanKehadiran.createRoute(id))
+                            },
+                            onOpenCertificatesClick = { id ->
+                                navController.navigate(DeventraRoute.KelolaSertifikat.createRoute(id))
+                            },
+                            onConfirmMarkCompleted = {
+                                detailPengelolaanViewModel.markEventCompleted { result ->
+                                    result.onSuccess { outcome ->
+                                        if (outcome.organizerTermEnded) {
+                                            Toast.makeText(
+                                                context,
+                                                "Acara selesai. Masa kepanitiaan berakhir, akun kembali menjadi Peserta.",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                            switchToParticipantMode()
+                                        } else {
+                                            Toast.makeText(context, "Acara ditandai selesai.", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }.onFailure { failure ->
+                                        Toast.makeText(context, failure.message, Toast.LENGTH_LONG).show()
                                     }
-                                }.onFailure { failure ->
-                                    Toast.makeText(context, failure.message, Toast.LENGTH_LONG).show()
                                 }
-                            }
-                        },
-                        onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateOrganizerTab,
-                        onScanClick = { navController.navigate(DeventraRoute.PemindaiQr.createRoute(eventId)) }
-                    )
+                            },
+                            onBackClick = { navController.popBackStack() },
+                            onBottomTabSelected = ::navigateOrganizerTab,
+                            onScanClick = { navController.navigate(DeventraRoute.PemindaiQr.createRoute(eventId)) }
+                        )
+                    }
+            
                 }
             }
 
@@ -922,32 +1005,38 @@ fun DeventraNavHost(
                     }
                 )
             ) { backStackEntry ->
-                OrganizerRbacGuard(
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode
-                ) {
-                    val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
-                    LaunchedEffect(eventId) {
-                        if (eventId.isNotBlank()) {
-                            daftarPesertaViewModel.selectEvent(eventId)
+                DeventraPage {
+                    HostedTabPage {
+                        OrganizerRbacGuard(
+                            onRequestVerificationClick = {
+                                profilViewModel.prepareVerificationForm()
+                                navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
+                            },
+                            onBackToParticipantClick = ::switchToParticipantMode
+                        ) {
+                            val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
+                            LaunchedEffect(eventId) {
+                                if (eventId.isNotBlank()) {
+                                    daftarPesertaViewModel.selectEvent(eventId)
+                                }
+                            }
+                            val state by daftarPesertaViewModel.uiState.collectAsState()
+                            DaftarPesertaScreen(
+                                uiState = state,
+                                showEventSwitcher = eventId.isBlank(),
+                                onEventSelected = daftarPesertaViewModel::selectEvent,
+                                onSearchQueryChange = daftarPesertaViewModel::onSearchQueryChange,
+                                onFilterSelected = daftarPesertaViewModel::onFilterSelected,
+                                onExportClick = daftarPesertaViewModel::exportAttendeesCsv,
+                                onClearFeedback = daftarPesertaViewModel::clearFeedback,
+                                onBackClick = { navController.popBackStack() },
+                                onBottomTabSelected = ::navigateOrganizerTab,
+                                onScanClick = ::openOrganizerQuickScan
+                            )
                         }
+            
                     }
-                    val state by daftarPesertaViewModel.uiState.collectAsState()
-                    DaftarPesertaScreen(
-                        uiState = state,
-                        showEventSwitcher = eventId.isBlank(),
-                        onEventSelected = daftarPesertaViewModel::selectEvent,
-                        onSearchQueryChange = daftarPesertaViewModel::onSearchQueryChange,
-                        onFilterSelected = daftarPesertaViewModel::onFilterSelected,
-                        onExportClick = daftarPesertaViewModel::exportAttendeesCsv,
-                        onClearFeedback = daftarPesertaViewModel::clearFeedback,
-                        onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateOrganizerTab,
-                        onScanClick = ::openOrganizerQuickScan
-                    )
+            
                 }
             }
 
@@ -956,31 +1045,34 @@ fun DeventraNavHost(
                 route = DeventraRoute.PemindaiQr.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                ScannerReveal(navController = navController) {
-                OrganizerEventRbacGuard(
-                    eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode,
-                    onUnauthorizedEventBack = { navController.popBackStack() }
-                ) { _, eventId ->
-                    LaunchedEffect(eventId) {
-                        checkInViewModel.loadEvent(eventId)
-                    }
-                    val state by checkInViewModel.uiState.collectAsState()
-                    PemindaiQrScreen(
-                        uiState = state,
-                        onToggleTorch = checkInViewModel::toggleTorch,
-                        onQrCodeDetected = { rawPayload ->
-                            checkInViewModel.processScannedPayload(rawPayload) {
-                                navController.navigate(DeventraRoute.HasilCheckIn.createRoute(eventId))
-                            }
+                DeventraPage {
+                    ScannerReveal(navController = navController) {
+                    OrganizerEventRbacGuard(
+                        eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
+                        onRequestVerificationClick = {
+                            profilViewModel.prepareVerificationForm()
+                            navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
                         },
-                        onBackClick = { navController.popBackStack() }
-                    )
-                }
+                        onBackToParticipantClick = ::switchToParticipantMode,
+                        onUnauthorizedEventBack = { navController.popBackStack() }
+                    ) { _, eventId ->
+                        LaunchedEffect(eventId) {
+                            checkInViewModel.loadEvent(eventId)
+                        }
+                        val state by checkInViewModel.uiState.collectAsState()
+                        PemindaiQrScreen(
+                            uiState = state,
+                            onToggleTorch = checkInViewModel::toggleTorch,
+                            onQrCodeDetected = { rawPayload ->
+                                checkInViewModel.processScannedPayload(rawPayload) {
+                                    navController.navigate(DeventraRoute.HasilCheckIn.createRoute(eventId))
+                                }
+                            },
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+                    }
+            
                 }
             }
 
@@ -989,32 +1081,35 @@ fun DeventraNavHost(
                 route = DeventraRoute.HasilCheckIn.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                OrganizerEventRbacGuard(
-                    eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode,
-                    onUnauthorizedEventBack = { navController.popBackStack() }
-                ) { _, _ ->
-                    val state by checkInViewModel.uiState.collectAsState()
-                    val panitiaState by ringkasanPanitiaViewModel.uiState.collectAsState()
-                    HasilCheckInScreen(
-                        result = state.lastResult,
-                        hasUnreadNotifications = panitiaState.unreadNotificationCount > 0,
-                        onScanNextClick = { navController.popBackStack() },
-                        onBackToManageEventClick = {
-                            navController.popBackStack(
-                                route = DeventraRoute.DetailPengelolaanAcara.route,
-                                inclusive = false
-                            )
+                DeventraPage {
+                    OrganizerEventRbacGuard(
+                        eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
+                        onRequestVerificationClick = {
+                            profilViewModel.prepareVerificationForm()
+                            navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
                         },
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onBackClick = { navController.popBackStack() }
-                    )
+                        onBackToParticipantClick = ::switchToParticipantMode,
+                        onUnauthorizedEventBack = { navController.popBackStack() }
+                    ) { _, _ ->
+                        val state by checkInViewModel.uiState.collectAsState()
+                        val panitiaState by ringkasanPanitiaViewModel.uiState.collectAsState()
+                        HasilCheckInScreen(
+                            result = state.lastResult,
+                            hasUnreadNotifications = panitiaState.unreadNotificationCount > 0,
+                            onScanNextClick = { navController.popBackStack() },
+                            onBackToManageEventClick = {
+                                navController.popBackStack(
+                                    route = DeventraRoute.DetailPengelolaanAcara.route,
+                                    inclusive = false
+                                )
+                            },
+                            onNotificationClick = {
+                                navController.navigate(DeventraRoute.Notifikasi.route)
+                            },
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+            
                 }
             }
 
@@ -1023,26 +1118,29 @@ fun DeventraNavHost(
                 route = DeventraRoute.LaporanKehadiran.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                OrganizerEventRbacGuard(
-                    eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode,
-                    onUnauthorizedEventBack = { navController.popBackStack() }
-                ) { _, eventId ->
-                    LaunchedEffect(eventId) {
-                        laporanKehadiranViewModel.loadEvent(eventId)
+                DeventraPage {
+                    OrganizerEventRbacGuard(
+                        eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
+                        onRequestVerificationClick = {
+                            profilViewModel.prepareVerificationForm()
+                            navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
+                        },
+                        onBackToParticipantClick = ::switchToParticipantMode,
+                        onUnauthorizedEventBack = { navController.popBackStack() }
+                    ) { _, eventId ->
+                        LaunchedEffect(eventId) {
+                            laporanKehadiranViewModel.loadEvent(eventId)
+                        }
+                        val state by laporanKehadiranViewModel.uiState.collectAsState()
+                        LaporanKehadiranScreen(
+                            uiState = state,
+                            onFilterSelected = laporanKehadiranViewModel::onFilterSelected,
+                            onExportReportClick = { ctx -> laporanKehadiranViewModel.exportReport(ctx) },
+                            onClearExportMessage = laporanKehadiranViewModel::clearExportMessage,
+                            onBackClick = { navController.popBackStack() }
+                        )
                     }
-                    val state by laporanKehadiranViewModel.uiState.collectAsState()
-                    LaporanKehadiranScreen(
-                        uiState = state,
-                        onFilterSelected = laporanKehadiranViewModel::onFilterSelected,
-                        onExportReportClick = { ctx -> laporanKehadiranViewModel.exportReport(ctx) },
-                        onClearExportMessage = laporanKehadiranViewModel::clearExportMessage,
-                        onBackClick = { navController.popBackStack() }
-                    )
+            
                 }
             }
 
@@ -1051,218 +1149,257 @@ fun DeventraNavHost(
                 route = DeventraRoute.KelolaSertifikat.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                OrganizerEventRbacGuard(
-                    eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode,
-                    onUnauthorizedEventBack = { navController.popBackStack() }
-                ) { _, eventId ->
-                    LaunchedEffect(eventId) {
-                        kelolaSertifikatViewModel.loadEvent(eventId)
-                    }
-                    val state by kelolaSertifikatViewModel.uiState.collectAsState()
-                    val panitiaState by ringkasanPanitiaViewModel.uiState.collectAsState()
-                    KelolaSertifikatScreen(
-                        uiState = state,
-                        hasUnreadNotifications = panitiaState.unreadNotificationCount > 0,
-                        onToggleRequireCheckIn = kelolaSertifikatViewModel::setRequireCheckIn,
-                        onOpenTemplatePreview = kelolaSertifikatViewModel::openTemplatePreview,
-                        onCloseTemplatePreview = kelolaSertifikatViewModel::closeTemplatePreview,
-                        onIssueForTicket = kelolaSertifikatViewModel::issueForTicket,
-                        onIssueAllEligible = kelolaSertifikatViewModel::issueAllEligible,
-                        onStartPdfExport = kelolaSertifikatViewModel::startPdfExport,
-                        onPdfSaved = kelolaSertifikatViewModel::onPdfSaved,
-                        onPdfError = kelolaSertifikatViewModel::onPdfError,
-                        onOpenSavedPdfViewer = kelolaSertifikatViewModel::openSavedPdfViewer,
-                        onCloseSavedPdfViewer = kelolaSertifikatViewModel::closeSavedPdfViewer,
-                        onClearFeedback = kelolaSertifikatViewModel::clearFeedback,
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
+                DeventraPage {
+                    OrganizerEventRbacGuard(
+                        eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
+                        onRequestVerificationClick = {
+                            profilViewModel.prepareVerificationForm()
+                            navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
                         },
-                        onBackClick = { navController.popBackStack() }
-                    )
+                        onBackToParticipantClick = ::switchToParticipantMode,
+                        onUnauthorizedEventBack = { navController.popBackStack() }
+                    ) { _, eventId ->
+                        LaunchedEffect(eventId) {
+                            kelolaSertifikatViewModel.loadEvent(eventId)
+                        }
+                        val state by kelolaSertifikatViewModel.uiState.collectAsState()
+                        val panitiaState by ringkasanPanitiaViewModel.uiState.collectAsState()
+                        KelolaSertifikatScreen(
+                            uiState = state,
+                            hasUnreadNotifications = panitiaState.unreadNotificationCount > 0,
+                            onToggleRequireCheckIn = kelolaSertifikatViewModel::setRequireCheckIn,
+                            onOpenTemplatePreview = kelolaSertifikatViewModel::openTemplatePreview,
+                            onCloseTemplatePreview = kelolaSertifikatViewModel::closeTemplatePreview,
+                            onIssueForTicket = kelolaSertifikatViewModel::issueForTicket,
+                            onIssueAllEligible = kelolaSertifikatViewModel::issueAllEligible,
+                            onStartPdfExport = kelolaSertifikatViewModel::startPdfExport,
+                            onPdfSaved = kelolaSertifikatViewModel::onPdfSaved,
+                            onPdfError = kelolaSertifikatViewModel::onPdfError,
+                            onOpenSavedPdfViewer = kelolaSertifikatViewModel::openSavedPdfViewer,
+                            onCloseSavedPdfViewer = kelolaSertifikatViewModel::closeSavedPdfViewer,
+                            onClearFeedback = kelolaSertifikatViewModel::clearFeedback,
+                            onNotificationClick = {
+                                navController.navigate(DeventraRoute.Notifikasi.route)
+                            },
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+            
                 }
             }
 
             // 4.10 Profil Mode Panitia (alih balik ke Mode Peserta + menu akun)
             composable(DeventraRoute.ProfilPanitia.route) {
-                OrganizerRbacGuard(
-                    onRequestVerificationClick = {
-                        profilViewModel.prepareVerificationForm()
-                        navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
-                    },
-                    onBackToParticipantClick = ::switchToParticipantMode
-                ) { organizer ->
-                    val panitiaState by ringkasanPanitiaViewModel.uiState.collectAsState()
-                    ProfilPanitiaScreen(
-                        organizer = organizer,
-                        hasUnreadNotifications = panitiaState.unreadNotificationCount > 0,
-                        onSwitchToParticipantClick = ::switchToParticipantMode,
-                        onEditProfileClick = {
-                            profilViewModel.prepareEditProfile()
-                            navController.navigate(DeventraRoute.EditProfil.route)
-                        },
-                        onNotificationSettingsClick = {
-                            navController.navigate(DeventraRoute.PengaturanNotifikasi.route)
-                        },
-                        onHelpSupportClick = {
-                            navController.navigate(DeventraRoute.BantuanDukungan.route)
-                        },
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onConfirmLogout = ::navigateToLoginClearingStack,
-                        onBottomTabSelected = ::navigateOrganizerTab,
-                        onScanClick = ::openOrganizerQuickScan
-                    )
+                DeventraPage {
+                    HostedTabPage {
+                        OrganizerRbacGuard(
+                            onRequestVerificationClick = {
+                                profilViewModel.prepareVerificationForm()
+                                navController.navigate(DeventraRoute.PengajuanVerifikasiPanitia.route)
+                            },
+                            onBackToParticipantClick = ::switchToParticipantMode
+                        ) { organizer ->
+                            val panitiaState by ringkasanPanitiaViewModel.uiState.collectAsState()
+                            ProfilPanitiaScreen(
+                                organizer = organizer,
+                                hasUnreadNotifications = panitiaState.unreadNotificationCount > 0,
+                                onSwitchToParticipantClick = ::switchToParticipantMode,
+                                onEditProfileClick = {
+                                    profilViewModel.prepareEditProfile()
+                                    navController.navigate(DeventraRoute.EditProfil.route)
+                                },
+                                onNotificationSettingsClick = {
+                                    navController.navigate(DeventraRoute.PengaturanNotifikasi.route)
+                                },
+                                onHelpSupportClick = {
+                                    navController.navigate(DeventraRoute.BantuanDukungan.route)
+                                },
+                                onNotificationClick = {
+                                    navController.navigate(DeventraRoute.Notifikasi.route)
+                                },
+                                onConfirmLogout = ::navigateToLoginClearingStack,
+                                onBottomTabSelected = ::navigateOrganizerTab,
+                                onScanClick = ::openOrganizerQuickScan
+                            )
+                        }
+            
+                    }
+            
                 }
             }
 
             // 6. Edit Profil
             composable(DeventraRoute.EditProfil.route) {
-                val editState by profilViewModel.editState.collectAsState()
-                EditProfilScreen(
-                    uiState = editState,
-                    onNameChange = profilViewModel::onEditNameChange,
-                    onFacultyChange = profilViewModel::onEditFacultyChange,
-                    onStudyProgramChange = profilViewModel::onEditStudyProgramChange,
-                    onPhoneChange = profilViewModel::onEditPhoneChange,
-                    onBioChange = profilViewModel::onEditBioChange,
-                    onSaveClick = profilViewModel::saveProfile,
-                    onBackClick = { navController.popBackStack() },
-                    onAvatarSelected = profilViewModel::onEditAvatarSelected,
-                    onResetAvatar = profilViewModel::onResetAvatar,
-                    onAvatarError = profilViewModel::onEditAvatarError
-                )
+                DeventraPage {
+                    val editState by profilViewModel.editState.collectAsState()
+                    EditProfilScreen(
+                        uiState = editState,
+                        onNameChange = profilViewModel::onEditNameChange,
+                        onFacultyChange = profilViewModel::onEditFacultyChange,
+                        onStudyProgramChange = profilViewModel::onEditStudyProgramChange,
+                        onPhoneChange = profilViewModel::onEditPhoneChange,
+                        onBioChange = profilViewModel::onEditBioChange,
+                        onSaveClick = profilViewModel::saveProfile,
+                        onBackClick = { navController.popBackStack() },
+                        onAvatarSelected = profilViewModel::onEditAvatarSelected,
+                        onResetAvatar = profilViewModel::onResetAvatar,
+                        onAvatarError = profilViewModel::onEditAvatarError
+                    )
+            
+                }
             }
 
             // 7. Pusat Notifikasi
             composable(DeventraRoute.Notifikasi.route) {
-                val notifState by notifikasiViewModel.uiState.collectAsState()
-                PusatNotifikasiScreen(
-                    uiState = notifState,
-                    onFilterSelected = notifikasiViewModel::selectFilter,
-                    onNotificationItemClick = { item -> notifikasiViewModel.markRead(item.id) },
-                    onMarkAllReadClick = notifikasiViewModel::markAllRead,
-                    onBackClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val notifState by notifikasiViewModel.uiState.collectAsState()
+                    PusatNotifikasiScreen(
+                        uiState = notifState,
+                        onFilterSelected = notifikasiViewModel::selectFilter,
+                        onNotificationItemClick = { item -> notifikasiViewModel.markRead(item.id) },
+                        onMarkAllReadClick = notifikasiViewModel::markAllRead,
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // 8. Pengaturan Notifikasi
             composable(DeventraRoute.PengaturanNotifikasi.route) {
-                val notifSettings by settingsViewModel.notifSettingsState.collectAsState()
-                PengaturanNotifikasiScreen(
-                    uiState = notifSettings,
-                    onPrefsChanged = settingsViewModel::updateNotifPrefs,
-                    onSaveClick = settingsViewModel::saveNotifPrefs,
-                    onBackClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val notifSettings by settingsViewModel.notifSettingsState.collectAsState()
+                    PengaturanNotifikasiScreen(
+                        uiState = notifSettings,
+                        onPrefsChanged = settingsViewModel::updateNotifPrefs,
+                        onSaveClick = settingsViewModel::saveNotifPrefs,
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // 9. Pengaturan Privasi
             composable(DeventraRoute.PengaturanPrivasi.route) {
-                val privacyState by settingsViewModel.privacyState.collectAsState()
-                PengaturanPrivasiScreen(
-                    uiState = privacyState,
-                    onPrivacyPrefsChanged = settingsViewModel::updatePrivacyPrefs,
-                    onOldPasswordChange = settingsViewModel::onOldPasswordChange,
-                    onNewPasswordChange = settingsViewModel::onNewPasswordChange,
-                    onConfirmPasswordChange = settingsViewModel::onConfirmPasswordChange,
-                    onSubmitChangePassword = settingsViewModel::submitChangePassword,
-                    onBackClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val privacyState by settingsViewModel.privacyState.collectAsState()
+                    PengaturanPrivasiScreen(
+                        uiState = privacyState,
+                        onPrivacyPrefsChanged = settingsViewModel::updatePrivacyPrefs,
+                        onOldPasswordChange = settingsViewModel::onOldPasswordChange,
+                        onNewPasswordChange = settingsViewModel::onNewPasswordChange,
+                        onConfirmPasswordChange = settingsViewModel::onConfirmPasswordChange,
+                        onSubmitChangePassword = settingsViewModel::submitChangePassword,
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // 10. Bantuan & Dukungan
             composable(DeventraRoute.BantuanDukungan.route) {
-                val helpState by settingsViewModel.helpState.collectAsState()
-                BantuanDukunganScreen(
-                    uiState = helpState,
-                    onToggleFaq = settingsViewModel::toggleFaq,
-                    onSubjectChange = settingsViewModel::onHelpSubjectChange,
-                    onMessageChange = settingsViewModel::onHelpMessageChange,
-                    onSubmitClick = settingsViewModel::submitHelpRequest,
-                    onBackClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val helpState by settingsViewModel.helpState.collectAsState()
+                    BantuanDukunganScreen(
+                        uiState = helpState,
+                        onToggleFaq = settingsViewModel::toggleFaq,
+                        onSubjectChange = settingsViewModel::onHelpSubjectChange,
+                        onMessageChange = settingsViewModel::onHelpMessageChange,
+                        onSubmitClick = settingsViewModel::submitHelpRequest,
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // 11. Pengajuan Verifikasi Panitia
             composable(DeventraRoute.PengajuanVerifikasiPanitia.route) {
-                val verificationState by profilViewModel.verificationState.collectAsState()
-                PengajuanVerifikasiPanitiaScreen(
-                    uiState = verificationState,
-                    onOrganizationChange = profilViewModel::onVerificationOrgChange,
-                    onPositionChange = profilViewModel::onVerificationPositionChange,
-                    onFacultyUnitChange = profilViewModel::onVerificationFacultyChange,
-                    onDocumentSelected = profilViewModel::onVerificationDocumentSelected,
-                    onNotesChange = profilViewModel::onVerificationNotesChange,
-                    onSubmitClick = profilViewModel::submitVerification,
-                    onBackClick = { navController.popBackStack() }
-                )
+                DeventraPage {
+                    val verificationState by profilViewModel.verificationState.collectAsState()
+                    PengajuanVerifikasiPanitiaScreen(
+                        uiState = verificationState,
+                        onOrganizationChange = profilViewModel::onVerificationOrgChange,
+                        onPositionChange = profilViewModel::onVerificationPositionChange,
+                        onFacultyUnitChange = profilViewModel::onVerificationFacultyChange,
+                        onDocumentSelected = profilViewModel::onVerificationDocumentSelected,
+                        onNotesChange = profilViewModel::onVerificationNotesChange,
+                        onSubmitClick = profilViewModel::submitVerification,
+                        onBackClick = { navController.popBackStack() }
+                    )
+            
+                }
             }
 
             // ==================== TAHAP 5 — PANEL ADMINISTRATOR (RBAC GUARDED) ====================
 
             // 5.1 Ringkasan Admin
             composable(DeventraRoute.RingkasanAdmin.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val state by ringkasanAdminViewModel.uiState.collectAsState()
-                    RingkasanAdminScreen(
-                        uiState = state,
-                        onOpenVerifikasiPanitiaClick = {
-                            navController.navigate(DeventraRoute.VerifikasiPanitia.route)
-                        },
-                        onOpenModerasiAcaraClick = {
-                            navController.navigate(DeventraRoute.ModerasiAcara.route)
-                        },
-                        onOpenDataAcaraClick = {
-                            navController.navigate(DeventraRoute.DataAcaraAdmin.route)
-                        },
-                        onOpenKategoriAcaraClick = {
-                            navController.navigate(DeventraRoute.KategoriAcara.route)
-                        },
-                        onOpenLaporanAnalitikClick = {
-                            navController.navigate(DeventraRoute.LaporanAnalitik.route)
-                        },
-                        onOpenManajemenPenggunaClick = {
-                            navController.navigate(DeventraRoute.ManajemenPengguna.route)
-                        },
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onBottomTabSelected = ::navigateAdminTab
-                    )
+                DeventraPage {
+                    HostedTabPage {
+                        AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                            val state by ringkasanAdminViewModel.uiState.collectAsState()
+                            RingkasanAdminScreen(
+                                uiState = state,
+                                onOpenVerifikasiPanitiaClick = {
+                                    navController.navigate(DeventraRoute.VerifikasiPanitia.route)
+                                },
+                                onOpenModerasiAcaraClick = {
+                                    navController.navigate(DeventraRoute.ModerasiAcara.route)
+                                },
+                                onOpenDataAcaraClick = {
+                                    navController.navigate(DeventraRoute.DataAcaraAdmin.route)
+                                },
+                                onOpenKategoriAcaraClick = {
+                                    navController.navigate(DeventraRoute.KategoriAcara.route)
+                                },
+                                onOpenLaporanAnalitikClick = {
+                                    navController.navigate(DeventraRoute.LaporanAnalitik.route)
+                                },
+                                onOpenManajemenPenggunaClick = {
+                                    navController.navigate(DeventraRoute.ManajemenPengguna.route)
+                                },
+                                onNotificationClick = {
+                                    navController.navigate(DeventraRoute.Notifikasi.route)
+                                },
+                                onBottomTabSelected = ::navigateAdminTab
+                            )
+                        }
+            
+                    }
+            
                 }
             }
 
             // 5.2 Verifikasi Panitia
             composable(DeventraRoute.VerifikasiPanitia.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val state by tinjauanAdminViewModel.verifikasiState.collectAsState()
-                    val adminState by ringkasanAdminViewModel.uiState.collectAsState()
-                    VerifikasiPanitiaScreen(
-                        uiState = state,
-                        hasUnreadNotifications = adminState.hasUnreadNotifications,
-                        onSearchQueryChange = tinjauanAdminViewModel::onVerificationSearchChange,
-                        onFilterSelected = tinjauanAdminViewModel::onVerificationFilterSelected,
-                        onSwitchToModerasiClick = {
-                            navController.navigate(DeventraRoute.ModerasiAcara.route) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onApplicationClick = { applicationId ->
-                            navController.navigate(DeventraRoute.DetailVerifikasiPanitia.createRoute(applicationId))
-                        },
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onClearFeedback = tinjauanAdminViewModel::clearVerificationFeedback,
-                        onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateAdminTab
-                    )
+                DeventraPage {
+                    HostedTabPage {
+                        AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                            val state by tinjauanAdminViewModel.verifikasiState.collectAsState()
+                            val adminState by ringkasanAdminViewModel.uiState.collectAsState()
+                            VerifikasiPanitiaScreen(
+                                uiState = state,
+                                hasUnreadNotifications = adminState.hasUnreadNotifications,
+                                onSearchQueryChange = tinjauanAdminViewModel::onVerificationSearchChange,
+                                onFilterSelected = tinjauanAdminViewModel::onVerificationFilterSelected,
+                                onSwitchToModerasiClick = {
+                                    navController.navigate(DeventraRoute.ModerasiAcara.route) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onApplicationClick = { applicationId ->
+                                    navController.navigate(DeventraRoute.DetailVerifikasiPanitia.createRoute(applicationId))
+                                },
+                                onNotificationClick = {
+                                    navController.navigate(DeventraRoute.Notifikasi.route)
+                                },
+                                onClearFeedback = tinjauanAdminViewModel::clearVerificationFeedback,
+                                onBackClick = { navController.popBackStack() },
+                                onBottomTabSelected = ::navigateAdminTab
+                            )
+                        }
+            
+                    }
+            
                 }
             }
 
@@ -1271,51 +1408,57 @@ fun DeventraNavHost(
                 route = DeventraRoute.DetailVerifikasiPanitia.route,
                 arguments = listOf(navArgument("applicationId") { type = NavType.StringType })
             ) { backStackEntry ->
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val applicationId = backStackEntry.arguments?.getString("applicationId").orEmpty()
-                    LaunchedEffect(applicationId) {
-                        tinjauanAdminViewModel.loadApplication(applicationId)
+                DeventraPage {
+                    AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                        val applicationId = backStackEntry.arguments?.getString("applicationId").orEmpty()
+                        LaunchedEffect(applicationId) {
+                            tinjauanAdminViewModel.loadApplication(applicationId)
+                        }
+                        val state by tinjauanAdminViewModel.detailVerifikasiState.collectAsState()
+                        DetailVerifikasiPanitiaScreen(
+                            uiState = state,
+                            onRejectionReasonChange = tinjauanAdminViewModel::onRejectionReasonChange,
+                            onApproveClick = { id -> tinjauanAdminViewModel.approveApplication(id) },
+                            onRejectClick = { id -> tinjauanAdminViewModel.rejectApplication(id) },
+                            onClearFeedback = tinjauanAdminViewModel::clearDetailFeedback,
+                            onBackClick = { navController.popBackStack() }
+                        )
                     }
-                    val state by tinjauanAdminViewModel.detailVerifikasiState.collectAsState()
-                    DetailVerifikasiPanitiaScreen(
-                        uiState = state,
-                        onRejectionReasonChange = tinjauanAdminViewModel::onRejectionReasonChange,
-                        onApproveClick = { id -> tinjauanAdminViewModel.approveApplication(id) },
-                        onRejectClick = { id -> tinjauanAdminViewModel.rejectApplication(id) },
-                        onClearFeedback = tinjauanAdminViewModel::clearDetailFeedback,
-                        onBackClick = { navController.popBackStack() }
-                    )
+            
                 }
             }
 
             // 5.4 Moderasi Acara
             composable(DeventraRoute.ModerasiAcara.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val state by tinjauanAdminViewModel.moderasiState.collectAsState()
-                    val adminState by ringkasanAdminViewModel.uiState.collectAsState()
-                    ModerasiAcaraScreen(
-                        uiState = state,
-                        hasUnreadNotifications = adminState.hasUnreadNotifications,
-                        onSearchQueryChange = tinjauanAdminViewModel::onModerationSearchChange,
-                        onFilterSelected = tinjauanAdminViewModel::onModerationFilterSelected,
-                        onSwitchToVerifikasiClick = {
-                            navController.navigate(DeventraRoute.VerifikasiPanitia.route) {
-                                launchSingleTop = true
-                            }
-                        },
-                        onEventClick = { eventId ->
-                            navController.navigate(DeventraRoute.DetailReviewAcara.createRoute(eventId))
-                        },
-                        onQuickApproveClick = { eventId ->
-                            tinjauanAdminViewModel.approveEvent(eventId, fromListQuickAction = true)
-                        },
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onClearFeedback = tinjauanAdminViewModel::clearModerationFeedback,
-                        onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateAdminTab
-                    )
+                DeventraPage {
+                    AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                        val state by tinjauanAdminViewModel.moderasiState.collectAsState()
+                        val adminState by ringkasanAdminViewModel.uiState.collectAsState()
+                        ModerasiAcaraScreen(
+                            uiState = state,
+                            hasUnreadNotifications = adminState.hasUnreadNotifications,
+                            onSearchQueryChange = tinjauanAdminViewModel::onModerationSearchChange,
+                            onFilterSelected = tinjauanAdminViewModel::onModerationFilterSelected,
+                            onSwitchToVerifikasiClick = {
+                                navController.navigate(DeventraRoute.VerifikasiPanitia.route) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onEventClick = { eventId ->
+                                navController.navigate(DeventraRoute.DetailReviewAcara.createRoute(eventId))
+                            },
+                            onQuickApproveClick = { eventId ->
+                                tinjauanAdminViewModel.approveEvent(eventId, fromListQuickAction = true)
+                            },
+                            onNotificationClick = {
+                                navController.navigate(DeventraRoute.Notifikasi.route)
+                            },
+                            onClearFeedback = tinjauanAdminViewModel::clearModerationFeedback,
+                            onBackClick = { navController.popBackStack() },
+                            onBottomTabSelected = ::navigateAdminTab
+                        )
+                    }
+            
                 }
             }
 
@@ -1324,143 +1467,178 @@ fun DeventraNavHost(
                 route = DeventraRoute.DetailReviewAcara.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
-                    LaunchedEffect(eventId) {
-                        tinjauanAdminViewModel.loadEventForReview(eventId)
+                DeventraPage {
+                    AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                        val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
+                        LaunchedEffect(eventId) {
+                            tinjauanAdminViewModel.loadEventForReview(eventId)
+                        }
+                        val state by tinjauanAdminViewModel.detailReviewState.collectAsState()
+                        DetailReviewAcaraScreen(
+                            uiState = state,
+                            onNotesChange = tinjauanAdminViewModel::onModerationNotesChange,
+                            onApproveClick = { id -> tinjauanAdminViewModel.approveEvent(id) },
+                            onRejectClick = { id -> tinjauanAdminViewModel.rejectEvent(id) },
+                            onClearFeedback = tinjauanAdminViewModel::clearDetailFeedback,
+                            onBackClick = { navController.popBackStack() }
+                        )
                     }
-                    val state by tinjauanAdminViewModel.detailReviewState.collectAsState()
-                    DetailReviewAcaraScreen(
-                        uiState = state,
-                        onNotesChange = tinjauanAdminViewModel::onModerationNotesChange,
-                        onApproveClick = { id -> tinjauanAdminViewModel.approveEvent(id) },
-                        onRejectClick = { id -> tinjauanAdminViewModel.rejectEvent(id) },
-                        onClearFeedback = tinjauanAdminViewModel::clearDetailFeedback,
-                        onBackClick = { navController.popBackStack() }
-                    )
+            
                 }
             }
 
             // 5.6 Manajemen Data Acara (Adaptasi Mobile)
             composable(DeventraRoute.DataAcaraAdmin.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val state by dataAcaraAdminViewModel.uiState.collectAsState()
-                    DataAcaraScreen(
-                        uiState = state,
-                        onSearchQueryChange = dataAcaraAdminViewModel::onSearchQueryChange,
-                        onCategorySelected = dataAcaraAdminViewModel::onCategorySelected,
-                        onStatusSelected = dataAcaraAdminViewModel::onStatusSelected,
-                        onResetFilters = dataAcaraAdminViewModel::resetFilters,
-                        onEventDetailClick = { eventId ->
-                            navController.navigate(DeventraRoute.DetailReviewAcara.createRoute(eventId))
-                        },
-                        onBackClick = { navController.popBackStack() }
-                    )
+                DeventraPage {
+                    AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                        val state by dataAcaraAdminViewModel.uiState.collectAsState()
+                        DataAcaraScreen(
+                            uiState = state,
+                            onSearchQueryChange = dataAcaraAdminViewModel::onSearchQueryChange,
+                            onCategorySelected = dataAcaraAdminViewModel::onCategorySelected,
+                            onStatusSelected = dataAcaraAdminViewModel::onStatusSelected,
+                            onResetFilters = dataAcaraAdminViewModel::resetFilters,
+                            onEventDetailClick = { eventId ->
+                                navController.navigate(DeventraRoute.DetailReviewAcara.createRoute(eventId))
+                            },
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+            
                 }
             }
 
             // 5.7 Manajemen Pengguna
             composable(DeventraRoute.ManajemenPengguna.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val state by manajemenPenggunaViewModel.uiState.collectAsState()
-                    val adminState by ringkasanAdminViewModel.uiState.collectAsState()
-                    ManajemenPenggunaScreen(
-                        uiState = state,
-                        hasUnreadNotifications = adminState.hasUnreadNotifications,
-                        onSearchQueryChange = manajemenPenggunaViewModel::onSearchQueryChange,
-                        onRoleFilterSelected = manajemenPenggunaViewModel::onRoleFilterSelected,
-                        onStatusFilterSelected = manajemenPenggunaViewModel::onStatusFilterSelected,
-                        onOpenUserDetail = manajemenPenggunaViewModel::openUserDetail,
-                        onCloseUserDetail = manajemenPenggunaViewModel::closeUserDetail,
-                        onToggleUserStatus = manajemenPenggunaViewModel::toggleUserStatus,
-                        onToggleOrganizerAccess = manajemenPenggunaViewModel::toggleOrganizerAccess,
-                        onClearFeedback = manajemenPenggunaViewModel::clearFeedback,
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onBackClick = { navController.popBackStack() },
-                        onBottomTabSelected = ::navigateAdminTab
-                    )
+                DeventraPage {
+                    HostedTabPage {
+                        AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                            val state by manajemenPenggunaViewModel.uiState.collectAsState()
+                            val adminState by ringkasanAdminViewModel.uiState.collectAsState()
+                            ManajemenPenggunaScreen(
+                                uiState = state,
+                                hasUnreadNotifications = adminState.hasUnreadNotifications,
+                                onSearchQueryChange = manajemenPenggunaViewModel::onSearchQueryChange,
+                                onRoleFilterSelected = manajemenPenggunaViewModel::onRoleFilterSelected,
+                                onStatusFilterSelected = manajemenPenggunaViewModel::onStatusFilterSelected,
+                                onOpenUserDetail = manajemenPenggunaViewModel::openUserDetail,
+                                onCloseUserDetail = manajemenPenggunaViewModel::closeUserDetail,
+                                onToggleUserStatus = manajemenPenggunaViewModel::toggleUserStatus,
+                                onToggleOrganizerAccess = manajemenPenggunaViewModel::toggleOrganizerAccess,
+                                onClearFeedback = manajemenPenggunaViewModel::clearFeedback,
+                                onNotificationClick = {
+                                    navController.navigate(DeventraRoute.Notifikasi.route)
+                                },
+                                onBackClick = { navController.popBackStack() },
+                                onBottomTabSelected = ::navigateAdminTab
+                            )
+                        }
+            
+                    }
+            
                 }
             }
 
             // 5.8 Manajemen Kategori Acara
             composable(DeventraRoute.KategoriAcara.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val state by kategoriAcaraViewModel.uiState.collectAsState()
-                    KategoriAcaraScreen(
-                        uiState = state,
-                        onAddClick = kategoriAcaraViewModel::openAddDialog,
-                        onEditClick = kategoriAcaraViewModel::openEditDialog,
-                        onToggleActive = kategoriAcaraViewModel::toggleCategoryActive,
-                        onNameInputChange = kategoriAcaraViewModel::onNameInputChange,
-                        onDescriptionInputChange = kategoriAcaraViewModel::onDescriptionInputChange,
-                        onDismissDialog = kategoriAcaraViewModel::closeDialog,
-                        onSaveDialog = kategoriAcaraViewModel::saveCategoryDialog,
-                        onClearFeedback = kategoriAcaraViewModel::clearFeedback,
-                        onBackClick = { navController.popBackStack() }
-                    )
+                DeventraPage {
+                    AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                        val state by kategoriAcaraViewModel.uiState.collectAsState()
+                        KategoriAcaraScreen(
+                            uiState = state,
+                            onAddClick = kategoriAcaraViewModel::openAddDialog,
+                            onEditClick = kategoriAcaraViewModel::openEditDialog,
+                            onToggleActive = kategoriAcaraViewModel::toggleCategoryActive,
+                            onNameInputChange = kategoriAcaraViewModel::onNameInputChange,
+                            onDescriptionInputChange = kategoriAcaraViewModel::onDescriptionInputChange,
+                            onDismissDialog = kategoriAcaraViewModel::closeDialog,
+                            onSaveDialog = kategoriAcaraViewModel::saveCategoryDialog,
+                            onClearFeedback = kategoriAcaraViewModel::clearFeedback,
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+            
                 }
             }
 
             // 5.9 Laporan, Analitik & Log Audit
             composable(DeventraRoute.LaporanAnalitik.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
-                    val state by laporanAnalitikViewModel.uiState.collectAsState()
-                    LaporanAnalitikScreen(
-                        uiState = state,
-                        onAuditFilterSelected = laporanAnalitikViewModel::selectAuditFilter,
-                        onExportReportClick = laporanAnalitikViewModel::exportAuditCsv,
-                        onClearExportMessage = laporanAnalitikViewModel::clearExportMessage,
-                        onBackClick = { navController.popBackStack() }
-                    )
+                DeventraPage {
+                    AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) {
+                        val state by laporanAnalitikViewModel.uiState.collectAsState()
+                        LaporanAnalitikScreen(
+                            uiState = state,
+                            onAuditFilterSelected = laporanAnalitikViewModel::selectAuditFilter,
+                            onExportReportClick = laporanAnalitikViewModel::exportAuditCsv,
+                            onClearExportMessage = laporanAnalitikViewModel::clearExportMessage,
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+            
                 }
             }
 
             // 5.10 Profil Administrator
             composable(DeventraRoute.ProfilAdmin.route) {
-                AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) { adminUser ->
-                    val adminState by ringkasanAdminViewModel.uiState.collectAsState()
-                    val resetState by DemoDataReset.state.collectAsState()
-                    ProfilAdminScreen(
-                        admin = adminUser,
-                        hasUnreadNotifications = adminState.hasUnreadNotifications,
-                        onOpenDataAcaraClick = {
-                            navController.navigate(DeventraRoute.DataAcaraAdmin.route)
-                        },
-                        onOpenKategoriAcaraClick = {
-                            navController.navigate(DeventraRoute.KategoriAcara.route)
-                        },
-                        onOpenLaporanAnalitikClick = {
-                            navController.navigate(DeventraRoute.LaporanAnalitik.route)
-                        },
-                        onEditProfileClick = {
-                            profilViewModel.prepareEditProfile()
-                            navController.navigate(DeventraRoute.EditProfil.route)
-                        },
-                        onNotificationSettingsClick = {
-                            navController.navigate(DeventraRoute.PengaturanNotifikasi.route)
-                        },
-                        onHelpSupportClick = {
-                            navController.navigate(DeventraRoute.BantuanDukungan.route)
-                        },
-                        onNotificationClick = {
-                            navController.navigate(DeventraRoute.Notifikasi.route)
-                        },
-                        onConfirmLogout = ::navigateToLoginClearingStack,
-                        onBottomTabSelected = ::navigateAdminTab,
-                        isResettingDemoData = resetState == DemoResetState.RUNNING,
-                        resetResultMessage = when (resetState) {
-                            DemoResetState.DONE -> "Data demo telah direset"
-                            DemoResetState.FAILED -> "Reset Data Demo gagal. Periksa koneksi lalu coba lagi."
-                            else -> null
-                        },
-                        onConfirmResetDemoData = DemoDataReset::start,
-                        onResetDoneMessageShown = DemoDataReset::acknowledge
-                    )
+                DeventraPage {
+                    HostedTabPage {
+                        AdminRbacGuard(onUnauthorizedBack = ::switchToParticipantMode) { adminUser ->
+                            val adminState by ringkasanAdminViewModel.uiState.collectAsState()
+                            val resetState by DemoDataReset.state.collectAsState()
+                            ProfilAdminScreen(
+                                admin = adminUser,
+                                hasUnreadNotifications = adminState.hasUnreadNotifications,
+                                onOpenDataAcaraClick = {
+                                    navController.navigate(DeventraRoute.DataAcaraAdmin.route)
+                                },
+                                onOpenKategoriAcaraClick = {
+                                    navController.navigate(DeventraRoute.KategoriAcara.route)
+                                },
+                                onOpenLaporanAnalitikClick = {
+                                    navController.navigate(DeventraRoute.LaporanAnalitik.route)
+                                },
+                                onEditProfileClick = {
+                                    profilViewModel.prepareEditProfile()
+                                    navController.navigate(DeventraRoute.EditProfil.route)
+                                },
+                                onNotificationSettingsClick = {
+                                    navController.navigate(DeventraRoute.PengaturanNotifikasi.route)
+                                },
+                                onHelpSupportClick = {
+                                    navController.navigate(DeventraRoute.BantuanDukungan.route)
+                                },
+                                onNotificationClick = {
+                                    navController.navigate(DeventraRoute.Notifikasi.route)
+                                },
+                                onConfirmLogout = ::navigateToLoginClearingStack,
+                                onBottomTabSelected = ::navigateAdminTab,
+                                isResettingDemoData = resetState == DemoResetState.RUNNING,
+                                resetResultMessage = when (resetState) {
+                                    DemoResetState.DONE -> "Data demo telah direset"
+                                    DemoResetState.FAILED -> "Reset Data Demo gagal. Periksa koneksi lalu coba lagi."
+                                    else -> null
+                                },
+                                onConfirmResetDemoData = DemoDataReset::start,
+                                onResetDoneMessageShown = DemoDataReset::acknowledge
+                            )
+                        }
+            
+                    }
+            
                 }
             }
         }
+
+        DeventraPersistentTabBar(
+            currentRoute = currentRoute,
+            glassState = tabBarGlass,
+            onParticipantTabSelected = ::navigateBottomTab,
+            onOrganizerTabSelected = ::navigateOrganizerTab,
+            onAdminTabSelected = ::navigateAdminTab,
+            onParticipantScanClick = ::openParticipantQuickScan,
+            onOrganizerScanClick = ::openOrganizerQuickScan
+        )
+
         if (currentRoute != null && currentRoute != DeventraRoute.Splash.route) {
             DeventraSyncStatusOverlay()
         }

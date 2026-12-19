@@ -28,8 +28,12 @@ data class BerandaUiState(
     val userName: String = NoSessionAccount.name,
     val userAvatarUrl: String? = null,
     @param:DrawableRes val userLocalAvatarRes: Int = R.drawable.avatar_ahmad_fauzan,
-    /** Pintasan kategori (sama dengan filter Jelajahi): mengetuknya membuka Jelajahi dengan kategori tersebut. */
-    val categories: List<EventCategory> = DemoEventRepository.exploreCategories,
+    /**
+     * Filter "Acara Mendatang": "Semua" ditambah kategori yang memang punya acara mendatang, agar tidak
+     * ada pilihan yang hasilnya kosong.
+     */
+    val categories: List<EventCategory> = upcomingCategoriesOf(DemoEventRepository.upcomingEvents),
+    val selectedCategory: EventCategory = EventCategory.SEMUA,
     val featuredEvent: EventItem? = DemoEventRepository.featuredEvent,
     val featuredBannerEvents: List<EventItem> =
         listOf(DemoEventRepository.featuredEvent) + DemoEventRepository.upcomingEvents.take(2),
@@ -40,6 +44,14 @@ data class BerandaUiState(
     val unreadNotificationCount: Int = 0,
     val loadState: UiLoadState<Unit> = UiLoadState.Success(Unit)
 ) {
+    /** Acara mendatang sesuai kategori terpilih. */
+    val filteredUpcomingEvents: List<EventItem>
+        get() = if (selectedCategory == EventCategory.SEMUA) {
+            upcomingEvents
+        } else {
+            upcomingEvents.filter { it.category == selectedCategory }
+        }
+
     val hasAnyVisibleEvents: Boolean
         get() = featuredEvent != null ||
             upcomingEvents.isNotEmpty() ||
@@ -47,9 +59,15 @@ data class BerandaUiState(
             recommendedEvents.isNotEmpty()
 }
 
+/** "Semua" ditambah kategori yang muncul di [events], mengikuti urutan filter Jelajahi. */
+internal fun upcomingCategoriesOf(events: List<EventItem>): List<EventCategory> {
+    val present = events.map { it.category }.toSet()
+    return DemoEventRepository.exploreCategories.filter { it == EventCategory.SEMUA || it in present }
+}
+
 /**
- * Beranda hanya menyajikan sorotan acara. Pencarian dan filter dipusatkan di Jelajahi agar tidak
- * ada dua tempat pencarian dengan hasil berbeda.
+ * Beranda hanya menyajikan sorotan acara. Chip kategori menyaring "Acara Mendatang" langsung di
+ * tempat; pencarian dan filter lengkap (tanggal, lokasi) tetap di Jelajahi.
  */
 class BerandaViewModel(
     private val sessionRepository: SessionRepository = DeventraServiceLocator.sessionRepository
@@ -100,6 +118,11 @@ class BerandaViewModel(
             .launchIn(vmScope)
     }
 
+    /** Menyaring "Acara Mendatang" tanpa berpindah halaman. */
+    fun onCategorySelected(category: EventCategory) {
+        _uiState.update { it.copy(selectedCategory = category) }
+    }
+
     override fun onCleared() {
         vmScope.cancel()
         super.onCleared()
@@ -110,10 +133,15 @@ class BerandaViewModel(
         val upcoming = live(DemoEventRepository.upcomingEvents)
         // Acara baru dari panitia yang sudah disetujui admin.
         val newlyPublished = catalog.filterNot { it.id in seedIds }
+        val allUpcoming = upcoming + newlyPublished
+        val categories = upcomingCategoriesOf(allUpcoming)
         return state.copy(
             featuredEvent = featured.firstOrNull(),
             featuredBannerEvents = featured + upcoming.take(2),
-            upcomingEvents = upcoming + newlyPublished,
+            upcomingEvents = allUpcoming,
+            categories = categories,
+            // Kategori terpilih hilang (mis. acaranya dihapus panitia): kembali ke Semua.
+            selectedCategory = state.selectedCategory.takeIf { it in categories } ?: EventCategory.SEMUA,
             popularEvents = live(DemoEventRepository.popularEvents),
             recommendedEvents = if (showRecommendations) live(DemoEventRepository.recommendedEvents) else emptyList()
         )

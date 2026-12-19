@@ -26,17 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.LaptopMac
-import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -55,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deventra.core.components.DeventraCategoryChip
+import com.deventra.core.components.chipIcon
 import com.deventra.core.components.DeventraDarkBrandTopBar
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraFilterChipDropdown
@@ -194,7 +188,7 @@ fun JelajahiAcaraScreen(
                         DeventraCategoryChip(
                             label = category.label,
                             selected = category == uiState.selectedCategory,
-                            leadingIcon = categoryIcon(category),
+                            leadingIcon = category.chipIcon(),
                             onClick = { onCategorySelected(category) }
                         )
                     }
@@ -250,16 +244,6 @@ fun JelajahiAcaraScreen(
             item { Spacer(modifier = Modifier.height(spacing.spaceSm)) }
         }
     }
-}
-
-private fun categoryIcon(category: EventCategory): ImageVector = when (category) {
-    EventCategory.SEMUA -> Icons.Outlined.Layers
-    EventCategory.SEMINAR -> Icons.Outlined.Mic
-    EventCategory.WORKSHOP -> Icons.Outlined.LaptopMac
-    EventCategory.KOMPETISI -> Icons.Outlined.EmojiEvents
-    EventCategory.TALKSHOW -> Icons.Outlined.Forum
-    EventCategory.FESTIVAL -> Icons.Outlined.Celebration
-    EventCategory.SENI_BUDAYA -> Icons.Outlined.Palette
 }
 
 @Composable

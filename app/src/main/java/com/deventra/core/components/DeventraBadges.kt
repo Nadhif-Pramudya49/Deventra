@@ -11,6 +11,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.LaptopMac
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.data.model.EventCategory
 
 enum class SemanticTone {
     SUCCESS,
@@ -233,4 +241,15 @@ fun DeventraCategoryChip(
             color = contentColor
         )
     }
+}
+
+/** Ikon kategori acara pada chip filter (Beranda dan Jelajahi memakai ikon yang sama). */
+fun EventCategory.chipIcon(): ImageVector = when (this) {
+    EventCategory.SEMUA -> Icons.Outlined.Layers
+    EventCategory.SEMINAR -> Icons.Outlined.Mic
+    EventCategory.WORKSHOP -> Icons.Outlined.LaptopMac
+    EventCategory.KOMPETISI -> Icons.Outlined.EmojiEvents
+    EventCategory.TALKSHOW -> Icons.Outlined.Forum
+    EventCategory.FESTIVAL -> Icons.Outlined.Celebration
+    EventCategory.SENI_BUDAYA -> Icons.Outlined.Palette
 }

@@ -1,4 +1,4 @@
--- Menambahkan 3 acara UII dan mengganti poster Forum Kepemimpinan di server yang sudah berisi data, tanpa Reset Data Demo.
+-- Menambahkan 3 acara UII dan mengganti poster Kuliah Umum YBW UII Leadership Academy di server yang sudah berisi data, tanpa Reset Data Demo.
 -- Jalankan di Supabase Dashboard → SQL Editor. Aman dijalankan ulang: acara yang sudah ada hanya
 -- diperbarui info dan tanggalnya; kuota dan jumlah pendaftar tidak diubah.
 -- Isinya sama dengan evt-upcoming-03 s.d. 05 di DemoEventData.kt.
@@ -63,7 +63,7 @@ on conflict (id) do update set
     location_area = excluded.location_area,
     organizer_id = excluded.organizer_id;
 
--- Poster baru untuk Forum Kepemimpinan Mahasiswa (yang akan datang dan yang sudah selesai).
+-- Poster baru untuk Kuliah Umum YBW UII Leadership Academy (yang akan datang dan sesi perdana yang sudah selesai).
 update public.events
 set local_image_res = 'poster_leadership_academy'
 where id in ('evt-upcoming-01', 'evt-past-03');

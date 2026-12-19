@@ -6,7 +6,6 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -70,13 +69,6 @@ object ScanRevealTransition {
 
     private fun NavBackStackEntry.isScanner() = destination.route in scannerRoutes
 
-    /**
-     * Halaman di bawah lingkaran ditahan tetap tampil selama animasi lingkaran (yang baru dimulai setelah
-     * frame pertama tergambar) berjalan, lalu dilepas tanpa terlihat.
-     */
-    private const val KEEP_ALIVE_MILLIS = 1100
-    internal val keepAlive = fadeOut(animationSpec = tween(durationMillis = 1, delayMillis = KEEP_ALIVE_MILLIS))
-
     internal fun AnimatedContentTransitionScope<NavBackStackEntry>.isOpeningScanner() =
         active != null && targetState.isScanner()
 
@@ -130,7 +122,7 @@ fun AnimatedVisibilityScope.ScannerReveal(
 }
 
 /** Menunggu dua frame agar frame berat pertama sudah selesai digambar sebelum animasi dimulai. */
-private suspend fun awaitRenderedFrames() {
+internal suspend fun awaitRenderedFrames() {
     withFrameNanos { }
     withFrameNanos { }
 }

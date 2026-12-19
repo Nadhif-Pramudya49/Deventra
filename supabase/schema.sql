@@ -473,3 +473,186 @@ $$;
 
 revoke all on function public.reset_demo_data() from public, anon;
 grant execute on function public.reset_demo_data() to authenticated;
+
+-- ============================================================================
+-- Perapian data: nama penyelenggara tanpa BEM/LEM/DPM
+--
+-- Panitia acara umumnya mahasiswa di luar LEM maupun DPM, jadi nama penyelenggara lama yang masih
+-- tersimpan di server diganti ke nama kepanitiaan netral (sama dengan DemoEventData.kt). Nama di luar
+-- daftar yang masih memuat BEM/LEM/DPM menjadi "Panitia Mahasiswa …". Aman dijalankan ulang.
+-- ============================================================================
+
+update public.events t set organizer = r.new_name
+from (values
+        ('Himpunan Mahasiswa Informatika LEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('Himpunan Mahasiswa Informatika BEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('LEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('BEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('LEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('BEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('LEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('BEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('LEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('BEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('LEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('BEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('LEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM KM UII',                                 'Yayasan Badan Wakaf (YBW) UII'),
+        ('UKM Olahraga & LEM UII',                     'UKM Olahraga UII'),
+        ('UKM Olahraga & BEM KM UII',                  'UKM Olahraga UII')
+) as r(old_name, new_name)
+where t.organizer = r.old_name;
+update public.events set organizer = regexp_replace(organizer, '\m(BEM|LEM|DPM)( KM)?\M', 'Panitia Mahasiswa', 'g')
+where organizer ~ '\m(BEM|LEM|DPM)\M';
+
+update public.tickets t set organizer = r.new_name
+from (values
+        ('Himpunan Mahasiswa Informatika LEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('Himpunan Mahasiswa Informatika BEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('LEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('BEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('LEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('BEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('LEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('BEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('LEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('BEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('LEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('BEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('LEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM KM UII',                                 'Yayasan Badan Wakaf (YBW) UII'),
+        ('UKM Olahraga & LEM UII',                     'UKM Olahraga UII'),
+        ('UKM Olahraga & BEM KM UII',                  'UKM Olahraga UII')
+) as r(old_name, new_name)
+where t.organizer = r.old_name;
+update public.tickets set organizer = regexp_replace(organizer, '\m(BEM|LEM|DPM)( KM)?\M', 'Panitia Mahasiswa', 'g')
+where organizer ~ '\m(BEM|LEM|DPM)\M';
+
+update public.certificates t set organizer = r.new_name
+from (values
+        ('Himpunan Mahasiswa Informatika LEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('Himpunan Mahasiswa Informatika BEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('LEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('BEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('LEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('BEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('LEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('BEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('LEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('BEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('LEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('BEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('LEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM KM UII',                                 'Yayasan Badan Wakaf (YBW) UII'),
+        ('UKM Olahraga & LEM UII',                     'UKM Olahraga UII'),
+        ('UKM Olahraga & BEM KM UII',                  'UKM Olahraga UII')
+) as r(old_name, new_name)
+where t.organizer = r.old_name;
+update public.certificates set organizer = regexp_replace(organizer, '\m(BEM|LEM|DPM)( KM)?\M', 'Panitia Mahasiswa', 'g')
+where organizer ~ '\m(BEM|LEM|DPM)\M';
+
+update public.activity_history t set organizer = r.new_name
+from (values
+        ('Himpunan Mahasiswa Informatika LEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('Himpunan Mahasiswa Informatika BEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('LEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('BEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('LEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('BEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('LEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('BEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('LEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('BEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('LEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('BEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('LEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM KM UII',                                 'Yayasan Badan Wakaf (YBW) UII'),
+        ('UKM Olahraga & LEM UII',                     'UKM Olahraga UII'),
+        ('UKM Olahraga & BEM KM UII',                  'UKM Olahraga UII')
+) as r(old_name, new_name)
+where t.organizer = r.old_name;
+update public.activity_history set organizer = regexp_replace(organizer, '\m(BEM|LEM|DPM)( KM)?\M', 'Panitia Mahasiswa', 'g')
+where organizer ~ '\m(BEM|LEM|DPM)\M';
+
+update public.profiles t set organization_name = r.new_name
+from (values
+        ('Himpunan Mahasiswa Informatika LEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('Himpunan Mahasiswa Informatika BEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('LEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('BEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('LEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('BEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('LEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('BEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('LEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('BEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('LEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('BEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('LEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM KM UII',                                 'Yayasan Badan Wakaf (YBW) UII'),
+        ('UKM Olahraga & LEM UII',                     'UKM Olahraga UII'),
+        ('UKM Olahraga & BEM KM UII',                  'UKM Olahraga UII')
+) as r(old_name, new_name)
+where t.organization_name = r.old_name;
+update public.profiles set organization_name = regexp_replace(organization_name, '\m(BEM|LEM|DPM)( KM)?\M', 'Panitia Mahasiswa', 'g')
+where organization_name ~ '\m(BEM|LEM|DPM)\M';
+
+update public.verification_requests t set organization_name = r.new_name
+from (values
+        ('Himpunan Mahasiswa Informatika LEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('Himpunan Mahasiswa Informatika BEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('LEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('BEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('LEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('BEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('LEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('BEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('LEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('BEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('LEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('BEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('LEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM KM UII',                                 'Yayasan Badan Wakaf (YBW) UII'),
+        ('UKM Olahraga & LEM UII',                     'UKM Olahraga UII'),
+        ('UKM Olahraga & BEM KM UII',                  'UKM Olahraga UII')
+) as r(old_name, new_name)
+where t.organization_name = r.old_name;
+update public.verification_requests set organization_name = regexp_replace(organization_name, '\m(BEM|LEM|DPM)( KM)?\M', 'Panitia Mahasiswa', 'g')
+where organization_name ~ '\m(BEM|LEM|DPM)\M';
+
+update public.verification_applications t set organization_name = r.new_name
+from (values
+        ('Himpunan Mahasiswa Informatika LEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('Himpunan Mahasiswa Informatika BEM FTI UII', 'Himpunan Mahasiswa Informatika (HMIF) UII'),
+        ('LEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('BEM Fakultas Teknologi Industri UII',        'Panitia Mahasiswa FTI UII'),
+        ('LEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('BEM FTI UII',                                'Panitia Mahasiswa FTI UII'),
+        ('LEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('BEM Fakultas Bisnis dan Ekonomika UII',      'Panitia Mahasiswa FBE UII'),
+        ('LEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('BEM Fakultas Kedokteran UII',                'Panitia Mahasiswa FK UII'),
+        ('LEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('BEM Fakultas Hukum UII',                     'Panitia Mahasiswa FH UII'),
+        ('LEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM Universitas Islam Indonesia',            'Yayasan Badan Wakaf (YBW) UII'),
+        ('BEM KM UII',                                 'Yayasan Badan Wakaf (YBW) UII'),
+        ('UKM Olahraga & LEM UII',                     'UKM Olahraga UII'),
+        ('UKM Olahraga & BEM KM UII',                  'UKM Olahraga UII')
+) as r(old_name, new_name)
+where t.organization_name = r.old_name;
+update public.verification_applications set organization_name = regexp_replace(organization_name, '\m(BEM|LEM|DPM)( KM)?\M', 'Panitia Mahasiswa', 'g')
+where organization_name ~ '\m(BEM|LEM|DPM)\M';
+
+update public.events
+set description = replace(replace(replace(description,
+        'ketua lembaga mahasiswa lintas fakultas', 'ketua organisasi mahasiswa lintas fakultas'),
+        'jejaring antar-LEM/DPM', 'jejaring antar-organisasi mahasiswa'),
+        'jejaring antar-BEM', 'jejaring antar-organisasi mahasiswa')
+where description ~ '(LEM|BEM|DPM)' or description like '%lembaga mahasiswa lintas fakultas%';

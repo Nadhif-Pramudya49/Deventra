@@ -48,6 +48,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,6 +69,12 @@ import com.deventra.core.designsystem.DeventraThemeTokens
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
+
+/**
+ * true di dalam halaman tab yang bilahnya digambar oleh bilah tetap di NavHost: bilah milik halaman
+ * cukup menyisakan ruang setinggi bilah agar tata letak dan padding konten tidak berubah.
+ */
+val LocalTabBarHosted = staticCompositionLocalOf { false }
 
 /**
  * Item generik bilah navigasi bawah yang dipakai bersama oleh seluruh peran
@@ -103,6 +110,17 @@ private fun DeventraNavyBottomBar(
     modifier: Modifier = Modifier,
     centerAction: DeventraCenterScanAction? = null
 ) {
+    if (LocalTabBarHosted.current) {
+        // Tinggi = padding atas (4/6) + ruang tombol Scan (16) + pil (6 + 54 + 6) + padding bawah (10).
+        Spacer(
+            modifier = modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(if (centerAction != null) 96.dp else 82.dp)
+        )
+        return
+    }
+
     val barNavy = DeventraColors.NavyDeep
     val activeGold = DeventraColors.GoldMuted
     val pillShape = RoundedCornerShape(30.dp)

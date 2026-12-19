@@ -1,6 +1,7 @@
 package com.deventra.feature.participant.home
 
 import com.deventra.data.model.DemoEventRepository
+import com.deventra.data.model.EventCategory
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
 import org.junit.After
@@ -38,9 +39,32 @@ class BerandaViewModelTest {
     }
 
     @Test
-    fun categoryShortcuts_matchJelajahiFilters() {
-        // Pintasan kategori membuka Jelajahi; setiap kategori harus tersedia sebagai filter di sana.
-        assertEquals(DemoEventRepository.exploreCategories, BerandaViewModel().uiState.value.categories)
+    fun categoryFilter_offersOnlyCategoriesWithUpcomingEvents() {
+        val state = BerandaViewModel().uiState.value
+        assertEquals(EventCategory.SEMUA, state.categories.first())
+        assertEquals(EventCategory.SEMUA, state.selectedCategory)
+        // Setiap pilihan selain "Semua" menghasilkan minimal satu acara, dan urutannya sama dengan Jelajahi.
+        state.categories.drop(1).forEach { category ->
+            assertTrue(category.name, state.upcomingEvents.any { it.category == category })
+        }
+        assertEquals(DemoEventRepository.exploreCategories.filter { it in state.categories }, state.categories)
+    }
+
+    @Test
+    fun selectingCategory_filtersUpcomingEventsInPlace() {
+        val viewModel = BerandaViewModel()
+        val category = viewModel.uiState.value.categories[1]
+
+        viewModel.onCategorySelected(category)
+        val state = viewModel.uiState.value
+        assertEquals(category, state.selectedCategory)
+        assertTrue(state.filteredUpcomingEvents.isNotEmpty())
+        assertTrue(state.filteredUpcomingEvents.all { it.category == category })
+        // Bagian lain tidak ikut tersaring.
+        assertEquals(5, state.upcomingEvents.size)
+
+        viewModel.onCategorySelected(EventCategory.SEMUA)
+        assertEquals(5, viewModel.uiState.value.filteredUpcomingEvents.size)
     }
 
     @Test

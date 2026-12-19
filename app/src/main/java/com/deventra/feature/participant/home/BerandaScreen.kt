@@ -1,5 +1,12 @@
 package com.deventra.feature.participant.home
 
+import com.deventra.core.components.chipIcon
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,7 +88,7 @@ import com.deventra.data.model.EventItem
 fun BerandaScreen(
     uiState: BerandaUiState,
     onSearchClick: () -> Unit,
-    onCategoryShortcutClick: (EventCategory) -> Unit,
+    onCategorySelected: (EventCategory) -> Unit,
     onNotificationClick: () -> Unit,
     onEventClick: (EventItem) -> Unit,
     onRegisterFeaturedClick: (EventItem) -> Unit,
@@ -229,7 +236,7 @@ fun BerandaScreen(
                                                 } else {
                                                     "Notifikasi"
                                                 },
-                                                tint = Color.White,
+                                                tint = DeventraColors.GoldMuted,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                             if (uiState.unreadNotificationCount > 0) {
@@ -237,10 +244,10 @@ fun BerandaScreen(
                                                     modifier = Modifier
                                                         .align(Alignment.TopEnd)
                                                         .offset(x = (-6).dp, y = 6.dp)
-                                                        .size(9.dp)
+                                                        .size(10.dp)
                                                         .clip(CircleShape)
-                                                        .background(Color(0xFFE3BE76))
-                                                        .border(1.dp, navyTop, CircleShape)
+                                                        .background(Color(0xFFEF4444))
+                                                        .border(1.5.dp, navyTop, CircleShape)
                                                 )
                                             }
                                         }
@@ -316,26 +323,7 @@ fun BerandaScreen(
                     }
                 }
 
-                // Pintasan kategori: membuka Jelajahi dengan kategori terpilih
-                item(key = "category_chips") {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = spacing.margin),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)
-                    ) {
-                        items(
-                            items = uiState.categories,
-                            key = { it.name }
-                        ) { category ->
-                            DeventraCategoryChip(
-                                label = category.label,
-                                selected = false,
-                                onClick = { onCategoryShortcutClick(category) }
-                            )
-                        }
-                    }
-                }
-
-                // Section: Acara Mendatang
+                // Section: Acara Mendatang + filter kategori langsung di tempat
                 if (uiState.upcomingEvents.isNotEmpty()) {
                     item(key = "upcoming_section") {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)) {
@@ -347,16 +335,56 @@ fun BerandaScreen(
                             )
                             LazyRow(
                                 contentPadding = PaddingValues(horizontal = spacing.margin),
-                                horizontalArrangement = Arrangement.spacedBy(spacing.gutter)
+                                horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                             ) {
                                 items(
-                                    items = uiState.upcomingEvents,
-                                    key = { it.id }
-                                ) { event ->
-                                    CompactHorizontalEventCard(
-                                        event = event,
-                                        onClick = { onEventClick(event) }
+                                    items = uiState.categories,
+                                    key = { it.name }
+                                ) { category ->
+                                    DeventraCategoryChip(
+                                        label = category.label,
+                                        selected = category == uiState.selectedCategory,
+                                        leadingIcon = category.chipIcon(),
+                                        onClick = { onCategorySelected(category) }
                                     )
+                                }
+                            }
+                            // Isi daftar berganti pudar saat kategori diganti; daftar kembali ke awal.
+                            AnimatedContent(
+                                targetState = uiState.selectedCategory,
+                                transitionSpec = {
+                                    (fadeIn(tween(220, delayMillis = 60)) + slideInHorizontally(tween(320)) { it / 12 })
+                                        .togetherWith(fadeOut(tween(120)))
+                                },
+                                label = "upcomingFilter"
+                            ) { category ->
+                                val events = if (category == EventCategory.SEMUA) {
+                                    uiState.upcomingEvents
+                                } else {
+                                    uiState.upcomingEvents.filter { it.category == category }
+                                }
+                                if (events.isEmpty()) {
+                                    Text(
+                                        text = "Belum ada acara ${category.label.lowercase()} mendatang.",
+                                        style = DeventraThemeTokens.typography.bodyMd,
+                                        color = DeventraColors.OnSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = spacing.margin, vertical = spacing.spaceMd)
+                                    )
+                                } else {
+                                    LazyRow(
+                                        contentPadding = PaddingValues(horizontal = spacing.margin),
+                                        horizontalArrangement = Arrangement.spacedBy(spacing.gutter)
+                                    ) {
+                                        items(
+                                            items = events,
+                                            key = { it.id }
+                                        ) { event ->
+                                            CompactHorizontalEventCard(
+                                                event = event,
+                                                onClick = { onEventClick(event) }
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -459,7 +487,7 @@ fun BerandaScreenPreview() {
         BerandaScreen(
             uiState = BerandaUiState(userName = "Ahmad Fauzan"),
             onSearchClick = {},
-            onCategoryShortcutClick = {},
+            onCategorySelected = {},
             onNotificationClick = {},
             onEventClick = {},
             onRegisterFeaturedClick = {},

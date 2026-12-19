@@ -123,17 +123,21 @@ fun DeventraRoleBrandTopBar(
                                 } else {
                                     "Notifikasi"
                                 },
-                                tint = Color.White,
+                                tint = DeventraColors.GoldMuted,
                                 modifier = Modifier.size(24.dp)
                             )
                             if (hasUnreadNotifications) {
+                                // Titik merah dengan tepi navy agar tetap terlihat di atas lonceng emas.
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
-                                        .offset(x = (-1).dp, y = 1.dp)
-                                        .size(8.dp)
+                                        .offset(x = 1.dp, y = (-1).dp)
+                                        .size(10.dp)
                                         .clip(CircleShape)
-                                        .background(DeventraColors.GoldMuted)
+                                        .background(DeventraColors.NavyDeep)
+                                        .padding(1.5.dp)
+                                        .clip(CircleShape)
+                                        .background(UnreadBadgeRed)
                                 )
                             }
                         }
@@ -353,3 +357,6 @@ fun DeventraOrganizerBrandTopBar(
         onAvatarClick = onAvatarClick
     )
 }
+
+/** Warna titik notifikasi belum dibaca di atas lonceng emas. */
+internal val UnreadBadgeRed = Color(0xFFEF4444)

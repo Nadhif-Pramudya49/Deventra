@@ -267,10 +267,10 @@ private fun HeroGuideShortcutButton(onClick: () -> Unit) {
             .clip(CircleShape)
             .clickable(
                 role = Role.Button,
-                onClickLabel = "Buka Panduan Login",
+                onClickLabel = "Buka Bantuan Masuk",
                 onClick = onClick
             )
-            .semantics { contentDescription = "Buka Panduan Login" },
+            .semantics { contentDescription = "Buka Bantuan Masuk" },
         contentAlignment = Alignment.Center
     ) {
         Box(modifier = Modifier.size(44.dp)) {
@@ -454,7 +454,7 @@ private fun LoginGuideEntryCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = "Panduan Login",
+                        text = "Bantuan Masuk",
                         style = DeventraThemeTokens.typography.labelLg.copy(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
@@ -462,7 +462,7 @@ private fun LoginGuideEntryCard(
                         color = DeventraColors.NavyDeep
                     )
                     Text(
-                        text = "Lihat langkah masuk ke aplikasi, ketentuan akun, dan solusi jika mengalami kendala.",
+                        text = "Lupa sandi, email ditolak, atau kendala lain saat masuk.",
                         style = DeventraThemeTokens.typography.caption.copy(lineHeight = 16.sp),
                         color = AuthHeroTokens.TextSecondary
                     )
