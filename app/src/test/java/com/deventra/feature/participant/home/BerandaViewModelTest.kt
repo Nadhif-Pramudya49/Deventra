@@ -2,6 +2,7 @@ package com.deventra.feature.participant.home
 
 import com.deventra.data.model.EventCategory
 import com.deventra.data.repository.LocalSessionRepository
+import com.deventra.data.repository.ParticipantEventRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +17,7 @@ class BerandaViewModelTest {
     @Before
     fun setup() {
         LocalSessionRepository.resetToSeed()
+        ParticipantEventRepository.resetToSeed()
         LocalSessionRepository.login("21523001@students.uii.ac.id", "deventra123")
     }
 
@@ -30,7 +32,8 @@ class BerandaViewModelTest {
         assertEquals("Ahmad Fauzan", state.userName)
         assertEquals(EventCategory.SEMUA, state.selectedCategory)
         assertNotNull(state.featuredEvent)
-        assertEquals(2, state.upcomingEvents.size)
+        assertEquals(5, state.upcomingEvents.size)
+        assertTrue(state.upcomingEvents.any { it.title == "Ngaji bareng Gus Baha" })
         assertEquals(1, state.popularEvents.size)
         assertEquals(1, state.recommendedEvents.size)
         assertTrue(state.hasAnyVisibleEvents)
@@ -44,7 +47,7 @@ class BerandaViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(EventCategory.WORKSHOP, state.selectedCategory)
         assertNull(state.featuredEvent)
-        assertTrue(state.upcomingEvents.isEmpty())
+        assertEquals(listOf("evt-upcoming-04"), state.upcomingEvents.map { it.id })
         assertEquals(1, state.popularEvents.size)
         assertEquals(1, state.recommendedEvents.size)
     }

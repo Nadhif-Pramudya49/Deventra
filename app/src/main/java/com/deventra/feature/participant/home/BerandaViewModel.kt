@@ -10,6 +10,7 @@ import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.unreadCountFor
+import com.deventra.data.repository.ParticipantEventRepository
 import com.deventra.data.repository.SessionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,11 +51,12 @@ class BerandaViewModel(
     private val sessionRepository: SessionRepository = DeventraServiceLocator.sessionRepository
 ) : ViewModel() {
 
-    private val allFeatured = DemoEventRepository.featuredEvent
-    private val allUpcoming = DemoEventRepository.upcomingEvents
-    private val allPopular = DemoEventRepository.popularEvents
-    private val allRecommended = DemoEventRepository.recommendedEvents
-    private val defaultBannerEvents = listOf(allFeatured) + allUpcoming.take(2)
+    // Isi bagian mengikuti katalog terkini: perubahan panitia dan moderasi admin langsung terlihat.
+    private var catalog: List<EventItem> = ParticipantEventRepository.events.value
+    private val seedIds = DemoEventRepository.allActiveEvents.map { it.id }.toSet()
+
+    private fun live(seed: List<EventItem>): List<EventItem> =
+        seed.mapNotNull { item -> catalog.firstOrNull { it.id == item.id } }
 
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val _uiState = MutableStateFlow(BerandaUiState())
@@ -77,6 +79,13 @@ class BerandaViewModel(
                 )
             }
         }.launchIn(vmScope)
+
+        ParticipantEventRepository.events
+            .onEach { events ->
+                catalog = events
+                _uiState.update(::applyFilter)
+            }
+            .launchIn(vmScope)
 
         sessionRepository.accountChanges
             .onEach { resetFilters() }
@@ -124,12 +133,16 @@ class BerandaViewModel(
             return matchesCategory && matchesQuery
         }
 
+        val featured = live(listOf(DemoEventRepository.featuredEvent))
+        val upcoming = live(DemoEventRepository.upcomingEvents)
+        // Acara baru dari panitia yang sudah disetujui admin.
+        val newlyPublished = catalog.filterNot { it.id in seedIds }
         return state.copy(
-            featuredEvent = allFeatured.takeIf(::matches),
-            featuredBannerEvents = defaultBannerEvents,
-            upcomingEvents = allUpcoming.filter(::matches),
-            popularEvents = allPopular.filter(::matches),
-            recommendedEvents = allRecommended.filter(::matches)
+            featuredEvent = featured.firstOrNull(::matches),
+            featuredBannerEvents = featured + upcoming.take(2),
+            upcomingEvents = (upcoming + newlyPublished).filter(::matches),
+            popularEvents = live(DemoEventRepository.popularEvents).filter(::matches),
+            recommendedEvents = live(DemoEventRepository.recommendedEvents).filter(::matches)
         )
     }
 }

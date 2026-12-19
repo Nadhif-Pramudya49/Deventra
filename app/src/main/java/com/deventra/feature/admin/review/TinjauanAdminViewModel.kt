@@ -5,6 +5,7 @@ import com.deventra.data.model.EventItem
 import com.deventra.data.model.EventPublishStatus
 import com.deventra.data.model.OrganizerVerificationApplication
 import com.deventra.data.model.OrganizerVerificationStatus
+import com.deventra.data.remote.EventsMerge
 import com.deventra.data.repository.AdminRepository
 import com.deventra.data.repository.LocalAdminRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
@@ -143,7 +144,7 @@ class TinjauanAdminViewModel(
 
         vmScope.launch {
             combine(
-                organizerRepository.managedEvents,
+                EventsMerge.liveEvents(organizerRepository),
                 moderationSearch,
                 moderationFilter,
                 moderationFeedback
@@ -178,7 +179,7 @@ class TinjauanAdminViewModel(
 
         vmScope.launch {
             combine(
-                organizerRepository.managedEvents,
+                EventsMerge.liveEvents(organizerRepository),
                 selectedEventId
             ) { events, targetId ->
                 events.firstOrNull { it.id == targetId }
