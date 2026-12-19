@@ -1,13 +1,11 @@
 package com.deventra.feature.participant.home
 
-import com.deventra.data.model.EventCategory
+import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,8 +28,8 @@ class BerandaViewModelTest {
         val state = viewModel.uiState.value
 
         assertEquals("Ahmad Fauzan", state.userName)
-        assertEquals(EventCategory.SEMUA, state.selectedCategory)
         assertNotNull(state.featuredEvent)
+        assertEquals(3, state.featuredBannerEvents.size)
         assertEquals(5, state.upcomingEvents.size)
         assertTrue(state.upcomingEvents.any { it.title == "Ngaji bareng Gus Baha" })
         assertEquals(1, state.popularEvents.size)
@@ -40,42 +38,25 @@ class BerandaViewModelTest {
     }
 
     @Test
-    fun selectingWorkshopCategory_filtersEventsCorrectly() {
-        val viewModel = BerandaViewModel()
-        viewModel.onCategorySelected(EventCategory.WORKSHOP)
-
-        val state = viewModel.uiState.value
-        assertEquals(EventCategory.WORKSHOP, state.selectedCategory)
-        assertNull(state.featuredEvent)
-        assertEquals(listOf("evt-upcoming-04"), state.upcomingEvents.map { it.id })
-        assertEquals(1, state.popularEvents.size)
-        assertEquals(1, state.recommendedEvents.size)
+    fun categoryShortcuts_matchJelajahiFilters() {
+        // Pintasan kategori membuka Jelajahi; setiap kategori harus tersedia sebagai filter di sana.
+        assertEquals(DemoEventRepository.exploreCategories, BerandaViewModel().uiState.value.categories)
     }
 
     @Test
-    fun searchingUnknownQuery_returnsEmptyStateAndResetRestoresAll() {
+    fun disablingPersonalizedRecommendations_hidesAndRestoresRecommendedSection() {
         val viewModel = BerandaViewModel()
-        viewModel.onSearchQueryChange("kegiatan-tidak-ada-xyz")
+        assertEquals(1, viewModel.uiState.value.recommendedEvents.size)
 
-        val emptyState = viewModel.uiState.value
-        assertFalse(emptyState.hasAnyVisibleEvents)
+        LocalSessionRepository.updatePrivacyPrefs(
+            LocalSessionRepository.privacyPrefs.value.copy(personalizedRecommendations = false)
+        )
+        assertTrue(viewModel.uiState.value.recommendedEvents.isEmpty())
+        assertEquals(5, viewModel.uiState.value.upcomingEvents.size)
 
-        viewModel.resetFilters()
-        val resetState = viewModel.uiState.value
-        assertEquals("", resetState.searchQuery)
-        assertEquals(EventCategory.SEMUA, resetState.selectedCategory)
-        assertTrue(resetState.hasAnyVisibleEvents)
-    }
-
-    @Test
-    fun selectingWorkshopOrEmptyCategory_keepsHeroBannerVisible() {
-        val viewModel = BerandaViewModel()
-
-        viewModel.onCategorySelected(EventCategory.WORKSHOP)
-        assertEquals(3, viewModel.uiState.value.featuredBannerEvents.size)
-
-        viewModel.onCategorySelected(EventCategory.SENI_BUDAYA)
-        assertEquals(3, viewModel.uiState.value.featuredBannerEvents.size)
-        assertFalse(viewModel.uiState.value.hasAnyVisibleEvents)
+        LocalSessionRepository.updatePrivacyPrefs(
+            LocalSessionRepository.privacyPrefs.value.copy(personalizedRecommendations = true)
+        )
+        assertEquals(1, viewModel.uiState.value.recommendedEvents.size)
     }
 }

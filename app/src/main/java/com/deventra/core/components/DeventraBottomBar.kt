@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deventra.core.designsystem.DeventraColors
+import com.deventra.core.navigation.scanRevealOrigin
 import com.deventra.core.designsystem.DeventraThemeTokens
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -281,6 +282,7 @@ private fun DeventraNavyBottomBar(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .size(58.dp)
+                        .scanRevealOrigin()
                         .shadow(elevation = 14.dp, shape = CircleShape, ambientColor = barNavy, spotColor = activeGold)
                         .clip(CircleShape)
                         .background(barNavy)

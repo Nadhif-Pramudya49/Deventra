@@ -213,12 +213,36 @@ data class NotificationItem(
     val audienceRole: UserRole? = null
 )
 
+/**
+ * Kategori notifikasi yang dapat diatur penerima lewat Pengaturan Notifikasi. Kategori lain
+ * (moderasi, verifikasi panitia, penarikan acara, bantuan) selalu dikirim karena bersifat wajib.
+ */
+object NotificationCategories {
+    const val PENDAFTARAN = "Pendaftaran"
+    const val SERTIFIKAT = "Sertifikat"
+    const val ACARA_BARU = "Acara Baru"
+    const val BANTUAN = "Bantuan"
+}
+
+/** `true` bila preferensi penerima mengizinkan notifikasi berkategori [category]. */
+fun NotificationPreferences.allows(category: String): Boolean = when (category) {
+    NotificationCategories.PENDAFTARAN -> registrationStatus
+    NotificationCategories.SERTIFIKAT -> certificateIssued
+    NotificationCategories.ACARA_BARU -> newEvents
+    else -> true
+}
+
 fun List<NotificationItem>.forRecipient(userId: String?): List<NotificationItem> =
     if (userId.isNullOrBlank()) emptyList() else filter { it.recipientId == userId }
 
 fun List<NotificationItem>.unreadCountFor(userId: String?): Int =
     forRecipient(userId).count { !it.isRead }
 
+/**
+ * Preferensi notifikasi per akun, diterapkan oleh [NotificationPreferences.allows].
+ * [scheduleReminders] dan [campusAnnouncements] tidak lagi ditampilkan (belum ada fitur pengingat
+ * maupun pengumuman); kolomnya dipertahankan agar data sinkronisasi lama tetap terbaca.
+ */
 @Serializable
 data class NotificationPreferences(
     val newEvents: Boolean = true,
@@ -228,6 +252,12 @@ data class NotificationPreferences(
     val campusAnnouncements: Boolean = false
 )
 
+/**
+ * Preferensi privasi per akun. [showInAttendeeList] menyamarkan identitas di daftar peserta panitia;
+ * [personalizedRecommendations] mengatur bagian "Rekomendasi Untukmu" di Beranda.
+ * [shareHistoryWithOrganizers] tidak lagi ditampilkan (panitia memang tidak punya akses riwayat);
+ * kolomnya dipertahankan agar data sinkronisasi lama tetap terbaca.
+ */
 @Serializable
 data class PrivacyPreferences(
     val showInAttendeeList: Boolean = true,

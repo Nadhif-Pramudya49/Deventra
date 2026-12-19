@@ -74,7 +74,8 @@ fun SettingsGroupCard(
 fun SettingsMenuRow(
     icon: ImageVector,
     title: String,
-    onClick: () -> Unit,
+    /** `null` menjadikan baris informasi saja: tidak bisa diketuk dan tanpa chevron. */
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     trailingBadge: (@Composable () -> Unit)? = null,
@@ -85,7 +86,7 @@ fun SettingsMenuRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(horizontal = spacing.spaceMd, vertical = spacing.spaceMd),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -126,12 +127,14 @@ fun SettingsMenuRow(
                 if (trailingBadge != null) {
                     trailingBadge()
                 }
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = null,
-                    tint = DeventraColors.OnSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
+                if (onClick != null) {
+                    Icon(
+                        imageVector = Icons.Outlined.ChevronRight,
+                        contentDescription = null,
+                        tint = DeventraColors.OnSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
         if (showDivider) {

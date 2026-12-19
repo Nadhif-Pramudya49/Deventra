@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -220,26 +219,6 @@ internal fun AuthHeroBackdropLayout(
                         style = DeventraThemeTokens.typography.bodyMd.copy(lineHeight = 20.sp),
                         color = Color.White.copy(alpha = 0.88f)
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(28.dp)
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(DeventraColors.GoldMuted)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .width(22.dp)
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(Color.White.copy(alpha = 0.30f))
-                        )
-                    }
                 }
 
                 if (trailingHeroAction != null) {

@@ -1,6 +1,5 @@
 package com.deventra.feature.auth
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,16 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,7 +53,7 @@ import com.deventra.data.model.UserRole
 
 /**
  * Layar Masuk (Login) Institutional Premium Navy & Gold dengan kartu mengambang,
- * ikon outline konsisten, tombol Google UII, baris akun demo ringkas, dan kartu Panduan Login.
+ * ikon outline konsisten, baris akun demo ringkas, dan kartu Panduan Login.
  */
 @Composable
 fun LoginScreen(
@@ -74,11 +68,9 @@ fun LoginScreen(
     onEmailFocusLost: () -> Unit = {},
     backendNotice: @Composable () -> Unit = {},
     onDemoAccountClick: ((DemoLoginAccount) -> Unit)? = null,
-    onGuideClick: () -> Unit = {},
-    onGoogleLoginClick: (() -> Unit)? = null
+    onGuideClick: () -> Unit = {}
 ) {
     val spacing = DeventraThemeTokens.spacing
-    var showGoogleNotice by rememberSaveable { mutableStateOf(false) }
 
     DeventraStatusBarIconEffect(
         lightIcons = true,
@@ -220,73 +212,6 @@ fun LoginScreen(
             )
 
             Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = AuthHeroTokens.CardBorderColor
-                )
-                Text(
-                    text = "atau",
-                    style = DeventraThemeTokens.typography.caption,
-                    color = AuthHeroTokens.TextSecondary
-                )
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = AuthHeroTokens.CardBorderColor
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedButton(
-                onClick = {
-                    if (onGoogleLoginClick != null) {
-                        onGoogleLoginClick()
-                    } else {
-                        showGoogleNotice = !showGoogleNotice
-                    }
-                },
-                enabled = !uiState.isLoading,
-                shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, AuthHeroTokens.OutlineButtonBorder),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White,
-                    contentColor = AuthHeroTokens.TextPrimary
-                ),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(46.dp)
-            ) {
-                GoogleBrandIcon(modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "Masuk dengan Google (UII)",
-                    style = DeventraThemeTokens.typography.labelLg.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp
-                    ),
-                    color = AuthHeroTokens.TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            AnimatedVisibility(visible = showGoogleNotice) {
-                Text(
-                    text = "Login Google UII segera hadir — gunakan Email UII atau akun demo.",
-                    style = DeventraThemeTokens.typography.caption,
-                    color = DeventraColors.Info,
-                    modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

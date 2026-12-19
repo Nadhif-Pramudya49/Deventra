@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -79,25 +77,16 @@ fun PengaturanNotifikasiScreen(
                 SettingsSwitchRow(
                     icon = Icons.Rounded.EventAvailable,
                     title = "Acara Kampus Terbaru",
-                    subtitle = "Info seminar, workshop, dan kompetisi baru di UII.",
+                    subtitle = "Kabar saat acara baru disetujui dan dibuka pendaftarannya.",
                     checked = prefs.newEvents,
                     onCheckedChange = { checked ->
                         onPrefsChanged { it.copy(newEvents = checked) }
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Rounded.Schedule,
-                    title = "Pengingat Jadwal Acara",
-                    subtitle = "Pengingat otomatis H-1 dan 1 jam sebelum acara dimulai.",
-                    checked = prefs.scheduleReminders,
-                    onCheckedChange = { checked ->
-                        onPrefsChanged { it.copy(scheduleReminders = checked) }
-                    }
-                )
-                SettingsSwitchRow(
                     icon = Icons.Rounded.ConfirmationNumber,
                     title = "Status Pendaftaran & Tiket",
-                    subtitle = "Konfirmasi tiket digital dan pembaruan status presensi.",
+                    subtitle = "Konfirmasi saat tiket digital diterbitkan setelah mendaftar acara.",
                     checked = prefs.registrationStatus,
                     onCheckedChange = { checked ->
                         onPrefsChanged { it.copy(registrationStatus = checked) }
@@ -110,15 +99,6 @@ fun PengaturanNotifikasiScreen(
                     checked = prefs.certificateIssued,
                     onCheckedChange = { checked ->
                         onPrefsChanged { it.copy(certificateIssued = checked) }
-                    }
-                )
-                SettingsSwitchRow(
-                    icon = Icons.Rounded.Campaign,
-                    title = "Pengumuman Resmi Kampus",
-                    subtitle = "Berita dan imbauan dari Kemahasiswaan Universitas Islam Indonesia.",
-                    checked = prefs.campusAnnouncements,
-                    onCheckedChange = { checked ->
-                        onPrefsChanged { it.copy(campusAnnouncements = checked) }
                     },
                     showDivider = false
                 )

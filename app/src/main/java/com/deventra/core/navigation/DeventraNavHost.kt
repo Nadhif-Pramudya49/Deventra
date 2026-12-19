@@ -300,6 +300,7 @@ fun DeventraNavHost(
     }
 
     fun openParticipantQuickScan() {
+        ScanRevealTransition.begin(originRoute = navController.currentDestination?.route)
         navController.navigate(DeventraRoute.PemindaiRegistrasi.route) {
             launchSingleTop = true
         }
@@ -311,6 +312,7 @@ fun DeventraNavHost(
             .filter { it.publishStatus == EventPublishStatus.DIPUBLIKASIKAN }
         when {
             candidates.size == 1 -> {
+                ScanRevealTransition.begin(originRoute = navController.currentDestination?.route)
                 navController.navigate(DeventraRoute.PemindaiQr.createRoute(candidates.first().id))
             }
             candidates.size > 1 -> {
@@ -332,7 +334,12 @@ fun DeventraNavHost(
         NavHost(
             navController = navController,
             startDestination = DeventraRoute.Splash.route,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            // Fade through antar-tab, shared axis X untuk halaman bertingkat, circle reveal untuk tombol Scan.
+            enterTransition = DeventraNavTransitions.enter,
+            exitTransition = DeventraNavTransitions.exit,
+            popEnterTransition = DeventraNavTransitions.popEnter,
+            popExitTransition = DeventraNavTransitions.popExit
         ) {
             // 1. Splash Screen
             composable(DeventraRoute.Splash.route) {
@@ -452,9 +459,15 @@ fun DeventraNavHost(
             composable(DeventraRoute.Beranda.route) {
                 BerandaScreen(
                     uiState = berandaState,
-                    onSearchQueryChange = berandaViewModel::onSearchQueryChange,
-                    onCategorySelected = berandaViewModel::onCategorySelected,
-                    onResetFilters = berandaViewModel::resetFilters,
+                    onSearchClick = {
+                        jelajahiViewModel.resetFilters()
+                        navigateBottomTab(ParticipantNavTab.JELAJAHI)
+                    },
+                    onCategoryShortcutClick = { category ->
+                        jelajahiViewModel.resetFilters()
+                        jelajahiViewModel.onCategorySelected(category)
+                        navigateBottomTab(ParticipantNavTab.JELAJAHI)
+                    },
                     onNotificationClick = {
                         navController.navigate(DeventraRoute.Notifikasi.route)
                     },
@@ -498,6 +511,7 @@ fun DeventraNavHost(
 
             // Pemindai QR Registrasi Acara Cepat (Peserta)
             composable(DeventraRoute.PemindaiRegistrasi.route) {
+                ScannerReveal(navController = navController) {
                 PemindaiRegistrasiScreen(
                     onEventResolved = { eventId ->
                         navController.navigate(DeventraRoute.DetailAcara.createRoute(eventId)) {
@@ -510,6 +524,7 @@ fun DeventraNavHost(
                     },
                     onBackClick = { navController.popBackStack() }
                 )
+                }
             }
 
             // Tahap 3.2 — Detail Acara (detail_acara_2)
@@ -941,6 +956,7 @@ fun DeventraNavHost(
                 route = DeventraRoute.PemindaiQr.route,
                 arguments = listOf(navArgument("eventId") { type = NavType.StringType })
             ) { backStackEntry ->
+                ScannerReveal(navController = navController) {
                 OrganizerEventRbacGuard(
                     eventId = backStackEntry.arguments?.getString("eventId").orEmpty(),
                     onRequestVerificationClick = {
@@ -964,6 +980,7 @@ fun DeventraNavHost(
                         },
                         onBackClick = { navController.popBackStack() }
                     )
+                }
                 }
             }
 
@@ -1454,6 +1471,7 @@ fun DeventraNavHost(
                 onDismiss = { showOrganizerScanPicker = false },
                 onEventPicked = { event ->
                     showOrganizerScanPicker = false
+                    ScanRevealTransition.begin(originRoute = navController.currentDestination?.route)
                     navController.navigate(DeventraRoute.PemindaiQr.createRoute(event.id))
                 }
             )

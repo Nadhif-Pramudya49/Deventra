@@ -173,7 +173,7 @@ fun PengajuanVerifikasiPanitiaScreen(
                     value = uiState.organizationName,
                     onValueChange = onOrganizationChange,
                     label = "Nama Organisasi / UKM / Lembaga",
-                    placeholder = "Contoh: LEM Fakultas Teknologi Industri UII",
+                    placeholder = "Contoh: Panitia Seminar Teknologi FTI UII",
                     leadingIcon = Icons.Rounded.Groups,
                     errorMessage = uiState.organizationError,
                     imeAction = ImeAction.Next

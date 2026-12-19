@@ -28,8 +28,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -80,11 +82,14 @@ fun DeventraRoleBrandTopBar(
         shadowElevation = DeventraThemeTokens.elevation.topBar
     ) {
         Box {
+            // Papan gapura "UNIVERSITAS ISLAM INDONESIA" diposisikan di tengah baris konten (64dp).
+            val gateTargetPx = with(LocalDensity.current) { 32.dp.roundToPx() }
             DeventraCampusBackdrop(
                 modifier = Modifier.matchParentSize(),
-                scrimTop = 0.74f,
-                scrimBottom = 0.86f,
-                verticalBias = 0.55f
+                scrimTop = 0.40f,
+                scrimBottom = 0.50f,
+                textSideScrim = 0.62f,
+                alignment = remember(gateTargetPx) { UiiGateSignAlignment(gateTargetPx) }
             )
             Row(
                 modifier = Modifier

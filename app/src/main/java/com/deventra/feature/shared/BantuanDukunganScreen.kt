@@ -231,7 +231,7 @@ fun BantuanDukunganScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "Laporan bantuan telah terkirim ke tim dukungan UII.",
+                                text = "Pesan bantuan telah dikirim ke Administrator Deventra dan akan muncul di notifikasi mereka.",
                                 style = DeventraThemeTokens.typography.caption,
                                 color = DeventraColors.Success
                             )

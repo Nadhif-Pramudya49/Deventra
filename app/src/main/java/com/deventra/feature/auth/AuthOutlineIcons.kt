@@ -1,16 +1,9 @@
 package com.deventra.feature.auth
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
@@ -236,71 +229,5 @@ internal object AuthOutlineIcons {
             "M 12 8 v 4",
             "M 12 16 h 0.01"
         )
-    }
-}
-
-/**
- * Ikon G empat warna resmi untuk tombol "Masuk dengan Google (UII)".
- */
-@Composable
-internal fun GoogleBrandIcon(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val strokeWidth = size.minDimension * 0.21f
-        val inset = strokeWidth / 2f
-        val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-        val topLeft = Offset(inset, inset)
-
-        // Kuning (kiri)
-        drawArc(
-            color = Color(0xFFFBBC05),
-            startAngle = 148f,
-            sweepAngle = 64f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-        )
-        // Merah (atas)
-        drawArc(
-            color = Color(0xFFEA4335),
-            startAngle = 210f,
-            sweepAngle = 112f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-        )
-        // Hijau (bawah)
-        drawArc(
-            color = Color(0xFF34A853),
-            startAngle = 36f,
-            sweepAngle = 114f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-        )
-        // Biru (kanan bawah + palang tengah)
-        drawArc(
-            color = Color(0xFF4285F4),
-            startAngle = -5f,
-            sweepAngle = 44f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-        )
-
-        val centerY = size.height / 2f
-        val barTop = centerY - strokeWidth / 2f
-        val barBottom = centerY + strokeWidth / 2f
-        val barPath = Path().apply {
-            moveTo(size.width * 0.51f, barTop)
-            lineTo(size.width - inset * 0.25f, barTop)
-            lineTo(size.width - inset * 0.25f, barBottom)
-            lineTo(size.width * 0.51f, barBottom)
-            close()
-        }
-        drawPath(barPath, color = Color(0xFF4285F4))
     }
 }

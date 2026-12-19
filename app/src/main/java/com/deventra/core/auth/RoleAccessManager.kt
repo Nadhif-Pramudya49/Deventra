@@ -76,7 +76,7 @@ object DemoAccounts {
         bio = "Mahasiswa Informatika UII yang aktif dalam kegiatan teknologi dan inovasi kampus.",
         role = UserRole.PANITIA,
         organizerStatus = OrganizerVerificationStatus.TERVERIFIKASI,
-        organizationName = "LEM Fakultas Teknologi Industri UII"
+        organizationName = "Panitia Mahasiswa FTI UII"
     )
 
     val admin = UserAccount(

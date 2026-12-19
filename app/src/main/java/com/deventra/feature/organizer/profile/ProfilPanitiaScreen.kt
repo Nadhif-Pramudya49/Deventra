@@ -179,7 +179,7 @@ fun ProfilPanitiaScreen(
                         icon = Icons.Rounded.VerifiedUser,
                         title = "Status Organisasi",
                         subtitle = "Terverifikasi • ${organizer.organizationName ?: "UII"}",
-                        onClick = {}
+                        onClick = null
                     )
                     SettingsMenuRow(
                         icon = Icons.Rounded.Edit,

@@ -3,6 +3,7 @@ package com.deventra.feature.organizer.report
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.deventra.core.export.DeventraCsvExporter
+import com.deventra.core.privacy.ParticipantPrivacy
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventAttendanceSummary
@@ -50,11 +51,13 @@ class LaporanKehadiranViewModel(
             activeEventId,
             repository.managedEvents,
             ParticipantEventRepository.tickets,
-            repository.attendanceRecords,
+            combine(repository.attendanceRecords, LocalSessionRepository.privacyPrefsByUserState) { _, prefs -> prefs },
             LocalSessionRepository.currentUser
-        ) { eventId, _, _, _, user ->
+        ) { eventId, _, _, privacyPrefs, user ->
             val summary = if (repository.canManageEvent(eventId, user)) {
-                repository.getAttendanceSummary(eventId)
+                repository.getAttendanceSummary(eventId)?.let { raw ->
+                    raw.copy(attendees = ParticipantPrivacy.applyTo(raw.attendees, privacyPrefs))
+                }
             } else {
                 null
             }

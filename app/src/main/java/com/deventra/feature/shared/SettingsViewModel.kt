@@ -210,6 +210,18 @@ class SettingsViewModel : ViewModel() {
             return
         }
 
+        val delivered = LocalSessionRepository.submitHelpRequest(current.subject, current.message)
+        if (!delivered) {
+            _helpState.update {
+                it.copy(
+                    subjectError = null,
+                    messageError = "Pesan belum terkirim: tidak ada Administrator yang dapat menerima. Hubungi deventra@uii.ac.id.",
+                    isSubmitted = false
+                )
+            }
+            return
+        }
+
         _helpState.update {
             it.copy(
                 subject = "",

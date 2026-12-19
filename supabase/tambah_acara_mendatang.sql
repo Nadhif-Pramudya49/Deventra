@@ -27,7 +27,7 @@ insert into public.events (
      'WORKSHOP',
      '29 Desember 2026 • 09:00 WIB',
      'Lab. IF 4.1 & 4.2, Gedung K.H. Mas Mansur (FTI UII)',
-     'Himpunan Mahasiswa Informatika LEM FTI UII',
+     'Himpunan Mahasiswa Informatika (HMIF) UII',
      'Tersedia', false, null,
      'poster_pelatihan_python_docker',
      E'Pelatihan akademik untuk mahasiswa Informatika UII, dimulai pukul 09.00 WIB sampai selesai dan gratis.\n\nKetentuan peserta:\n1. Pelatihan Python untuk mahasiswa semester 1 di Lab. IF 4.1.\n2. Pelatihan Docker untuk mahasiswa semester 3 di Lab. IF 4.2.',

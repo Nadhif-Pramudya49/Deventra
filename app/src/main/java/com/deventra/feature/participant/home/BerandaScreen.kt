@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -24,6 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -38,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,7 +54,6 @@ import com.deventra.core.components.DeventraHeaderSheetLip
 import com.deventra.core.components.DeventraCategoryChip
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraParticipantBottomBar
-import com.deventra.core.components.DeventraSearchBar
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.DeventraStatusBarProtection
@@ -70,15 +74,14 @@ import com.deventra.data.model.EventItem
 
 /**
  * Layar Beranda Peserta dengan header Deep Navy institusional UII beraksen lengkung emas,
- * watermark arsitektur kampus, search bar penuh tanpa tombol filter tambahan,
- * carousel sorotan, dan navigasi bawah Deep Navy–Muted Gold.
+ * watermark arsitektur kampus, pintasan pencarian ke Jelajahi, carousel sorotan,
+ * pintasan kategori, dan navigasi bawah Deep Navy–Muted Gold. Pencarian & filter sebenarnya ada di Jelajahi.
  */
 @Composable
 fun BerandaScreen(
     uiState: BerandaUiState,
-    onSearchQueryChange: (String) -> Unit,
-    onCategorySelected: (EventCategory) -> Unit,
-    onResetFilters: () -> Unit,
+    onSearchClick: () -> Unit,
+    onCategoryShortcutClick: (EventCategory) -> Unit,
     onNotificationClick: () -> Unit,
     onEventClick: (EventItem) -> Unit,
     onRegisterFeaturedClick: (EventItem) -> Unit,
@@ -139,9 +142,10 @@ fun BerandaScreen(
                             // Foto Boulevard UII dengan lapisan Deep Navy agar teks tetap terbaca
                             DeventraCampusBackdrop(
                                 modifier = Modifier.matchParentSize(),
-                                scrimTop = 0.68f,
-                                scrimBottom = 0.92f,
-                                verticalBias = -0.2f
+                                scrimTop = 0.42f,
+                                scrimBottom = 0.78f,
+                                verticalBias = -0.2f,
+                                textSideScrim = 0.45f
                             )
 
                             // Elegant gold ribbon sweep + curved bottom canvas cutout
@@ -289,11 +293,10 @@ fun BerandaScreen(
 
                             Spacer(modifier = Modifier.height(16.dp))
 
-                            // Search Bar penuh tanpa tombol filter di sampingnya
-                            DeventraSearchBar(
-                                query = uiState.searchQuery,
-                                onQueryChange = onSearchQueryChange,
-                                placeholder = "Cari acara, seminar, workshop..."
+                            // Pintasan pencarian: membuka Jelajahi, satu-satunya tempat cari & filter acara
+                            BerandaSearchShortcut(
+                                placeholder = "Cari acara, seminar, workshop...",
+                                onClick = onSearchClick
                             )
                         }
 
@@ -313,7 +316,7 @@ fun BerandaScreen(
                     }
                 }
 
-                // Horizontal Event Category Shortcuts
+                // Pintasan kategori: membuka Jelajahi dengan kategori terpilih
                 item(key = "category_chips") {
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = spacing.margin),
@@ -325,8 +328,8 @@ fun BerandaScreen(
                         ) { category ->
                             DeventraCategoryChip(
                                 label = category.label,
-                                selected = category == uiState.selectedCategory,
-                                onClick = { onCategorySelected(category) }
+                                selected = false,
+                                onClick = { onCategoryShortcutClick(category) }
                             )
                         }
                     }
@@ -404,7 +407,7 @@ fun BerandaScreen(
                     }
                 }
 
-                // Empty State jika pencarian atau filter tidak menghasilkan acara
+                // Empty State jika belum ada acara yang dipublikasikan
                 if (!uiState.hasAnyVisibleEvents) {
                     item(key = "empty_state") {
                         Column(
@@ -419,20 +422,20 @@ fun BerandaScreen(
                             verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
                         ) {
                             Text(
-                                text = "Acara tidak ditemukan",
+                                text = "Belum ada acara",
                                 style = DeventraThemeTokens.typography.h3,
                                 color = DeventraColors.OnSurface
                             )
                             Text(
-                                text = "Coba gunakan kata kunci lain atau ubah filter kategori acara.",
+                                text = "Belum ada acara kampus yang dipublikasikan. Cek kembali nanti atau buka Jelajahi.",
                                 style = DeventraThemeTokens.typography.bodyMd,
                                 color = DeventraColors.OnSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(spacing.spaceXs))
                             DeventraSecondaryButton(
-                                text = "Atur Ulang Filter",
-                                onClick = onResetFilters
+                                text = "Buka Jelajahi",
+                                onClick = onSearchClick
                             )
                         }
                     }
@@ -455,14 +458,53 @@ fun BerandaScreenPreview() {
     DeventraTheme {
         BerandaScreen(
             uiState = BerandaUiState(userName = "Ahmad Fauzan"),
-            onSearchQueryChange = {},
-            onCategorySelected = {},
-            onResetFilters = {},
+            onSearchClick = {},
+            onCategoryShortcutClick = {},
             onNotificationClick = {},
             onEventClick = {},
             onRegisterFeaturedClick = {},
             onSeeAllClick = {},
             onBottomTabSelected = {}
+        )
+    }
+}
+
+/** Tampilan kolom cari yang bisa diketuk; pencarian sebenarnya dilakukan di Jelajahi. */
+@Composable
+private fun BerandaSearchShortcut(
+    placeholder: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = DeventraThemeTokens.dimensions.inputHeight)
+            .clip(DeventraShapes.Card)
+            .background(DeventraColors.SurfaceContainerLowest)
+            .border(
+                width = DeventraThemeTokens.dimensions.borderWidth,
+                color = DeventraColors.OutlineVariant,
+                shape = DeventraShapes.Card
+            )
+            .clickable(role = Role.Button, onClickLabel = "Buka Jelajahi", onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Search,
+            contentDescription = null,
+            tint = DeventraColors.OnSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = placeholder,
+            style = DeventraThemeTokens.typography.bodyMd,
+            color = DeventraColors.OnSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
         )
     }
 }

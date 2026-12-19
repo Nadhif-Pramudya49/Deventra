@@ -5,11 +5,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.roundToInt
 import com.deventra.R
 import com.deventra.core.designsystem.DeventraColors
 
@@ -27,14 +32,15 @@ fun DeventraCampusBackdrop(
     scrimTop: Float = 0.62f,
     scrimBottom: Float = 0.86f,
     verticalBias: Float = -0.15f,
-    textSideScrim: Float = 0.35f
+    textSideScrim: Float = 0.35f,
+    alignment: Alignment = BiasAlignment(horizontalBias = 0f, verticalBias = verticalBias)
 ) {
     Box(modifier = modifier) {
         Image(
             painter = painterResource(id = R.drawable.bg_boulevard_uii),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            alignment = BiasAlignment(horizontalBias = 0f, verticalBias = verticalBias),
+            alignment = alignment,
             modifier = Modifier.fillMaxSize()
         )
         Box(
@@ -63,3 +69,21 @@ fun DeventraCampusBackdrop(
         )
     }
 }
+
+/** Posisi vertikal papan gapura "UNIVERSITAS ISLAM INDONESIA" pada foto bg_boulevard_uii (0 = atas, 1 = bawah). */
+const val UII_GATE_SIGN_FRACTION_Y = 0.437f
+
+/**
+ * Perataan foto yang menempatkan papan gapura UII tepat [targetFromBottomPx] piksel dari tepi bawah wadah,
+ * misalnya di tengah baris konten top bar, sehingga tulisan Universitas Islam Indonesia selalu terlihat
+ * berapa pun tinggi status bar perangkat. Hasilnya dibatasi agar foto tetap menutupi seluruh wadah.
+ */
+class UiiGateSignAlignment(private val targetFromBottomPx: Int) : Alignment {
+    override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection): IntOffset {
+        val x = (space.width - size.width) / 2
+        val desiredY = (space.height - targetFromBottomPx) - (size.height * UII_GATE_SIGN_FRACTION_Y).roundToInt()
+        val y = desiredY.coerceIn(minOf(0, space.height - size.height), 0)
+        return IntOffset(x, y)
+    }
+}
+

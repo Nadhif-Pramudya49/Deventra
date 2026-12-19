@@ -3,6 +3,7 @@ package com.deventra.feature.organizer.participants
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.deventra.core.export.DeventraCsvExporter
+import com.deventra.core.privacy.ParticipantPrivacy
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventItem
@@ -57,13 +58,17 @@ class DaftarPesertaViewModel(
             selectedEventId,
             LocalSessionRepository.currentUser,
             repository.managedEvents,
-            ParticipantEventRepository.tickets
-        ) { requestedId, user, _, _ ->
+            combine(ParticipantEventRepository.tickets, LocalSessionRepository.privacyPrefsByUserState) { _, prefs -> prefs }
+        ) { requestedId, user, _, privacyPrefs ->
             val owned = user?.let { repository.getEventsForOrganizer(it.id) }.orEmpty()
             val ownedEvent = owned.firstOrNull { it.id == requestedId } ?: owned.firstOrNull()
             val resolvedEvent = ownedEvent ?: DemoEventRepository.featuredEvent
             // Data peserta hanya dibaca untuk acara yang benar-benar dimiliki akun aktif.
-            currentEventTickets = ownedEvent?.let { repository.getAttendeesForEvent(it.id) }.orEmpty()
+            // Peserta yang mematikan "Tampilkan Nama di Daftar Peserta" tampil dengan identitas tersamar.
+            currentEventTickets = ParticipantPrivacy.applyTo(
+                ownedEvent?.let { repository.getAttendeesForEvent(it.id) }.orEmpty(),
+                privacyPrefs
+            )
 
             _uiState.update { state ->
                 applyFilter(

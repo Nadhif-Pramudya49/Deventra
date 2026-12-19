@@ -7,6 +7,7 @@ import com.deventra.data.model.AdminAuditLog
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventCategoryConfig
 import com.deventra.data.model.EventItem
+import com.deventra.data.model.NotificationCategories
 import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.OrganizerVerificationApplication
 import com.deventra.data.model.OrganizerVerificationRequest
@@ -379,6 +380,7 @@ object LocalAdminRepository : AdminRepository {
                 isRead = false
             )
         )
+        notifyParticipantsOfNewEvent(updated)
 
         appendAuditLog(
             actionType = AdminAuditActionType.MODERASI_ACARA,
@@ -389,6 +391,33 @@ object LocalAdminRepository : AdminRepository {
             timestamp = now
         )
         return Result.success(updated)
+    }
+
+    /**
+     * Mengabarkan acara yang baru dipublikasikan ke seluruh akun aktif non-admin (kecuali panitia
+     * pengelolanya). Penerima yang mematikan "Acara Kampus Terbaru" dilewati oleh [LocalSessionRepository.addNotification].
+     */
+    private fun notifyParticipantsOfNewEvent(event: EventItem) {
+        LocalSessionRepository.allUsers.value
+            .filter {
+                it.role != UserRole.ADMIN &&
+                    it.id != event.organizerId &&
+                    it.accountStatus == UserAccountStatus.AKTIF
+            }
+            .forEach { user ->
+                LocalSessionRepository.addNotification(
+                    NotificationItem(
+                        id = DeventraIds.next("notif-new-event-"),
+                        recipientId = user.id,
+                        audienceRole = UserRole.PESERTA,
+                        title = "Acara Baru: ${event.title}",
+                        message = "${event.organizer} membuka pendaftaran ${event.title} • ${event.dateTime} di ${event.location}.",
+                        timeAgo = DeventraDates.nowShortDateTime(),
+                        category = NotificationCategories.ACARA_BARU,
+                        isRead = false
+                    )
+                )
+            }
     }
 
     override fun rejectEvent(

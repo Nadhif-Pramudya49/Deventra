@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Recommend
 import androidx.compose.material.icons.rounded.Visibility
@@ -86,25 +85,16 @@ fun PengaturanPrivasiScreen(
                 SettingsSwitchRow(
                     icon = Icons.Rounded.Visibility,
                     title = "Tampilkan Nama di Daftar Peserta",
-                    subtitle = "Panitia acara dapat melihat nama dan NIM Anda saat presensi.",
+                    subtitle = "Jika dimatikan, nama, NIM, dan email Anda disamarkan di daftar peserta dan laporan panitia. Kode tiket tetap terlihat agar presensi berjalan.",
                     checked = prefs.showInAttendeeList,
                     onCheckedChange = { checked ->
                         onPrivacyPrefsChanged { it.copy(showInAttendeeList = checked) }
                     }
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Rounded.History,
-                    title = "Riwayat Keikutsertaan untuk Panitia",
-                    subtitle = "Izinkan penyelenggara melihat rekam keikutsertaan acara terkait.",
-                    checked = prefs.shareHistoryWithOrganizers,
-                    onCheckedChange = { checked ->
-                        onPrivacyPrefsChanged { it.copy(shareHistoryWithOrganizers = checked) }
-                    }
-                )
-                SettingsSwitchRow(
                     icon = Icons.Rounded.Recommend,
                     title = "Rekomendasi Acara Personal",
-                    subtitle = "Sesuaikan saran kegiatan kampus berdasarkan minat fakultas Anda.",
+                    subtitle = "Tampilkan bagian \"Rekomendasi Untukmu\" di Beranda.",
                     checked = prefs.personalizedRecommendations,
                     onCheckedChange = { checked ->
                         onPrivacyPrefsChanged { it.copy(personalizedRecommendations = checked) }

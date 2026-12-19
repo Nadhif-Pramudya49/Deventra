@@ -8,6 +8,7 @@ import com.deventra.core.auth.SessionTokenStore
 import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.DemoTicketCodes
 import com.deventra.data.model.FaqItem
+import com.deventra.data.model.NotificationCategories
 import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.NotificationPreferences
 import com.deventra.data.model.OrganizerVerificationRequest
@@ -16,6 +17,7 @@ import com.deventra.data.model.PrivacyPreferences
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.UserAccountStatus
 import com.deventra.data.model.UserRole
+import com.deventra.data.model.allows
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -438,10 +440,46 @@ object LocalSessionRepository : SessionRepository {
         }
     }
 
-    fun addNotification(item: NotificationItem) {
+    /**
+     * Menambahkan notifikasi, kecuali penerima telah mematikan kategorinya di Pengaturan Notifikasi.
+     * @return `true` bila notifikasi benar-benar ditambahkan.
+     */
+    fun addNotification(item: NotificationItem): Boolean {
+        val recipientPrefs = notificationPrefsByUser.value[item.recipientId] ?: NotificationPreferences()
+        if (!recipientPrefs.allows(item.category)) return false
         _notifications.update { list ->
             listOf(item) + list
         }
+        return true
+    }
+
+    /**
+     * Meneruskan pesan Bantuan & Dukungan dari pengguna aktif ke seluruh Administrator sebagai notifikasi.
+     * @return `false` bila tidak ada sesi aktif atau tidak ada Administrator penerima.
+     */
+    fun submitHelpRequest(subject: String, message: String): Boolean {
+        val sender = _currentUser.value ?: return false
+        val admins = _allUsers.value.filter { it.role == UserRole.ADMIN && it.id != sender.id }
+        if (admins.isEmpty()) return false
+        val senderLabel = buildString {
+            append(sender.name)
+            if (sender.nim.isNotBlank() && sender.nim != "-") append(" (${sender.nim})")
+        }
+        admins.forEach { admin ->
+            addNotification(
+                NotificationItem(
+                    id = DeventraIds.next("notif-help-"),
+                    recipientId = admin.id,
+                    audienceRole = UserRole.ADMIN,
+                    title = "Bantuan: ${subject.trim()}",
+                    message = "$senderLabel • ${sender.email}: ${message.trim()}",
+                    timeAgo = DeventraDates.nowShortDateTime(),
+                    category = NotificationCategories.BANTUAN,
+                    isRead = false
+                )
+            )
+        }
+        return true
     }
 
     override fun updateNotificationPrefs(prefs: NotificationPreferences) {

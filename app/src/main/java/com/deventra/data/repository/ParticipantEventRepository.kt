@@ -11,6 +11,7 @@ import com.deventra.data.model.DemoTicketCodes
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventItem
+import com.deventra.data.model.NotificationCategories
 import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.TicketStatus
 import com.deventra.data.model.UserAccount
@@ -86,7 +87,7 @@ object ParticipantEventRepository : ParticipantRepository {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
-            organizer = "LEM Fakultas Teknologi Industri UII",
+            organizer = "Panitia Mahasiswa FTI UII",
             participantId = DEMO_PESERTA_ID,
             participantName = "Ahmad Fauzan",
             participantNim = "21523001",
@@ -104,7 +105,7 @@ object ParticipantEventRepository : ParticipantRepository {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = seedEventDate("evt-upcoming-01"),
             eventLocation = "Gedung Kuliah Umum Prof. Sardjito",
-            organizer = "LEM Universitas Islam Indonesia",
+            organizer = "Panitia Forum Kepemimpinan Mahasiswa UII",
             participantId = DEMO_PESERTA_ID,
             participantName = "Ahmad Fauzan",
             participantNim = "21523001",
@@ -158,7 +159,7 @@ object ParticipantEventRepository : ParticipantRepository {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = seedEventDate("evt-past-03"),
             eventLocation = "Student Center UII",
-            organizer = "LEM Universitas Islam Indonesia",
+            organizer = "Panitia Forum Kepemimpinan Mahasiswa UII",
             participantId = DEMO_PESERTA_ID,
             participantName = "Ahmad Fauzan",
             participantNim = "21523001",
@@ -177,7 +178,7 @@ object ParticipantEventRepository : ParticipantRepository {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
-            organizer = "LEM Fakultas Teknologi Industri UII",
+            organizer = "Panitia Mahasiswa FTI UII",
             participantId = "usr-mhs-02",
             participantName = "Siti Nurhaliza",
             participantNim = "21523042",
@@ -197,7 +198,7 @@ object ParticipantEventRepository : ParticipantRepository {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
-            organizer = "LEM Fakultas Teknologi Industri UII",
+            organizer = "Panitia Mahasiswa FTI UII",
             participantId = "usr-mhs-03",
             participantName = "Muhammad Rizky",
             participantNim = "22523018",
@@ -216,7 +217,7 @@ object ParticipantEventRepository : ParticipantRepository {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
-            organizer = "LEM Fakultas Teknologi Industri UII",
+            organizer = "Panitia Mahasiswa FTI UII",
             participantId = "usr-mhs-04",
             participantName = "Aulia Rahmawati",
             participantNim = "21523089",
@@ -236,7 +237,7 @@ object ParticipantEventRepository : ParticipantRepository {
             eventCategory = EventCategory.SEMINAR,
             eventDateTime = seedEventDate("evt-featured-01"),
             eventLocation = "Auditorium Kahar Muzakir UII",
-            organizer = "LEM Fakultas Teknologi Industri UII",
+            organizer = "Panitia Mahasiswa FTI UII",
             participantId = "usr-mhs-05",
             participantName = "Dimas Pratama",
             participantNim = "23523011",
@@ -517,7 +518,7 @@ object ParticipantEventRepository : ParticipantRepository {
                 title = "E-Sertifikat Tersedia",
                 message = "Sertifikat keikutsertaan Anda pada ${certificate.eventTitle} sudah dapat diunduh melalui menu Sertifikat Saya.",
                 timeAgo = DeventraDates.nowShortDateTime(),
-                category = "Sertifikat",
+                category = NotificationCategories.SERTIFIKAT,
                 audienceRole = UserRole.PESERTA
             )
         )
@@ -626,7 +627,7 @@ object ParticipantEventRepository : ParticipantRepository {
                 title = "Pendaftaran Acara Berhasil",
                 message = "Tiket #$ticketCode untuk ${event.title} telah diterbitkan dan siap digunakan saat presensi.",
                 timeAgo = DeventraDates.nowShortDateTime(),
-                category = "Pendaftaran",
+                category = NotificationCategories.PENDAFTARAN,
                 isRead = false,
                 audienceRole = UserRole.PESERTA
             )
