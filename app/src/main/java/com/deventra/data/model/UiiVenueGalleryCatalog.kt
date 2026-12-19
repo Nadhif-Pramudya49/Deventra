@@ -194,9 +194,9 @@ object UiiVenueGalleryCatalog {
     fun photosFor(event: EventItem): List<VenueGalleryPhoto> {
         return when (event.id) {
             "evt-explore-05" -> gorGallery
-            "evt-popular-01", "evt-rec-01", "evt-explore-01",
+            "evt-popular-01", "evt-upcoming-04", "evt-rec-01", "evt-explore-01",
             "evt-org-draft-01", "evt-org-review-01", "evt-admin-review-02", "evt-past-02" -> ftiGallery
-            "evt-featured-01", "evt-past-01" -> kaharMuzakkirGallery
+            "evt-featured-01", "evt-upcoming-03", "evt-upcoming-05", "evt-past-01" -> kaharMuzakkirGallery
             "evt-explore-04" -> masjidUlilAlbabGallery
             "evt-upcoming-02" -> perpustakaanGallery
             "evt-explore-07" -> fhGallery

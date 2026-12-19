@@ -1,6 +1,7 @@
 package com.deventra.feature.participant.explore
 
 import androidx.lifecycle.ViewModel
+import com.deventra.core.time.EventDeadlineValidator
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventCategory
@@ -130,13 +131,7 @@ class JelajahiViewModel : ViewModel() {
             val matchesCategory = state.selectedCategory == EventCategory.SEMUA ||
                 event.category == state.selectedCategory
 
-            val matchesDate = when (state.selectedDateFilter) {
-                EventDateFilter.SEMUA -> true
-                EventDateFilter.HARI_INI -> event.dateBucket == EventDateFilter.HARI_INI
-                EventDateFilter.MINGGU_INI -> event.dateBucket == EventDateFilter.HARI_INI ||
-                    event.dateBucket == EventDateFilter.MINGGU_INI
-                EventDateFilter.BULAN_INI -> true
-            }
+            val matchesDate = EventDeadlineValidator.matchesDateFilter(event, state.selectedDateFilter)
 
             val matchesLocation = state.selectedLocation == "Semua Lokasi" ||
                 event.locationArea.equals(state.selectedLocation, ignoreCase = true) ||

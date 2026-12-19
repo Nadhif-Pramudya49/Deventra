@@ -56,6 +56,8 @@ data class BuatAcaraUiState(
     val deadlineDateMillis: Long? = defaultDeadlineMillis,
     val additionalNotes: String = "",
     @param:DrawableRes val selectedPosterRes: Int = R.drawable.poster_seminar_nasional,
+    /** Poster acara yang sedang diedit, agar tetap bisa dipilih walau bukan poster bawaan. */
+    @param:DrawableRes val currentPosterRes: Int? = null,
     val titleError: String? = null,
     val locationError: String? = null,
     val quotaError: String? = null,
@@ -162,9 +164,11 @@ class BuatAcaraViewModel(
             selectableCategories = currentCategories,
             description = event.description,
             dateText = datePart,
-            eventDateMillis = event.registrationDeadlineEpochMillis?.let {
-                it + 2L * 24L * 60L * 60L * 1000L
-            } ?: defaultEventMillis,
+            // Akhir hari acara yang sebenarnya, agar validasi batas pendaftaran tidak salah menolak.
+            eventDateMillis = EventDeadlineValidator.eventDayStartMillis(event.dateTime)
+                ?.let { it + 24L * 60L * 60L * 1000L - 1L }
+                ?: event.registrationDeadlineEpochMillis?.let { it + 2L * 24L * 60L * 60L * 1000L }
+                ?: defaultEventMillis,
             startTime = start,
             endTime = end,
             location = event.location,
@@ -172,7 +176,8 @@ class BuatAcaraViewModel(
             registrationDeadline = deadlinePart,
             deadlineDateMillis = event.registrationDeadlineEpochMillis,
             additionalNotes = event.additionalNotes,
-            selectedPosterRes = event.localImageRes
+            selectedPosterRes = event.localImageRes,
+            currentPosterRes = event.localImageRes
         )
     }
 

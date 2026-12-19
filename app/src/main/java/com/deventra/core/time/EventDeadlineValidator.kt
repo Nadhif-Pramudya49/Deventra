@@ -1,5 +1,6 @@
 package com.deventra.core.time
 
+import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -34,6 +35,39 @@ object EventDeadlineValidator {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
+    }
+
+    /**
+     * Cocokkan jadwal acara dengan filter tanggal memakai tanggal sebenarnya, sehingga tetap benar saat
+     * hari berganti atau jadwal diubah panitia. Acara demo berpenanda HARI_INI dan jadwal yang tidak
+     * terbaca tanggalnya memakai penandanya.
+     */
+    fun matchesDateFilter(
+        event: EventItem,
+        filter: EventDateFilter,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (filter == EventDateFilter.SEMUA || event.dateBucket == EventDateFilter.HARI_INI) return true
+        val eventDay = eventDayStartMillis(event.dateTime)
+            ?: return filter == EventDateFilter.BULAN_INI || event.dateBucket == filter
+        val today = Calendar.getInstance().apply {
+            timeInMillis = nowMillis
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val day = Calendar.getInstance().apply { timeInMillis = eventDay }
+        return when (filter) {
+            EventDateFilter.SEMUA -> true
+            EventDateFilter.HARI_INI -> eventDay == today.timeInMillis
+            EventDateFilter.MINGGU_INI -> {
+                val weekEnd = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 7) }
+                eventDay >= today.timeInMillis && eventDay < weekEnd.timeInMillis
+            }
+            EventDateFilter.BULAN_INI -> day.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
+                day.get(Calendar.MONTH) == today.get(Calendar.MONTH)
+        }
     }
 
     fun formatTimeWib(hourOfDay: Int, minute: Int): String {

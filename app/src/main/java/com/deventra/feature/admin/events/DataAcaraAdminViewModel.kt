@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.EventPublishStatus
+import com.deventra.data.remote.EventsMerge
 import com.deventra.data.repository.LocalOrganizerEventRepository
 import com.deventra.data.repository.OrganizerEventRepository
 import kotlinx.coroutines.CoroutineScope
@@ -52,7 +53,7 @@ class DataAcaraAdminViewModel(
     init {
         vmScope.launch {
             combine(
-                organizerRepository.managedEvents,
+                EventsMerge.liveEvents(organizerRepository),
                 searchQuery,
                 selectedCategory,
                 selectedStatus

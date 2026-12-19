@@ -6,6 +6,7 @@ import com.deventra.core.export.DeventraCsvExporter
 import com.deventra.data.model.AdminAuditActionType
 import com.deventra.data.model.AdminAuditLog
 import com.deventra.data.model.TicketStatus
+import com.deventra.data.remote.EventsMerge
 import com.deventra.data.repository.AdminRepository
 import com.deventra.data.repository.LocalAdminRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
@@ -86,7 +87,7 @@ class LaporanAnalitikViewModel(
         vmScope.launch {
             combine(
                 LocalSessionRepository.allUsers,
-                organizerRepository.managedEvents,
+                EventsMerge.liveEvents(organizerRepository),
                 ParticipantEventRepository.tickets,
                 adminRepository.auditLogs,
                 selectedFilter,

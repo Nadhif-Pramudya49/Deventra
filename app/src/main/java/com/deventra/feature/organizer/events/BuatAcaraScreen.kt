@@ -218,11 +218,14 @@ fun BuatAcaraScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)) {
                 DeventraGoldAccentSectionHeader(title = "Banner Poster Acara")
+                val currentPoster = uiState.currentPosterRes
+                    ?.takeIf { res -> posterPresets.none { it.drawableRes == res } }
+                    ?.let { PosterPresetOption("Poster saat ini", it) }
                 LazyRow(
                     contentPadding = PaddingValues(end = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(posterPresets) { preset ->
+                    items(listOfNotNull(currentPoster) + posterPresets) { preset ->
                         val isSelected = uiState.selectedPosterRes == preset.drawableRes
                         Column(
                             modifier = Modifier

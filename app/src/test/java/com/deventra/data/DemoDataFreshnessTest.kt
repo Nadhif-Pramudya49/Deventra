@@ -29,10 +29,13 @@ class DemoDataFreshnessTest {
     private fun daysFromToday(text: String): Long? =
         dayOf(text)?.let { TimeUnit.MILLISECONDS.toDays(it - today()) }
 
+    /** Acara asli UII dengan tanggal tetap, tidak mengikuti hari ini. */
+    private val fixedDateIds = setOf("evt-upcoming-03", "evt-upcoming-04", "evt-upcoming-05")
+
     private val upcoming: List<EventItem>
         get() = with(DemoEventRepository) {
             listOf(featuredEvent) + upcomingEvents + popularEvents + recommendedEvents + exploreAdditionalEvents
-        }.filterNot { it.id == "evt-explore-04" }
+        }.filterNot { it.id == "evt-explore-04" || it.id in fixedDateIds }
 
     @Test
     fun `acara aktif bertanggal hari ini dan masuk filter Hari Ini`() {
@@ -45,7 +48,7 @@ class DemoDataFreshnessTest {
     @Test
     fun `tidak ada data seed yang melewati hari ini`() {
         ParticipantEventRepository.resetToSeed()
-        val dates = DemoEventRepository.allOrganizerSeedEvents.flatMap { listOf(it.dateTime, it.registrationDeadline) } +
+        val dates = DemoEventRepository.allOrganizerSeedEvents.filterNot { it.id in fixedDateIds }.flatMap { listOf(it.dateTime, it.registrationDeadline) } +
             ParticipantEventRepository.tickets.value.flatMap { listOf(it.eventDateTime, it.registeredAt) } +
             ParticipantEventRepository.certificates.value.map { it.issueDate } +
             ParticipantEventRepository.activityHistory.value.map { it.eventDate }
@@ -53,6 +56,12 @@ class DemoDataFreshnessTest {
             val days = daysFromToday(text) ?: return@forEach
             assertTrue("Melewati hari ini: $text", days <= 0)
         }
+    }
+
+    @Test
+    fun `acara UII bertanggal tetap sesuai jadwalnya`() {
+        val dates = fixedDateIds.map { DemoEventRepository.findById(it)!!.dateTime.substringBefore(" •") }
+        assertEquals(listOf("4 Januari 2027", "29 Desember 2026", "7 Januari 2027"), dates)
     }
 
     @Test

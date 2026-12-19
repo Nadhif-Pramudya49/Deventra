@@ -11,6 +11,7 @@ import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DemoTicketCodes
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.EventAttendanceSummary
+import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.EventPublishStatus
 import com.deventra.data.model.FacultyAttendanceBreakdown
@@ -290,6 +291,12 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             category = form.category,
             description = form.description.trim(),
             dateTime = "${form.dateText.trim()} • ${form.startTime.trim()} - ${form.endTime.trim()}",
+            // Penanda "hari ini" data demo tidak berlaku lagi begitu tanggalnya diganti.
+            dateBucket = if (form.dateText.trim() == existing.dateTime.substringBefore("•").trim()) {
+                existing.dateBucket
+            } else {
+                EventDateFilter.BULAN_INI
+            },
             location = form.location.trim(),
             locationArea = form.location.trim(),
             totalQuota = form.totalQuota,

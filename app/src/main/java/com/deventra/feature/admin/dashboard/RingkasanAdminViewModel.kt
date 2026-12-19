@@ -8,6 +8,7 @@ import com.deventra.data.model.TicketStatus
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.UserRole
 import com.deventra.data.model.unreadCountFor
+import com.deventra.data.remote.EventsMerge
 import com.deventra.data.repository.AdminRepository
 import com.deventra.data.repository.LocalAdminRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
@@ -53,7 +54,7 @@ class RingkasanAdminViewModel(
             combine(
                 LocalSessionRepository.currentUser,
                 LocalSessionRepository.allUsers,
-                organizerRepository.managedEvents,
+                EventsMerge.liveEvents(organizerRepository),
                 adminRepository.verificationApplications,
                 adminRepository.categories,
                 adminRepository.auditLogs,
