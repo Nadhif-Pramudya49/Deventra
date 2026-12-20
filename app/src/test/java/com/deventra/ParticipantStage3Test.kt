@@ -2,6 +2,7 @@ package com.deventra
 
 import com.deventra.core.auth.DemoAccounts
 import com.deventra.core.components.DeventraQrMatrixGenerator
+import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.AttendanceStatus
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventDateFilter
@@ -39,6 +40,14 @@ class ParticipantStage3Test {
         LocalSessionRepository.resetToSeed()
     }
 
+    /** Buka batas pendaftaran acara agar skenario tidak bergantung pada jam sistem. */
+    private fun openRegistration(eventId: String) {
+        val event = ParticipantEventRepository.getEventById(eventId) ?: return
+        ParticipantEventRepository.syncEventToParticipantCatalog(
+            event.copy(registrationDeadlineEpochMillis = Long.MAX_VALUE)
+        )
+    }
+
     @Test
     fun jelajahiFiltersByQueryCategoryDateAndLocation() {
         val vm = JelajahiViewModel()
@@ -70,6 +79,7 @@ class ParticipantStage3Test {
         val initialUnread = LocalSessionRepository.notifications.value.count { !it.isRead }
         val initialUpcoming = tiketVm.uiState.value.upcomingTickets.size
 
+        openRegistration("evt-popular-01")
         detailVm.loadEvent("evt-popular-01")
         val initialRemaining = detailVm.uiState.value.event.remainingQuota
         assertNull(detailVm.uiState.value.existingTicket)
@@ -88,11 +98,11 @@ class ParticipantStage3Test {
     @Test
     fun duplicateRegistrationIsBlockedAndReturnsExistingTicket() {
         val user = DemoAccounts.peserta
-        val first = ParticipantEventRepository.registerForEvent("evt-explore-01", user)
+        val first = ParticipantEventRepository.registerForEvent("evt-explore-01", user, nowMillis = 0L)
         assertTrue(first is RegistrationResult.Success)
         val remainingAfterFirst = ParticipantEventRepository.getEventById("evt-explore-01")!!.remainingQuota
 
-        val second = ParticipantEventRepository.registerForEvent("evt-explore-01", user)
+        val second = ParticipantEventRepository.registerForEvent("evt-explore-01", user, nowMillis = 0L)
         assertTrue(second is RegistrationResult.AlreadyRegistered)
         val existing = (second as RegistrationResult.AlreadyRegistered).existingTicket
         assertEquals((first as RegistrationResult.Success).ticket.id, existing.id)
@@ -105,6 +115,7 @@ class ParticipantStage3Test {
     @Test
     fun fullQuotaEventRejectsRegistration() {
         val detailVm = DetailAcaraViewModel()
+        openRegistration("evt-explore-04")
         detailVm.loadEvent("evt-explore-04")
         assertTrue(detailVm.uiState.value.event.isQuotaFull)
 
@@ -117,9 +128,9 @@ class ParticipantStage3Test {
 
     @Test
     fun qrMatrixIsDeterministicAndUniquePerTicket() {
-        val first = ParticipantEventRepository.registerForEvent("evt-popular-01", DemoAccounts.peserta)
+        val first = ParticipantEventRepository.registerForEvent("evt-popular-01", DemoAccounts.peserta, nowMillis = 0L)
             as RegistrationResult.Success
-        val second = ParticipantEventRepository.registerForEvent("evt-rec-01", DemoAccounts.peserta)
+        val second = ParticipantEventRepository.registerForEvent("evt-rec-01", DemoAccounts.peserta, nowMillis = 0L)
             as RegistrationResult.Success
 
         val matrixA1 = DeventraQrMatrixGenerator.generate(first.ticket.qrPayload)
@@ -141,6 +152,10 @@ class ParticipantStage3Test {
         assertTrue(tiketVm.uiState.value.completedTickets.all { it.isEventCompleted })
 
         val activeTicket = tiketVm.uiState.value.upcomingTickets.first { it.status == TicketStatus.AKTIF }
+        // Pembatalan hanya sah sebelum acara dimulai; geser jadwal acara ke besok untuk skenario ini.
+        ParticipantEventRepository.syncEventToParticipantCatalog(
+            ParticipantEventRepository.getEventById(activeTicket.eventId)!!.copy(dateTime = DeventraDates.dateTime(1, 9))
+        )
         val quotaBeforeCancel = ParticipantEventRepository.getEventById(activeTicket.eventId)!!.remainingQuota
 
         tiketVm.cancelTicket(activeTicket.id)

@@ -31,7 +31,7 @@ class TechnicalAuditTest {
 
     @Test
     fun qrCodeGeneratedByZxingCanBeDecodedByRealZxingReader() {
-        val regResult = ParticipantEventRepository.registerForEvent("evt-popular-01", DemoAccounts.peserta)
+        val regResult = ParticipantEventRepository.registerForEvent("evt-popular-01", DemoAccounts.peserta, nowMillis = 0L)
         assertTrue(regResult is RegistrationResult.Success)
         val createdTicket = (regResult as RegistrationResult.Success).ticket
 
@@ -50,7 +50,7 @@ class TechnicalAuditTest {
 
     @Test
     fun qrPayloadContainsNoPersonalInformation() {
-        val regResult = ParticipantEventRepository.registerForEvent("evt-explore-01", DemoAccounts.peserta)
+        val regResult = ParticipantEventRepository.registerForEvent("evt-explore-01", DemoAccounts.peserta, nowMillis = 0L)
             as RegistrationResult.Success
         val allTickets = ParticipantEventRepository.tickets.value + regResult.ticket
 
@@ -67,7 +67,7 @@ class TechnicalAuditTest {
 
     @Test
     fun qrPayloadCanResolveTicketInRepository() {
-        val created = (ParticipantEventRepository.registerForEvent("evt-rec-01", DemoAccounts.peserta)
+        val created = (ParticipantEventRepository.registerForEvent("evt-rec-01", DemoAccounts.peserta, nowMillis = 0L)
             as RegistrationResult.Success).ticket
 
         val matrix = DeventraQrMatrixGenerator.generate(created.qrPayload)

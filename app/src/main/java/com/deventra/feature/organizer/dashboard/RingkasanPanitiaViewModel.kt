@@ -65,8 +65,8 @@ class RingkasanPanitiaViewModel(
             val ownedTickets = tickets.filter { it.eventId in ownedIds && it.status != TicketStatus.DIBATALKAN }
             val checkedInTickets = ownedTickets.count { it.status == TicketStatus.SUDAH_CHECK_IN }
 
-            // Total terdaftar mencakup kuota agregat + tiket aktif agar mencerminkan skala real-time
-            val totalRegistered = ownedEvents.sumOf { maxOf(it.registeredCount, ownedTickets.count { t -> t.eventId == it.id }) }
+            // Satu sumber angka: tiket aktif nyata milik acara yang dikelola, sama dengan daftar peserta.
+            val totalRegistered = ownedTickets.size
             val checkedInRatio = if (ownedTickets.isNotEmpty()) {
                 ((checkedInTickets.toFloat() / ownedTickets.size.toFloat()) * 100f).roundToInt()
             } else {

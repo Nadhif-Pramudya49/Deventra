@@ -640,6 +640,10 @@ object ParticipantEventRepository : ParticipantRepository {
     override fun cancelTicket(ticketId: String, participantId: String?): Boolean {
         val target = findOwnedTicket(ticketId, participantId) ?: return false
         if (target.status != TicketStatus.AKTIF || target.isEventCompleted) return false
+        val eventStart = getEventById(target.eventId)?.let {
+            EventDeadlineValidator.eventStartMillis(it.dateTime)
+        }
+        if (eventStart != null && System.currentTimeMillis() >= eventStart) return false
 
         _tickets.update { list ->
             list.map { ticket ->

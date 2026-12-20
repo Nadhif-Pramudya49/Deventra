@@ -25,7 +25,7 @@ class StoredTimestampsTest {
         val now = DeventraDates.nowShortDateTime()
         val user = LocalSessionRepository.allUsers.value.first { it.id == DemoAccounts.peserta.id }
 
-        val ticket = (ParticipantEventRepository.registerForEvent("evt-explore-01", user)
+        val ticket = (ParticipantEventRepository.registerForEvent("evt-explore-01", user, nowMillis = 0L)
             as RegistrationResult.Success).ticket
 
         assertEquals(now, ticket.registeredAt)

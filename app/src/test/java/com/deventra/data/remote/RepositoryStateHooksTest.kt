@@ -136,7 +136,7 @@ class RepositoryStateHooksTest {
 
         LocalSessionRepository.login("21523001@students.uii.ac.id", "deventra123")
         val user = LocalSessionRepository.currentUser.value!!
-        val result = ParticipantEventRepository.registerForEvent("evt-explore-01", user)
+        val result = ParticipantEventRepository.registerForEvent("evt-explore-01", user, nowMillis = 0L)
         assertTrue(result.toString(), result is RegistrationResult.Success)
         val newId = (result as RegistrationResult.Success).ticket.id
         assertTrue(newId, newId.startsWith("tkt-") && newId !in loadedIds)

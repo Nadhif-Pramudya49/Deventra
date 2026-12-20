@@ -1,6 +1,7 @@
 package com.deventra
 
 import com.deventra.core.auth.DemoAccounts
+import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.CertificateItem
 import com.deventra.data.model.CheckInResultType
 import com.deventra.data.model.UserAccount
@@ -68,7 +69,7 @@ class DataIntegrityStage1Test {
         ).getOrThrow()
 
     private fun register(eventId: String, user: UserAccount) =
-        (ParticipantEventRepository.registerForEvent(eventId, user) as RegistrationResult.Success).ticket
+        (ParticipantEventRepository.registerForEvent(eventId, user, nowMillis = 0L) as RegistrationResult.Success).ticket
 
     private fun RiwayatViewModel.items() = uiState.value.groupedHistory.values.flatten()
 
@@ -178,6 +179,10 @@ class DataIntegrityStage1Test {
     fun cancellationAddsAnEntryWithoutErasingTheRegistrationEntry() {
         val siti = loginSiti()
         val ticket = register("evt-popular-01", siti)
+        // Pembatalan hanya sah sebelum acara dimulai; geser jadwal acara ke besok untuk skenario ini.
+        ParticipantEventRepository.syncEventToParticipantCatalog(
+            ParticipantEventRepository.getEventById("evt-popular-01")!!.copy(dateTime = DeventraDates.dateTime(1, 9))
+        )
         TiketViewModel().cancelTicket(ticket.id)
 
         assertEquals(2, RiwayatViewModel().items().count { it.eventId == "evt-popular-01" })

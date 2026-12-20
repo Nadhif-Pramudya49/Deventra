@@ -53,7 +53,7 @@ class SyncEngineTest {
     private fun registerPesertaFor(eventId: String): DigitalTicket {
         LocalSessionRepository.login("21523001@students.uii.ac.id", "deventra123")
         val user = LocalSessionRepository.currentUser.value!!
-        val result = ParticipantEventRepository.registerForEvent(eventId, user)
+        val result = ParticipantEventRepository.registerForEvent(eventId, user, nowMillis = 0L)
         return (result as RegistrationResult.Success).ticket
     }
 

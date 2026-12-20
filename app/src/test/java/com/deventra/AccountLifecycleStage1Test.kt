@@ -106,7 +106,7 @@ class AccountLifecycleStage1Test {
             ) as AuthResult.Success
             ).account
         val ticket = (
-            ParticipantEventRepository.registerForEvent(featuredEventId, newcomer)
+            ParticipantEventRepository.registerForEvent(featuredEventId, newcomer, nowMillis = 0L)
                 as RegistrationResult.Success
             ).ticket
         LocalSessionRepository.resetToSeed()
@@ -231,6 +231,9 @@ class AccountLifecycleStage1Test {
     @Test
     fun registrationConfirmationDoesNotCarryOverToTheNextAccount() {
         loginAhmad()
+        ParticipantEventRepository.syncEventToParticipantCatalog(
+            ParticipantEventRepository.getEventById("evt-popular-01")!!.copy(registrationDeadlineEpochMillis = Long.MAX_VALUE)
+        )
         val vm = DetailAcaraViewModel()
         vm.loadEvent("evt-popular-01")
         vm.submitRegistration()

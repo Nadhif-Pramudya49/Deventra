@@ -257,12 +257,11 @@ fun DeventraNavHost(
             OrganizerNavTab.PESERTA -> DeventraRoute.DaftarPeserta.createRoute()
             OrganizerNavTab.PROFIL -> DeventraRoute.ProfilPanitia.route
         }
+        // Selalu mulai dari akar tab: tumpukan detail/placeholder sebelumnya tidak ikut dipulihkan.
+        navController.popBackStack(DeventraRoute.RingkasanPanitia.route, inclusive = false)
         navController.navigate(targetRoute) {
-            popUpTo(DeventraRoute.RingkasanPanitia.route) {
-                saveState = true
-            }
+            popUpTo(DeventraRoute.RingkasanPanitia.route) { inclusive = false }
             launchSingleTop = true
-            restoreState = true
         }
     }
 

@@ -130,6 +130,20 @@ class FullRegressionE2ETest {
         ).getOrThrow()
 
         buatVm.loadForCreate()
+        // Jadwalkan acara hari ini agar alur check-in di bawah sah menurut aturan hari acara.
+        val todayUtcPicker = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+            val wib = java.util.Calendar.getInstance(com.deventra.core.time.DeventraDates.zone).apply {
+                timeInMillis = System.currentTimeMillis()
+            }
+            clear()
+            set(
+                wib.get(java.util.Calendar.YEAR),
+                wib.get(java.util.Calendar.MONTH),
+                wib.get(java.util.Calendar.DAY_OF_MONTH)
+            )
+        }.timeInMillis
+        buatVm.onDeadlineDatePicked(todayUtcPicker)
+        buatVm.onEventDatePicked(todayUtcPicker)
         buatVm.onTitleChange("Simposium Blockchain Kampus UII")
         buatVm.onCategoryChange(EventCategory.SEMINAR)
         buatVm.onLocationChange("Auditorium Kahar Muzakir UII")

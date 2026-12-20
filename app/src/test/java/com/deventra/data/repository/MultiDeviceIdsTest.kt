@@ -31,12 +31,12 @@ class MultiDeviceIdsTest {
 
     @Test
     fun `tiket dari dua HP berbeda tidak bertabrakan`() {
-        val first = (ParticipantEventRepository.registerForEvent(event, account(DemoAccounts.peserta.email))
+        val first = (ParticipantEventRepository.registerForEvent(event, account(DemoAccounts.peserta.email), nowMillis = 0L)
             as RegistrationResult.Success).ticket
         val firstNotifications = LocalSessionRepository.notifications.value.map { it.id }.toSet()
 
         resetAll() // HP kedua: memuat data yang sama dari server
-        val second = (ParticipantEventRepository.registerForEvent(event, account("21523042@students.uii.ac.id"))
+        val second = (ParticipantEventRepository.registerForEvent(event, account("21523042@students.uii.ac.id"), nowMillis = 0L)
             as RegistrationResult.Success).ticket
         val secondNotification = LocalSessionRepository.notifications.value.first().id
 

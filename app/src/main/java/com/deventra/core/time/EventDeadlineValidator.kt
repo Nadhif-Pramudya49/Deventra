@@ -20,7 +20,7 @@ object EventDeadlineValidator {
     }
 
     /**
-     * Awal hari acara (00:00 waktu HP) dari teks jadwal seperti "19 Desember 2026 • 08:30 WIB".
+     * Awal hari acara (00:00 WIB) dari teks jadwal seperti "19 Desember 2026 • 08:30 WIB".
      * Null bila teksnya tidak berformat tanggal.
      */
     fun eventDayStartMillis(dateTime: String): Long? {
@@ -28,12 +28,58 @@ object EventDeadlineValidator {
         val parsed = runCatching {
             SimpleDateFormat("d MMMM yyyy", indonesianLocale).apply { isLenient = false }.parse(dateText)
         }.getOrNull() ?: return null
-        return Calendar.getInstance().apply {
+        return Calendar.getInstance(com.deventra.core.time.DeventraDates.zone, indonesianLocale).apply {
             time = parsed
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+
+    /**
+     * Waktu mulai acara (tanggal + jam pertama, WIB) dari teks seperti
+     * "4 Januari 2027 • 08:30 WIB - 12:00 WIB". Bila jam tidak terbaca, dipakai awal hari.
+     */
+    fun eventStartMillis(dateTime: String): Long? {
+        return parseDateTimeMillis(dateTime, endOfDayIfNoTime = false)
+    }
+
+    /**
+     * Batas pendaftaran efektif: pakai nilai eksplisit bila ada, jika tidak baca teks
+     * "20 Desember 2026 • 12:00 WIB" (tanpa jam = akhir hari). Null bila teks tidak terbaca.
+     */
+    fun registrationDeadlineMillis(event: EventItem): Long? {
+        return event.registrationDeadlineEpochMillis
+            ?: parseDateTimeMillis(event.registrationDeadline, endOfDayIfNoTime = true)
+    }
+
+    private fun parseDateTimeMillis(text: String, endOfDayIfNoTime: Boolean): Long? {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return null
+        val dateText = trimmed.substringBefore("•").trim()
+        val parsedDate = runCatching {
+            SimpleDateFormat("d MMMM yyyy", indonesianLocale).apply { isLenient = false }.parse(dateText)
+        }.getOrNull() ?: return null
+        val timeMatch = Regex("(\\d{1,2}):(\\d{2})").find(trimmed.substringAfter("•", ""))
+        return Calendar.getInstance(com.deventra.core.time.DeventraDates.zone, indonesianLocale).apply {
+            time = parsedDate
+            if (timeMatch != null) {
+                set(Calendar.HOUR_OF_DAY, timeMatch.groupValues[1].toInt().coerceIn(0, 23))
+                set(Calendar.MINUTE, timeMatch.groupValues[2].toInt().coerceIn(0, 59))
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            } else if (endOfDayIfNoTime) {
+                set(Calendar.HOUR_OF_DAY, 23)
+                set(Calendar.MINUTE, 59)
+                set(Calendar.SECOND, 59)
+                set(Calendar.MILLISECOND, 999)
+            } else {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
         }.timeInMillis
     }
 
@@ -108,7 +154,7 @@ object EventDeadlineValidator {
         event: EventItem,
         nowMillis: Long = System.currentTimeMillis()
     ): Boolean {
-        val explicitMillis = event.registrationDeadlineEpochMillis ?: return false
-        return nowMillis > explicitMillis
+        val deadlineMillis = registrationDeadlineMillis(event) ?: return false
+        return nowMillis > deadlineMillis
     }
 }

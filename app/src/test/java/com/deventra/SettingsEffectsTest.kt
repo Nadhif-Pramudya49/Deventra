@@ -45,6 +45,10 @@ class SettingsEffectsTest {
         val before = notificationsOf(DemoAccounts.peserta.id, NotificationCategories.PENDAFTARAN).size
         SettingsViewModel().updateNotifPrefs { it.copy(registrationStatus = false) }
 
+        // Buka batas pendaftaran agar pengujian preferensi notifikasi tidak bergantung jam sistem.
+        ParticipantEventRepository.syncEventToParticipantCatalog(
+            ParticipantEventRepository.getEventById("evt-popular-01")!!.copy(registrationDeadlineEpochMillis = Long.MAX_VALUE)
+        )
         val detail = DetailAcaraViewModel()
         detail.loadEvent("evt-popular-01")
         detail.submitRegistration()

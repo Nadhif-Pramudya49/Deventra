@@ -236,7 +236,12 @@ private fun DeventraNavyBottomBar(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
-                                    .padding(bottom = 2.dp),
+                                    .padding(bottom = 2.dp)
+                                    .clickable(
+                                        role = Role.Button,
+                                        onClickLabel = centerAction.contentDescription,
+                                        onClick = centerAction.onClick
+                                    ),
                                 contentAlignment = Alignment.BottomCenter
                             ) {
                                 Text(

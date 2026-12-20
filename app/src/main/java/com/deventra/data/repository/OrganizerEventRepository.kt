@@ -521,6 +521,18 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
                 )
             }
 
+            event != null && EventDeadlineValidator.eventDayStartMillis(event.dateTime)?.let {
+                System.currentTimeMillis() < it
+            } == true -> {
+                CheckInValidationResult(
+                    type = CheckInResultType.TIDAK_VALID,
+                    title = "Presensi Belum Dibuka",
+                    message = "Presensi acara \"${event.title}\" baru dibuka pada ${event.dateTime.substringBefore("•").trim()}.",
+                    ticket = ticket,
+                    scannedInput = cleaned
+                )
+            }
+
             ticket.status == TicketStatus.DIBATALKAN -> {
                 CheckInValidationResult(
                     type = CheckInResultType.TIKET_DIBATALKAN,
@@ -650,7 +662,10 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
         }
 
         val certificateId = DeventraIds.next("cert-org-")
-        val serial = DeventraIds.freeNumber(1000, 10000, emptySet())
+        val takenSerials = ParticipantEventRepository.certificates.value.mapNotNull { cert ->
+            Regex("NO\\.\\s*(\\d+)/").find(cert.certificateNumber)?.groupValues?.get(1)?.toIntOrNull()
+        }.toSet()
+        val serial = DeventraIds.freeNumber(1000, 10000, takenSerials)
         val certNumber = "NO. %04d/CERT-DEV/UII/%s/%d".format(serial, DeventraDates.romanMonth(0), DeventraDates.currentYear())
         val safeTitleSlug = event.title
             .replace(Regex("[^A-Za-z0-9]+"), "_")

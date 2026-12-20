@@ -98,7 +98,7 @@ class OnlineSessionTest {
         val session = newSession()
         session.login(peserta, "deventra123", remember = false)
         val user = LocalSessionRepository.currentUser.value!!
-        val ticket = (ParticipantEventRepository.registerForEvent("evt-explore-01", user) as RegistrationResult.Success).ticket
+        val ticket = (ParticipantEventRepository.registerForEvent("evt-explore-01", user, nowMillis = 0L) as RegistrationResult.Success).ticket
 
         session.logout()
         val signOutAt = auth.log.indexOf("signOut")
@@ -208,7 +208,7 @@ class OnlineSessionTest {
         session.login(peserta, "deventra123", remember = false)
         val user = LocalSessionRepository.currentUser.value!!
         remote.failNextCalls = Int.MAX_VALUE
-        val ticket = (ParticipantEventRepository.registerForEvent("evt-explore-02", user) as RegistrationResult.Success).ticket
+        val ticket = (ParticipantEventRepository.registerForEvent("evt-explore-02", user, nowMillis = 0L) as RegistrationResult.Success).ticket
 
         session.logout() // internet mati: menunggu sampai batas waktu lalu keluar
         val signedOutAt = auth.log.lastIndexOf("signOut")
