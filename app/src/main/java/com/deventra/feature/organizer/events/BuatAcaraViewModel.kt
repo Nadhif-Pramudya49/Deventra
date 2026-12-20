@@ -55,7 +55,7 @@ data class BuatAcaraUiState(
     val registrationDeadline: String = EventDeadlineValidator.formatDateDisplay(defaultDeadlineMillis),
     val deadlineDateMillis: Long? = defaultDeadlineMillis,
     val additionalNotes: String = "",
-    @param:DrawableRes val selectedPosterRes: Int = R.drawable.poster_seminar_nasional,
+    @param:DrawableRes val selectedPosterRes: Int = R.drawable.uii_auditorium_kahar_muzakkir,
     /** Poster acara yang sedang diedit, agar tetap bisa dipilih walau bukan poster bawaan. */
     @param:DrawableRes val currentPosterRes: Int? = null,
     val titleError: String? = null,
@@ -77,8 +77,8 @@ class BuatAcaraViewModel(
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     val posterPresets = listOf(
-        PosterPresetOption("Auditorium Kahar Muzakkir", R.drawable.poster_seminar_nasional),
-        PosterPresetOption("Gedung FTI (K.H. Mas Mansur)", R.drawable.event_workshop_ai),
+        PosterPresetOption("Auditorium Kahar Muzakkir", R.drawable.uii_auditorium_kahar_muzakkir),
+        PosterPresetOption("Gedung FTI (K.H. Mas Mansur)", R.drawable.uii_fti_depan),
         PosterPresetOption("GOR Ki Bagoes Hadikoesoemo", R.drawable.uii_gor_acara),
         PosterPresetOption("Masjid Ulil Albab UII", R.drawable.uii_ulil_albab_depan),
         PosterPresetOption("Perpustakaan Moh. Hatta", R.drawable.uii_perpustakaan),
@@ -120,7 +120,6 @@ class BuatAcaraViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun loadForCreate() {

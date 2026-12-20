@@ -2,7 +2,6 @@ package com.deventra.feature.auth
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraTheme
@@ -207,7 +207,7 @@ fun PanduanLoginScreen(
             // 4. Kontak bantuan
             SupportContactCard(
                 onEmailClick = {
-                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$SUPPORT_EMAIL")).apply {
+                    val intent = Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL".toUri()).apply {
                         putExtra(Intent.EXTRA_SUBJECT, "Bantuan Masuk Deventra")
                     }
                     try {

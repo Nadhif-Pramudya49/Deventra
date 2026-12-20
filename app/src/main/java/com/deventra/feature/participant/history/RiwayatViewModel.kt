@@ -80,7 +80,6 @@ class RiwayatViewModel : ViewModel() {
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun selectFilter(filter: HistoryFilter) {

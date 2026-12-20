@@ -28,7 +28,8 @@ internal val isGlassBlurSupported: Boolean
 
 @Composable
 fun rememberDeventraGlassState(): DeventraGlassState {
-    val haze = rememberHazeState(blurEnabled = isGlassBlurSupported)
+    // Haze 2.x: aktif/tidaknya blur diatur di gaya bilah (blurEnabled), bukan di state.
+    val haze = rememberHazeState()
     return androidx.compose.runtime.remember(haze) { DeventraGlassState(haze) }
 }
 

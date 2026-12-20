@@ -125,7 +125,6 @@ class BerandaViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     private fun applyCatalog(state: BerandaUiState): BerandaUiState {

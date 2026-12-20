@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.deventra.core.components.DeventraCrestLogo
 import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraNavyTopBar
@@ -114,7 +115,7 @@ fun KelolaSertifikatScreen(
 
     fun openSavedPdf(cert: CertificateItem) {
         val uriStr = cert.savedUri ?: return
-        val uri = runCatching { Uri.parse(uriStr) }.getOrNull() ?: return
+        val uri = runCatching { uriStr.toUri() }.getOrNull() ?: return
         onOpenSavedPdfViewer(uri, cert.pdfFileName)
     }
 

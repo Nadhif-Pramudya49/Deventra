@@ -59,7 +59,7 @@ class OrganizerStage4Test {
                 totalQuota = 50,
                 registrationDeadline = "29 Mei 2025",
                 additionalNotes = "",
-                localImageRes = R.drawable.poster_seminar_nasional,
+                localImageRes = R.drawable.uii_auditorium_kahar_muzakkir,
                 publishDirectly = true
             )
         )
@@ -94,7 +94,7 @@ class OrganizerStage4Test {
                 totalQuota = 500,
                 registrationDeadline = "23 Nov 2024",
                 additionalNotes = "",
-                localImageRes = R.drawable.event_festival_seni,
+                localImageRes = R.drawable.uii_kampus_terpadu_aerial,
                 publishDirectly = true
             )
         )

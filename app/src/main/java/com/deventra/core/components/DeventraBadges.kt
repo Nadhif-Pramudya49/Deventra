@@ -49,8 +49,8 @@ enum class SemanticTone {
  */
 @Composable
 fun DeventraFeaturedBadge(
-    text: String = "Unggulan",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    text: String = "Unggulan"
 ) {
     Row(
         modifier = modifier

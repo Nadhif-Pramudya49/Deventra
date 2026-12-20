@@ -50,7 +50,7 @@ class EventModerationAndIntegrityTest {
         totalQuota = totalQuota,
         registrationDeadline = "26 Mei 2025",
         additionalNotes = "",
-        localImageRes = R.drawable.event_workshop_ai,
+        localImageRes = R.drawable.uii_fti_depan,
         publishDirectly = publishDirectly
     )
 

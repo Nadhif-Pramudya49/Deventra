@@ -39,7 +39,8 @@ class BugFixesTest {
     @Test
     fun `pendaftaran ditolak setelah batas waktu pada teks acara seed`() {
         LocalSessionRepository.login(DemoAccounts.peserta.email, "deventra123")
-        val afterDeadline = DeventraDates.epochMillis(0, 8, 0)
+        // Batas pendaftaran acara seed hari ini: 23:59 WIB.
+        val afterDeadline = DeventraDates.epochMillis(0, 23, 59) + 60_000L
         val rejected = ParticipantEventRepository.registerForEvent(
             "evt-featured-01",
             DemoAccounts.peserta,
@@ -52,7 +53,7 @@ class BugFixesTest {
             it.role == UserRole.PESERTA &&
                 ParticipantEventRepository.findActiveTicketForEvent("evt-featured-01", it.id) == null
         }
-        val beforeDeadline = DeventraDates.epochMillis(0, 7, 0)
+        val beforeDeadline = DeventraDates.epochMillis(0, 23, 0)
         val accepted = ParticipantEventRepository.registerForEvent(
             "evt-featured-01",
             freshUser,
@@ -76,7 +77,7 @@ class BugFixesTest {
                 totalQuota = 50,
                 registrationDeadline = DeventraDates.date(1),
                 additionalNotes = "",
-                localImageRes = R.drawable.poster_seminar_nasional,
+                localImageRes = R.drawable.uii_auditorium_kahar_muzakkir,
                 publishDirectly = true
             )
         ).getOrThrow()

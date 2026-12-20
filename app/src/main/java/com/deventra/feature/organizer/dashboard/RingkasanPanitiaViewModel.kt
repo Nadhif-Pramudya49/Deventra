@@ -97,6 +97,5 @@ class RingkasanPanitiaViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 }

@@ -338,6 +338,5 @@ class TinjauanAdminViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 }

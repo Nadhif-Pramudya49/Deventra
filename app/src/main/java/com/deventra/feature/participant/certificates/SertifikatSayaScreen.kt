@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import com.deventra.core.components.DeventraCrestLogo
 import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraGoldHighlightBadge
@@ -70,14 +71,14 @@ fun SertifikatSayaScreen(
     onPreviewClick: (String) -> Unit,
     onClosePreview: () -> Unit,
     onDownloadPdfClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
     onStartPdfExport: (certificateId: String) -> CertificateItem? = { null },
     onPdfSaved: (certificateId: String, savedUri: String, displayPath: String, byteSize: Long) -> Unit = { _, _, _, _ -> },
     onPdfError: (String) -> Unit = {},
     onOpenSavedPdfViewer: (Uri, String) -> Unit = { _, _ -> },
     onCloseSavedPdfViewer: () -> Unit = {},
     onClearDownloadFeedback: () -> Unit,
-    onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onBackClick: () -> Unit
 ) {
     val spacing = DeventraThemeTokens.spacing
     val context = LocalContext.current
@@ -108,7 +109,7 @@ fun SertifikatSayaScreen(
 
     fun handleOpenSavedPdf(cert: CertificateItem) {
         val uriString = cert.savedUri ?: return
-        val uri = runCatching { Uri.parse(uriString) }.getOrNull() ?: return
+        val uri = runCatching { uriString.toUri() }.getOrNull() ?: return
         onOpenSavedPdfViewer(uri, cert.pdfFileName)
     }
 

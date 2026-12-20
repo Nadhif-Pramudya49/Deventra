@@ -10,25 +10,15 @@ import kotlinx.serialization.encoding.Encoder
 
 /**
  * ID drawable (R.drawable.*) bisa berubah tiap build, jadi di server gambar bawaan disimpan
- * sebagai nama entrinya, mis. "event_workshop_ai".
+ * sebagai nama entrinya, mis. "uii_fti_depan".
  */
 object DrawableNames {
     private val byName: Map<String, Int> = mapOf(
         "avatar_ahmad_fauzan" to R.drawable.avatar_ahmad_fauzan,
-        "event_auditorium_uii" to R.drawable.event_auditorium_uii,
-        "event_festival_seni" to R.drawable.event_festival_seni,
-        "event_forum_kepemimpinan" to R.drawable.event_forum_kepemimpinan,
-        "event_kompetisi_pemrograman" to R.drawable.event_kompetisi_pemrograman,
-        "event_pelatihan_uiux" to R.drawable.event_pelatihan_uiux,
-        "event_seminar_teknologi" to R.drawable.event_seminar_teknologi,
-        "event_simposium_riset" to R.drawable.event_simposium_riset,
-        "event_talkshow_karier" to R.drawable.event_talkshow_karier,
-        "event_workshop_ai" to R.drawable.event_workshop_ai,
         "poster_informatics_expo" to R.drawable.poster_informatics_expo,
         "poster_pelatihan_python_docker" to R.drawable.poster_pelatihan_python_docker,
         "poster_leadership_academy" to R.drawable.poster_leadership_academy,
         "poster_ngaji_gus_baha" to R.drawable.poster_ngaji_gus_baha,
-        "poster_seminar_nasional" to R.drawable.poster_seminar_nasional,
         "uii_auditorium_kahar_muzakkir" to R.drawable.uii_auditorium_kahar_muzakkir,
         "uii_gor_depan" to R.drawable.uii_gor_depan,
         "uii_gor_acara" to R.drawable.uii_gor_acara,
@@ -54,9 +44,28 @@ object DrawableNames {
     )
     private val byId: Map<Int, String> = byName.entries.associate { (name, id) -> id to name }
 
+    /**
+     * Nama lama dari foto yang dulu tersimpan ganda (isinya identik dengan foto uii_*). Data yang sudah
+     * tersimpan di server dengan nama lama tetap menampilkan foto yang sama.
+     */
+    private val legacyAliases: Map<String, String> = mapOf(
+        "event_auditorium_uii" to "uii_ulil_albab_depan",
+        "event_festival_seni" to "uii_kampus_terpadu_aerial",
+        "event_forum_kepemimpinan" to "uii_rektorat",
+        "event_kompetisi_pemrograman" to "uii_fti_drone",
+        "event_pelatihan_uiux" to "uii_fti_plang",
+        "event_seminar_teknologi" to "uii_fh_depan",
+        "event_simposium_riset" to "uii_perpustakaan",
+        "event_talkshow_karier" to "uii_feb_depan",
+        "event_workshop_ai" to "uii_fti_depan",
+        "poster_seminar_nasional" to "uii_auditorium_kahar_muzakkir",
+        "bg_campus_uii_header" to "uii_auditorium_kahar_muzakkir"
+    )
+
     fun nameOf(resId: Int): String? = byId[resId]
 
-    fun idOf(name: String?, fallback: Int): Int = name?.let { byName[it] } ?: fallback
+    fun idOf(name: String?, fallback: Int): Int =
+        name?.let { byName[legacyAliases[it] ?: it] } ?: fallback
 }
 
 /** Gambar acara; nama tak dikenal (mis. gambar sudah dihapus) memakai foto auditorium. */
@@ -68,7 +77,7 @@ object EventImageSerializer : KSerializer<Int> {
         encoder.encodeString(DrawableNames.nameOf(value).orEmpty())
 
     override fun deserialize(decoder: Decoder): Int =
-        DrawableNames.idOf(decoder.decodeString().ifEmpty { null }, fallback = R.drawable.event_auditorium_uii)
+        DrawableNames.idOf(decoder.decodeString().ifEmpty { null }, fallback = R.drawable.uii_ulil_albab_depan)
 }
 
 /** Avatar lokal; 0 berarti tanpa avatar lokal dan disimpan sebagai string kosong. */

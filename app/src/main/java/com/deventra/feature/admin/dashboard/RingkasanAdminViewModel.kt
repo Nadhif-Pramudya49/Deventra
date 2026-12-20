@@ -115,6 +115,5 @@ class RingkasanAdminViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 }

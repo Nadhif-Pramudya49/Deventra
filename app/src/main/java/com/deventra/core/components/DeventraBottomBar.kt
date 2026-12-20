@@ -66,9 +66,10 @@ import androidx.compose.ui.unit.sp
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.navigation.scanRevealOrigin
 import com.deventra.core.designsystem.DeventraThemeTokens
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 
 /**
  * true di dalam halaman tab yang bilahnya digambar oleh bilah tetap di NavHost: bilah milik halaman
@@ -128,15 +129,17 @@ private fun DeventraNavyBottomBar(
     val tint = barNavy.copy(alpha = glassTintAlpha(blurActive))
 
     val glassModifier = if (glassState != null) {
-        Modifier.hazeEffect(
-            state = glassState.haze,
-            style = HazeStyle(
-                backgroundColor = DeventraColors.Background,
-                tints = listOf(HazeTint(tint)),
-                blurRadius = 22.dp,
-                noiseFactor = 0.06f,
-                fallbackTint = HazeTint(barNavy.copy(alpha = glassTintAlpha(blurSupported = false)))
-            )
+        Modifier.hazeBlur(
+            input = HazeInput.Sources(glassState.haze),
+            style = HazeBlurStyle {
+                // Android 11 ke bawah tidak mendukung blur: Haze menggambar fallbackColorEffect.
+                blurEnabled(isGlassBlurSupported)
+                backgroundColor(DeventraColors.Background)
+                colorEffects(listOf(HazeColorEffect.tint(tint)))
+                blurRadius(22.dp)
+                noiseFactor(0.06f)
+                fallbackColorEffect(HazeColorEffect.tint(barNavy.copy(alpha = glassTintAlpha(blurSupported = false))))
+            }
         )
     } else {
         Modifier.background(tint)

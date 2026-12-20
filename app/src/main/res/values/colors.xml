@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="navy_primary">#FF17365D</color>
     <color name="navy_deep">#FF0B2752</color>
-    <color name="primary_dark">#FF002043</color>
-    <color name="muted_gold">#FFBA9A64</color>
-    <color name="background_canvas">#FFF8F9FB</color>
-    <color name="white">#FFFFFFFF</color>
 </resources>

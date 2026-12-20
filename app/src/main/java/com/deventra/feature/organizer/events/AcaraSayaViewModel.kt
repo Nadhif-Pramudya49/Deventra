@@ -67,7 +67,6 @@ class AcaraSayaViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun onSearchQueryChange(query: String) {

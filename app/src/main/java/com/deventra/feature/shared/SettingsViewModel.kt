@@ -85,7 +85,6 @@ class SettingsViewModel : ViewModel() {
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun updateNotifPrefs(transform: (NotificationPreferences) -> NotificationPreferences) {

@@ -170,9 +170,7 @@ object DeventraCsvExporter {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
             put(MediaStore.MediaColumns.MIME_TYPE, "text/csv")
             put(MediaStore.MediaColumns.RELATIVE_PATH, relativeDir)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: throw IllegalStateException("Gagal membuat entri file CSV di MediaStore Downloads.")
@@ -183,12 +181,10 @@ object DeventraCsvExporter {
                 out.flush()
             } ?: throw IllegalStateException("Gagal menulis isi CSV ke penyimpanan.")
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val completeValues = ContentValues().apply {
-                    put(MediaStore.MediaColumns.IS_PENDING, 0)
-                }
-                resolver.update(uri, completeValues, null, null)
+            val completeValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
             }
+            resolver.update(uri, completeValues, null, null)
             return uri to "Downloads/Deventra/$fileName"
         } catch (t: Throwable) {
             runCatching { resolver.delete(uri, null, null) }

@@ -102,7 +102,7 @@ fun FeaturedHeroCarousel(
             FeaturedHeroBannerCard(
                 event = item,
                 heroImageOverrideRes = if (item.id == "evt-featured-01") {
-                    R.drawable.bg_campus_uii_header
+                    R.drawable.uii_auditorium_kahar_muzakkir
                 } else {
                     null
                 },

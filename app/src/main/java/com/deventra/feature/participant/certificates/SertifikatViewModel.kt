@@ -59,7 +59,6 @@ class SertifikatViewModel : ViewModel() {
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun openPreview(certificateId: String) {

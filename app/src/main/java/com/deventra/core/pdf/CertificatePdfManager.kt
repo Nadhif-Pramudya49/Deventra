@@ -17,6 +17,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
 import com.deventra.core.components.DeventraQrMatrixGenerator
 import com.deventra.data.model.CertificateItem
 import com.deventra.data.repository.ParticipantEventRepository
@@ -83,7 +84,7 @@ object CertificatePdfManager {
                 renderer.openPage(safeIndex).use { pdfPage ->
                     val targetWidth = (pdfPage.width * 2).coerceAtLeast(800)
                     val targetHeight = (pdfPage.height * 2).coerceAtLeast(560)
-                    val bitmap = Bitmap.createBitmap(
+                    val bitmap = createBitmap(
                         targetWidth,
                         targetHeight,
                         Bitmap.Config.ARGB_8888
@@ -280,9 +281,7 @@ object CertificatePdfManager {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
             put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
             put(MediaStore.MediaColumns.RELATIVE_PATH, relativeDir)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: throw IllegalStateException("Gagal membuat entri file PDF di MediaStore Downloads.")
@@ -293,12 +292,10 @@ object CertificatePdfManager {
                 out.flush()
             } ?: throw IllegalStateException("Gagal menulis isi PDF ke penyimpanan.")
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val completeValues = ContentValues().apply {
-                    put(MediaStore.MediaColumns.IS_PENDING, 0)
-                }
-                resolver.update(uri, completeValues, null, null)
+            val completeValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
             }
+            resolver.update(uri, completeValues, null, null)
             return uri to "Downloads/Deventra/$fileName"
         } catch (t: Throwable) {
             runCatching { resolver.delete(uri, null, null) }

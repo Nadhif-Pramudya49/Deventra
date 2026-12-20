@@ -119,7 +119,6 @@ class ProfilViewModel : ViewModel() {
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun prepareEditProfile() {

@@ -59,7 +59,6 @@ class TiketViewModel : ViewModel() {
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     private fun activeUserId(): String? = LocalSessionRepository.currentUser.value?.id

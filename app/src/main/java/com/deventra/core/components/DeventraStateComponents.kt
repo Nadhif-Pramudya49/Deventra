@@ -36,8 +36,8 @@ import com.deventra.core.designsystem.DeventraThemeTokens
 
 @Composable
 fun DeventraLoadingCard(
-    message: String = "Memuat data Deventra...",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    message: String = "Memuat data Deventra..."
 ) {
     val spacing = DeventraThemeTokens.spacing
     Column(

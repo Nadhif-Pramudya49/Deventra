@@ -26,7 +26,11 @@ object EventDeadlineValidator {
     fun eventDayStartMillis(dateTime: String): Long? {
         val dateText = dateTime.substringBefore("•").trim()
         val parsed = runCatching {
-            SimpleDateFormat("d MMMM yyyy", indonesianLocale).apply { isLenient = false }.parse(dateText)
+            SimpleDateFormat("d MMMM yyyy", indonesianLocale).apply {
+                isLenient = false
+                // Jadwal acara selalu dalam WIB, apa pun zona waktu HP (WITA/WIT tidak boleh bergeser sehari).
+                timeZone = com.deventra.core.time.DeventraDates.zone
+            }.parse(dateText)
         }.getOrNull() ?: return null
         return Calendar.getInstance(com.deventra.core.time.DeventraDates.zone, indonesianLocale).apply {
             time = parsed
@@ -59,7 +63,11 @@ object EventDeadlineValidator {
         if (trimmed.isEmpty()) return null
         val dateText = trimmed.substringBefore("•").trim()
         val parsedDate = runCatching {
-            SimpleDateFormat("d MMMM yyyy", indonesianLocale).apply { isLenient = false }.parse(dateText)
+            SimpleDateFormat("d MMMM yyyy", indonesianLocale).apply {
+                isLenient = false
+                // Jadwal acara selalu dalam WIB, apa pun zona waktu HP (WITA/WIT tidak boleh bergeser sehari).
+                timeZone = com.deventra.core.time.DeventraDates.zone
+            }.parse(dateText)
         }.getOrNull() ?: return null
         val timeMatch = Regex("(\\d{1,2}):(\\d{2})").find(trimmed.substringAfter("•", ""))
         return Calendar.getInstance(com.deventra.core.time.DeventraDates.zone, indonesianLocale).apply {
@@ -96,14 +104,14 @@ object EventDeadlineValidator {
         if (filter == EventDateFilter.SEMUA || event.dateBucket == EventDateFilter.HARI_INI) return true
         val eventDay = eventDayStartMillis(event.dateTime)
             ?: return filter == EventDateFilter.BULAN_INI || event.dateBucket == filter
-        val today = Calendar.getInstance().apply {
+        val today = Calendar.getInstance(com.deventra.core.time.DeventraDates.zone, indonesianLocale).apply {
             timeInMillis = nowMillis
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
-        val day = Calendar.getInstance().apply { timeInMillis = eventDay }
+        val day = Calendar.getInstance(com.deventra.core.time.DeventraDates.zone, indonesianLocale).apply { timeInMillis = eventDay }
         return when (filter) {
             EventDateFilter.SEMUA -> true
             EventDateFilter.HARI_INI -> eventDay == today.timeInMillis
@@ -124,7 +132,7 @@ object EventDeadlineValidator {
         val utcCal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
             timeInMillis = utcDateMillis
         }
-        return Calendar.getInstance().apply {
+        return Calendar.getInstance(com.deventra.core.time.DeventraDates.zone, indonesianLocale).apply {
             set(Calendar.YEAR, utcCal.get(Calendar.YEAR))
             set(Calendar.MONTH, utcCal.get(Calendar.MONTH))
             set(Calendar.DAY_OF_MONTH, utcCal.get(Calendar.DAY_OF_MONTH))

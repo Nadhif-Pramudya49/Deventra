@@ -45,7 +45,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -146,13 +148,15 @@ fun BerandaScreen(
                             modifier = Modifier
                                 .matchParentSize()
                         ) {
-                            // Foto Boulevard UII dengan lapisan Deep Navy agar teks tetap terbaca
+                            // Foto Boulevard UII dikaburkan dan dilapisi Deep Navy (pola teks-di-atas-foto
+                            // Material/NN/g), sehingga tulisan gapura tidak bertabrakan dengan sapaan.
                             DeventraCampusBackdrop(
                                 modifier = Modifier.matchParentSize(),
-                                scrimTop = 0.42f,
-                                scrimBottom = 0.78f,
+                                scrimTop = 0.50f,
+                                scrimBottom = 0.80f,
                                 verticalBias = -0.2f,
-                                textSideScrim = 0.45f
+                                textSideScrim = 0.55f,
+                                blurRadius = 6.dp
                             )
 
                             // Elegant gold ribbon sweep + curved bottom canvas cutout
@@ -285,16 +289,18 @@ fun BerandaScreen(
                                     style = DeventraThemeTokens.typography.h1.copy(
                                         fontSize = 22.sp,
                                         lineHeight = 28.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        shadow = GreetingTextShadow
                                     ),
                                     color = Color.White
                                 )
                                 Text(
                                     text = "Temukan dan ikuti berbagai kegiatan menarik di lingkungan UII.",
                                     style = DeventraThemeTokens.typography.bodyMd.copy(
-                                        lineHeight = 19.sp
+                                        lineHeight = 19.sp,
+                                        shadow = GreetingTextShadow
                                     ),
-                                    color = Color.White.copy(alpha = 0.86f)
+                                    color = Color.White.copy(alpha = 0.90f)
                                 )
                             }
 
@@ -536,3 +542,6 @@ private fun BerandaSearchShortcut(
         )
     }
 }
+
+/** Bayangan tipis di belakang teks sapaan, rapat ke huruf agar tidak terlihat timbul. */
+private val GreetingTextShadow = Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(0f, 1f), blurRadius = 6f)

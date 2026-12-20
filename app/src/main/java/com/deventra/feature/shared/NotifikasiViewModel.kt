@@ -82,7 +82,6 @@ class NotifikasiViewModel : ViewModel() {
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun selectFilter(filter: NotificationFilter) {

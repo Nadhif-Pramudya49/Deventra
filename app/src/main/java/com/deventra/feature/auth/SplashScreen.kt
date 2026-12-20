@@ -150,7 +150,7 @@ fun SplashScreen(
             )
     ) {
         Image(
-            painter = painterResource(id = R.drawable.bg_campus_uii_header),
+            painter = painterResource(id = R.drawable.uii_auditorium_kahar_muzakkir),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier

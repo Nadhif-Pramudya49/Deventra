@@ -102,7 +102,6 @@ class DaftarPesertaViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun selectEvent(eventId: String) {

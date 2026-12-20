@@ -55,7 +55,7 @@ class EventCompletionTest {
                     totalQuota = 50,
                     registrationDeadline = DeventraDates.date(dateOffsetDays - 1),
                     additionalNotes = "",
-                    localImageRes = R.drawable.poster_seminar_nasional,
+                    localImageRes = R.drawable.uii_auditorium_kahar_muzakkir,
                     publishDirectly = true
                 )
             ).getOrThrow()

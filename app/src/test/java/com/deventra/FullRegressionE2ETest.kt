@@ -124,7 +124,7 @@ class FullRegressionE2ETest {
                 totalQuota = 50,
                 registrationDeadline = "26 Mei 2025",
                 additionalNotes = "",
-                localImageRes = R.drawable.event_workshop_ai,
+                localImageRes = R.drawable.uii_fti_depan,
                 publishDirectly = true
             )
         ).getOrThrow()
@@ -265,7 +265,7 @@ class FullRegressionE2ETest {
                     totalQuota = 10,
                     registrationDeadline = "19 Mei 2025",
                     additionalNotes = "",
-                    localImageRes = R.drawable.poster_seminar_nasional,
+                    localImageRes = R.drawable.uii_auditorium_kahar_muzakkir,
                     publishDirectly = true
                 )
             ).isFailure

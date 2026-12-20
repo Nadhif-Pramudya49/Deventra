@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
+import androidx.core.graphics.scale
 import java.io.File
 import java.io.FileOutputStream
 
@@ -65,7 +66,7 @@ object ProfilePhotoStorage {
         val offsetY = (source.height - squareSide) / 2
         val cropped = Bitmap.createBitmap(source, offsetX, offsetY, squareSide, squareSide)
         val scaled = if (cropped.width != TARGET_SIZE_PX || cropped.height != TARGET_SIZE_PX) {
-            Bitmap.createScaledBitmap(cropped, TARGET_SIZE_PX, TARGET_SIZE_PX, true)
+            cropped.scale(TARGET_SIZE_PX, TARGET_SIZE_PX)
         } else {
             cropped
         }

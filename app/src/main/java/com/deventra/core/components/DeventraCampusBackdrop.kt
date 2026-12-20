@@ -8,10 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
@@ -25,6 +28,8 @@ import com.deventra.core.designsystem.DeventraColors
  * @param scrimTop/scrimBottom kepekatan lapisan navy di atas dan bawah (0 = foto penuh, 1 = navy polos).
  * @param verticalBias titik fokus potongan foto (-1 atas, 0 tengah, 1 bawah).
  * @param textSideScrim tambahan navy di sisi kiri (tempat teks) yang memudar ke kanan.
+ * @param blurRadius pengaburan foto agar tulisan di foto (mis. papan gapura) tidak bersaing dengan teks
+ *   di atasnya. Berlaku di Android 12+; versi lama tetap terbaca berkat lapisan navy.
  */
 @Composable
 fun DeventraCampusBackdrop(
@@ -33,7 +38,8 @@ fun DeventraCampusBackdrop(
     scrimBottom: Float = 0.86f,
     verticalBias: Float = -0.15f,
     textSideScrim: Float = 0.35f,
-    alignment: Alignment = BiasAlignment(horizontalBias = 0f, verticalBias = verticalBias)
+    alignment: Alignment = BiasAlignment(horizontalBias = 0f, verticalBias = verticalBias),
+    blurRadius: Dp = 0.dp
 ) {
     Box(modifier = modifier) {
         Image(
@@ -41,7 +47,9 @@ fun DeventraCampusBackdrop(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             alignment = alignment,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)
         )
         Box(
             modifier = Modifier

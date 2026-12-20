@@ -161,6 +161,5 @@ class KategoriAcaraViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 }

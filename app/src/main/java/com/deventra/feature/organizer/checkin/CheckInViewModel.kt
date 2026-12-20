@@ -67,7 +67,6 @@ class CheckInViewModel(
 
     override fun onCleared() {
         vmScope.cancel()
-        super.onCleared()
     }
 
     fun loadEvent(eventId: String) {

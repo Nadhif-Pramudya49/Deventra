@@ -68,7 +68,7 @@ class RowMappingTest {
         val row = RemoteRows.encode(EventItem.serializer(), popular)
 
         assertEquals(JsonPrimitive(popular.registeredCount), row["registered_count"])
-        assertEquals("event_workshop_ai", row["local_image_res"]!!.jsonPrimitive.content)
+        assertEquals("uii_fti_depan", row["local_image_res"]!!.jsonPrimitive.content)
         assertEquals("DIPUBLIKASIKAN", row["publish_status"]!!.jsonPrimitive.content)
     }
 
@@ -77,7 +77,11 @@ class RowMappingTest {
         val row = RemoteRows.encode(EventItem.serializer(), DemoEventRepository.featuredEvent).toMutableMap()
         row["local_image_res"] = JsonPrimitive("gambar_yang_sudah_dihapus")
         val decoded = RemoteRows.decode(EventItem.serializer(), kotlinx.serialization.json.JsonObject(row))
-        assertEquals(R.drawable.event_auditorium_uii, decoded.localImageRes)
+        assertEquals(R.drawable.uii_ulil_albab_depan, decoded.localImageRes)
+
+        // Nama lama foto yang dulu tersimpan ganda tetap terbaca sebagai foto yang sama.
+        row["local_image_res"] = JsonPrimitive("event_workshop_ai")
+        assertEquals(R.drawable.uii_fti_depan, RemoteRows.decode(EventItem.serializer(), kotlinx.serialization.json.JsonObject(row)).localImageRes)
 
         val noAvatar = DemoAccounts.admin.copy(localAvatarRes = 0)
         assertEquals(noAvatar, RemoteRows.decode(UserAccount.serializer(), RemoteRows.encode(UserAccount.serializer(), noAvatar)))
