@@ -4,12 +4,16 @@ import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import com.deventra.R
 import com.deventra.core.auth.NoSessionAccount
+import com.deventra.core.auth.RoleAccessManager
 import com.deventra.core.di.DeventraServiceLocator
 import com.deventra.core.state.UiLoadState
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventItem
+import com.deventra.data.model.OrganizationAdminStatus
+import com.deventra.data.model.OrganizerVerificationStatus
 import com.deventra.data.model.unreadCountFor
+import com.deventra.data.repository.LocalOrganizationRepository
 import com.deventra.data.repository.ParticipantEventRepository
 import com.deventra.data.repository.SessionRepository
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +27,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+
+enum class BerandaOrganizerPillState {
+    HIDDEN,
+    PENDING_VERIFICATION,
+    VERIFIED
+}
 
 data class BerandaUiState(
     val userName: String = NoSessionAccount.name,
@@ -42,6 +52,7 @@ data class BerandaUiState(
     /** Kosong bila pengguna mematikan "Rekomendasi Acara Personal" di Pengaturan Privasi. */
     val recommendedEvents: List<EventItem> = DemoEventRepository.recommendedEvents,
     val unreadNotificationCount: Int = 0,
+    val organizerPillState: BerandaOrganizerPillState = BerandaOrganizerPillState.HIDDEN,
     val loadState: UiLoadState<Unit> = UiLoadState.Success(Unit)
 ) {
     /** Acara mendatang sesuai kategori terpilih. */
@@ -88,16 +99,31 @@ class BerandaViewModel(
     init {
         combine(
             sessionRepository.currentUser,
-            sessionRepository.notifications
-        ) { user, notifications ->
+            sessionRepository.notifications,
+            LocalOrganizationRepository.tenures,
+            LocalOrganizationRepository.requests
+        ) { user, notifications, tenures, requests ->
             val resolvedName = user?.name ?: NoSessionAccount.name
             val unreadCount = notifications.unreadCountFor(user?.id)
+            val pillState = when {
+                user == null -> BerandaOrganizerPillState.HIDDEN
+                RoleAccessManager.canSwitchToOrganizerMode(user) -> BerandaOrganizerPillState.VERIFIED
+                user.organizerStatus == OrganizerVerificationStatus.MENUNGGU ||
+                    requests.any {
+                        it.applicantUserId == user.id && it.status == OrganizerVerificationStatus.MENUNGGU
+                    } ||
+                    tenures.any {
+                        it.userId == user.id && it.status == OrganizationAdminStatus.MENUNGGU_VERIFIKASI
+                    } -> BerandaOrganizerPillState.PENDING_VERIFICATION
+                else -> BerandaOrganizerPillState.HIDDEN
+            }
             _uiState.update { state ->
                 state.copy(
                     userName = resolvedName,
                     userAvatarUrl = user?.avatarUrl,
                     userLocalAvatarRes = user?.localAvatarRes ?: R.drawable.avatar_ahmad_fauzan,
                     unreadNotificationCount = unreadCount,
+                    organizerPillState = pillState,
                     loadState = UiLoadState.Success(Unit)
                 )
             }

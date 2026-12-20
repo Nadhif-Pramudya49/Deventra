@@ -46,7 +46,9 @@ object DemoEventRepository {
         priceLabel = "Gratis",
         dateBucket = EventDateFilter.HARI_INI,
         locationArea = "Auditorium Kahar Muzakir",
-        skpPoints = "2 SKP"
+        skpPoints = "2 SKP",
+        organizationId = "org-fti",
+        benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.KONSUMSI, EventBenefit.MATERI_MODUL, EventBenefit.RELASI_MENTORING)
     )
 
     val upcomingEvents: List<EventItem> = listOf(
@@ -69,7 +71,9 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Kampus Terpadu UII",
             skpPoints = "2 SKP",
-            organizerId = "usr-panitia-other"
+            organizerId = "usr-panitia-other",
+            organizationId = "org-ybw",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.KONSUMSI, EventBenefit.RELASI_MENTORING)
         ),
         EventItem(
             id = "evt-upcoming-02",
@@ -90,7 +94,8 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Kampus Terpadu UII",
             skpPoints = "2 SKP",
-            organizerId = "usr-panitia-other"
+            organizerId = "usr-panitia-other",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.MATERI_MODUL, EventBenefit.HADIAH)
         ),
         // Acara asli UII: tanggalnya tetap (tidak mengikuti hari ini).
         EventItem(
@@ -112,7 +117,9 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.BULAN_INI,
             locationArea = "Auditorium Kahar Muzakir",
             skpPoints = "2 SKP",
-            organizerId = "usr-panitia-01"
+            organizerId = "usr-panitia-01",
+            organizationId = "org-ulil-albab",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.KONSUMSI)
         ),
         EventItem(
             id = "evt-upcoming-04",
@@ -133,7 +140,9 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.BULAN_INI,
             locationArea = "Gedung FTI UII",
             skpPoints = "2 SKP",
-            organizerId = "usr-panitia-01"
+            organizerId = "usr-panitia-01",
+            organizationId = "org-fti",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.MATERI_MODUL, EventBenefit.RELASI_MENTORING)
         ),
         EventItem(
             id = "evt-upcoming-05",
@@ -154,7 +163,9 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.BULAN_INI,
             locationArea = "Auditorium Kahar Muzakir",
             skpPoints = "2 SKP",
-            organizerId = "usr-panitia-01"
+            organizerId = "usr-panitia-01",
+            organizationId = "org-fti",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.MERCHANDISE, EventBenefit.HADIAH, EventBenefit.KONSUMSI)
         )
     )
 
@@ -178,7 +189,9 @@ object DemoEventRepository {
             priceLabel = "Gratis",
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Gedung FTI UII",
-            skpPoints = "2 SKP"
+            skpPoints = "2 SKP",
+            organizationId = "org-fti",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.MATERI_MODUL, EventBenefit.KONSUMSI)
         )
     )
 
@@ -202,7 +215,9 @@ object DemoEventRepository {
             priceLabel = "Gratis",
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Gedung FTI UII",
-            skpPoints = "2 SKP"
+            skpPoints = "2 SKP",
+            organizationId = "org-fti",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.MATERI_MODUL, EventBenefit.RELASI_MENTORING)
         )
     )
 
@@ -226,7 +241,9 @@ object DemoEventRepository {
             priceLabel = "Gratis",
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Gedung FTI UII",
-            skpPoints = "3 SKP"
+            skpPoints = "3 SKP",
+            organizationId = "org-fti",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.HADIAH, EventBenefit.MERCHANDISE)
         ),
         EventItem(
             id = "evt-explore-02",
@@ -247,7 +264,9 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Kampus Terpadu UII",
             skpPoints = "1 SKP",
-            organizerId = "usr-panitia-other"
+            organizerId = "usr-panitia-other",
+            organizationId = "org-fbe",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.RELASI_MENTORING, EventBenefit.KONSUMSI)
         ),
         EventItem(
             id = "evt-explore-03",
@@ -268,7 +287,9 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Kampus Terpadu UII",
             skpPoints = "1 SKP",
-            organizerId = "usr-panitia-other"
+            organizerId = "usr-panitia-other",
+            organizationId = "org-ybw",
+            benefits = listOf(EventBenefit.KONSUMSI, EventBenefit.HADIAH, EventBenefit.MERCHANDISE)
         ),
         EventItem(
             id = "evt-explore-04",
@@ -289,7 +310,9 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Masjid Ulil Albab UII",
             skpPoints = "2 SKP",
-            organizerId = "usr-panitia-other"
+            organizerId = "usr-panitia-other",
+            organizationId = "org-ulil-albab",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.KONSUMSI)
         ),
         EventItem(
             id = "evt-explore-05",
@@ -310,7 +333,8 @@ object DemoEventRepository {
             priceLabel = "Gratis",
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "GOR Ki Bagoes Hadikoesoemo",
-            skpPoints = "2 SKP"
+            skpPoints = "2 SKP",
+            benefits = listOf(EventBenefit.HADIAH, EventBenefit.MERCHANDISE, EventBenefit.KONSUMSI)
         ),
         EventItem(
             id = "evt-explore-06",
@@ -331,7 +355,9 @@ object DemoEventRepository {
             priceLabel = "Gratis",
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Kampus Terpadu UII",
-            skpPoints = "2 SKP"
+            skpPoints = "2 SKP",
+            organizationId = "org-fk",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.KONSUMSI, EventBenefit.MATERI_MODUL)
         ),
         EventItem(
             id = "evt-explore-07",
@@ -352,7 +378,9 @@ object DemoEventRepository {
             priceLabel = "Gratis",
             dateBucket = EventDateFilter.HARI_INI,
             locationArea = "Kampus Terpadu UII",
-            skpPoints = "2 SKP"
+            skpPoints = "2 SKP",
+            organizationId = "org-fh",
+            benefits = listOf(EventBenefit.SKP_SERTIFIKAT, EventBenefit.MATERI_MODUL, EventBenefit.RELASI_MENTORING)
         )
     )
 
@@ -377,7 +405,8 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.BULAN_INI,
             locationArea = "Auditorium Kahar Muzakir",
             isCompleted = true,
-            skpPoints = "2 SKP"
+            skpPoints = "2 SKP",
+            organizationId = "org-fti"
         ),
         EventItem(
             id = "evt-past-02",
@@ -421,7 +450,8 @@ object DemoEventRepository {
             dateBucket = EventDateFilter.BULAN_INI,
             locationArea = "Kampus Terpadu UII",
             isCompleted = true,
-            skpPoints = "1 SKP"
+            skpPoints = "1 SKP",
+            organizationId = "org-ybw"
         )
     )
 
@@ -446,7 +476,8 @@ object DemoEventRepository {
             locationArea = "Gedung FTI UII",
             skpPoints = "2 SKP",
             organizerId = "usr-panitia-01",
-            publishStatus = EventPublishStatus.DRAF
+            publishStatus = EventPublishStatus.DRAF,
+            organizationId = "org-fti"
         ),
         EventItem(
             id = "evt-org-review-01",
@@ -468,7 +499,8 @@ object DemoEventRepository {
             locationArea = "Gedung FTI UII",
             skpPoints = "2 SKP",
             organizerId = "usr-panitia-01",
-            publishStatus = EventPublishStatus.MENUNGGU_TINJAUAN
+            publishStatus = EventPublishStatus.MENUNGGU_TINJAUAN,
+            organizationId = "org-fti"
         )
     )
 
@@ -494,7 +526,8 @@ object DemoEventRepository {
             skpPoints = "3 SKP",
             organizerId = "usr-panitia-other",
             publishStatus = EventPublishStatus.MENUNGGU_TINJAUAN,
-            submittedAt = DeventraDates.shortDateTime(-4, 9, 40)
+            submittedAt = DeventraDates.shortDateTime(-4, 9, 40),
+            organizationId = "org-fti"
         ),
         EventItem(
             id = "evt-admin-rejected-01",
@@ -520,7 +553,8 @@ object DemoEventRepository {
             moderationNotes = "Lampirkan surat rekomendasi resmi dari Fakultas Bisnis dan Ekonomika UII.",
             submittedAt = DeventraDates.shortDateTime(-7, 11, 15),
             moderatedBy = "Admin Kemahasiswaan",
-            moderatedAt = DeventraDates.shortDateTime(-6, 14, 20)
+            moderatedAt = DeventraDates.shortDateTime(-6, 14, 20),
+            organizationId = "org-fbe"
         )
     )
 

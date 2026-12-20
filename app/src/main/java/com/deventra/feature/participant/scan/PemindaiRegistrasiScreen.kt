@@ -10,7 +10,6 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,12 +27,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FlashOff
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -51,12 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -65,10 +61,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deventra.core.components.DeventraNavyTopBar
+import com.deventra.core.components.DeventraOtpCodeInput
 import com.deventra.core.components.DeventraPrimaryButton
 import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraStatusBarIconEffect
-import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
@@ -143,9 +139,16 @@ fun PemindaiRegistrasiScreen(
 
     fun handlePayload(rawPayload: String) {
         fun resolveNow(): EventQrScanResolution =
-            EventRegistrationQrCodec.resolveEvent(rawPayload) { id ->
-                ParticipantEventRepository.getEventById(id)
-            }
+            EventRegistrationQrCodec.resolveEvent(
+                rawPayload = rawPayload,
+                lookupEvent = { id -> ParticipantEventRepository.getEventById(id) },
+                lookupByShortCode = { code ->
+                    EventRegistrationQrCodec.findEventByShortCode(
+                        rawCode = code,
+                        events = ParticipantEventRepository.events.value
+                    )
+                }
+            )
 
         when (val firstCheck = resolveNow()) {
             is EventQrScanResolution.Found -> onEventResolved(firstCheck.event.id)
@@ -197,46 +200,23 @@ fun PemindaiRegistrasiScreen(
                         .padding(horizontal = spacing.margin, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Daftar Cepat via Kode",
-                            style = DeventraThemeTokens.typography.labelLg,
-                            color = DeventraColors.NavyDeep
-                        )
-                        Text(
-                            text = "Alternatif",
-                            style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = "Code",
+                        style = DeventraThemeTokens.typography.labelLg,
+                        color = DeventraColors.NavyDeep
+                    )
 
                     DeventraSecondaryButton(
-                        text = "Masukkan Kode Acara Manual",
+                        text = "Masukkan Code",
                         leadingIcon = Icons.Rounded.Keyboard,
                         onClick = { showManualDialog = true }
                     )
 
-                    TextButton(
-                        onClick = onOpenMyTicketsClick,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ConfirmationNumber,
-                            contentDescription = null,
-                            tint = DeventraColors.NavyDeep,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.size(6.dp))
-                        Text(
-                            text = "Ingin menunjukkan QR tiketmu? Buka Tiket Saya",
-                            style = DeventraThemeTokens.typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                            color = DeventraColors.NavyDeep
-                        )
-                    }
+                    DeventraPrimaryButton(
+                        text = "QR Tiket Saya",
+                        leadingIcon = Icons.Rounded.QrCode2,
+                        onClick = onOpenMyTicketsClick
+                    )
                 }
             }
         }
@@ -306,81 +286,63 @@ fun PemindaiRegistrasiScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                Box(
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.30f)),
-                    contentAlignment = Alignment.Center
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = spacing.margin, vertical = 18.dp)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(18.dp),
-                        modifier = Modifier.padding(horizontal = spacing.margin)
-                    ) {
-                        Box(
-                            modifier = Modifier.size(230.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            RegistrationQrViewfinder(modifier = Modifier.fillMaxSize())
-                            Icon(
-                                imageVector = Icons.Rounded.QrCodeScanner,
-                                contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.45f),
-                                modifier = Modifier.size(44.dp)
-                            )
-                        }
-
-                        Box(
+                    if (!scanErrorMessage.isNullOrBlank()) {
+                        Column(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(DeventraColors.NavyDeep.copy(alpha = 0.84f))
-                                .border(1.dp, DeventraColors.GoldMuted.copy(alpha = 0.6f), RoundedCornerShape(999.dp))
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .fillMaxWidth()
+                                .clip(DeventraShapes.Card)
+                                .background(DeventraColors.SurfaceContainerLowest)
+                                .border(1.dp, DeventraColors.Error, DeventraShapes.Card)
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = cameraError
-                                    ?: "Arahkan kamera ke QR registrasi acara UII untuk mendaftar cepat",
-                                style = DeventraThemeTokens.typography.caption,
-                                color = Color.White,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-
-                        if (!scanErrorMessage.isNullOrBlank()) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(DeventraShapes.Card)
-                                    .background(DeventraColors.SurfaceContainerLowest)
-                                    .border(1.dp, DeventraColors.Error, DeventraShapes.Card)
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ErrorOutline,
-                                        contentDescription = null,
-                                        tint = DeventraColors.Error,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Text(
-                                        text = scanErrorMessage.orEmpty(),
-                                        style = DeventraThemeTokens.typography.caption,
-                                        color = DeventraColors.OnSurface
-                                    )
-                                }
-                                DeventraPrimaryButton(
-                                    text = "Pindai Lagi",
-                                    onClick = {
-                                        scanErrorMessage = null
-                                        hasDispatchedScan = false
-                                    }
+                                Icon(
+                                    imageVector = Icons.Rounded.ErrorOutline,
+                                    contentDescription = null,
+                                    tint = DeventraColors.Error,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = scanErrorMessage.orEmpty(),
+                                    style = DeventraThemeTokens.typography.caption,
+                                    color = DeventraColors.OnSurface
                                 )
                             }
+                            DeventraPrimaryButton(
+                                text = "Pindai Lagi",
+                                onClick = {
+                                    scanErrorMessage = null
+                                    hasDispatchedScan = false
+                                }
+                            )
                         }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(DeventraColors.NavyDeep.copy(alpha = 0.84f))
+                            .border(1.dp, DeventraColors.GoldMuted.copy(alpha = 0.6f), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = cameraError
+                                ?: "Arahkan kamera ke QR registrasi acara UII",
+                            style = DeventraThemeTokens.typography.caption,
+                            color = Color.White,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             } else {
@@ -435,41 +397,56 @@ fun PemindaiRegistrasiScreen(
     }
 
     if (showManualDialog) {
+        val focusRequester = remember { FocusRequester() }
+        val isCodeComplete = manualCodeInput.length == EventRegistrationQrCodec.SHORT_CODE_LENGTH
+
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+        }
+
         AlertDialog(
-            onDismissRequest = { showManualDialog = false },
+            onDismissRequest = {
+                showManualDialog = false
+                manualCodeInput = ""
+            },
             containerColor = DeventraColors.SurfaceContainerLowest,
             title = {
                 Text(
-                    text = "Masukkan Kode Acara",
+                    text = "Masukkan Code",
                     style = DeventraThemeTokens.typography.h3,
                     color = DeventraColors.DeepNavy
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "Masukkan ID acara (mis. evt-popular-01) atau payload QR registrasi acara untuk langsung membuka detail acara.",
+                        text = "Ketik 6 karakter kode acara yang dibagikan panitia (contoh: POD-SJE).",
                         style = DeventraThemeTokens.typography.caption,
                         color = DeventraColors.OnSurfaceVariant
                     )
-                    DeventraTextField(
-                        value = manualCodeInput,
-                        onValueChange = { manualCodeInput = it },
-                        placeholder = "Contoh: evt-popular-01",
-                        imeAction = ImeAction.Done
+                    DeventraOtpCodeInput(
+                        code = manualCodeInput,
+                        onCodeChange = { manualCodeInput = it },
+                        focusRequester = focusRequester
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showManualDialog = false }) {
+                TextButton(
+                    onClick = {
+                        showManualDialog = false
+                        manualCodeInput = ""
+                    }
+                ) {
                     Text("Batal", color = DeventraColors.OnSurfaceVariant)
                 }
             },
             confirmButton = {
                 TextButton(
+                    enabled = isCodeComplete,
                     onClick = {
                         val cleaned = manualCodeInput.trim()
-                        if (cleaned.isNotEmpty()) {
+                        if (cleaned.length == EventRegistrationQrCodec.SHORT_CODE_LENGTH) {
                             showManualDialog = false
                             manualCodeInput = ""
                             handlePayload(cleaned)
@@ -478,38 +455,11 @@ fun PemindaiRegistrasiScreen(
                 ) {
                     Text(
                         text = "Buka Acara",
-                        color = DeventraColors.NavyDeep,
+                        color = if (isCodeComplete) DeventraColors.NavyDeep else DeventraColors.OnSurfaceVariant.copy(alpha = 0.45f),
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
-        )
-    }
-}
-
-@Composable
-private fun RegistrationQrViewfinder(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val stroke = 4.dp.toPx()
-        val cornerLen = 34.dp.toPx()
-        val gold = DeventraColors.GoldMuted
-        val w = size.width
-        val h = size.height
-
-        drawLine(gold, Offset(0f, 0f), Offset(cornerLen, 0f), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(gold, Offset(0f, 0f), Offset(0f, cornerLen), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(gold, Offset(w - cornerLen, 0f), Offset(w, 0f), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(gold, Offset(w, 0f), Offset(w, cornerLen), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(gold, Offset(0f, h - cornerLen), Offset(0f, h), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(gold, Offset(0f, h), Offset(cornerLen, h), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(gold, Offset(w - cornerLen, h), Offset(w, h), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(gold, Offset(w, h - cornerLen), Offset(w, h), strokeWidth = stroke, cap = StrokeCap.Round)
-
-        drawLine(
-            color = gold.copy(alpha = 0.75f),
-            start = Offset(10.dp.toPx(), h / 2f),
-            end = Offset(w - 10.dp.toPx(), h / 2f),
-            strokeWidth = 2.dp.toPx()
         )
     }
 }

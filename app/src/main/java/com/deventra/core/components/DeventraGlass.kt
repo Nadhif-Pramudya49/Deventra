@@ -20,7 +20,7 @@ import dev.chrisbanes.haze.rememberHazeState
  * [deventraGlassSource] akan terlihat buram di balik bilah yang menerima state yang sama.
  */
 @Stable
-class DeventraGlassState internal constructor(internal val haze: HazeState)
+class DeventraGlassState internal constructor(internal val haze: HazeState?)
 
 /** Blur latar (RenderEffect) hanya tersedia mulai Android 12; versi lebih lama memakai kaca pekat. */
 internal val isGlassBlurSupported: Boolean
@@ -28,13 +28,17 @@ internal val isGlassBlurSupported: Boolean
 
 @Composable
 fun rememberDeventraGlassState(): DeventraGlassState {
+    if (LocalTabBarHosted.current) {
+        return androidx.compose.runtime.remember { DeventraGlassState(haze = null) }
+    }
     // Haze 2.x: aktif/tidaknya blur diatur di gaya bilah (blurEnabled), bukan di state.
     val haze = rememberHazeState()
     return androidx.compose.runtime.remember(haze) { DeventraGlassState(haze) }
 }
 
 /** Tandai konten yang bergulir di balik bilah kaca. */
-fun Modifier.deventraGlassSource(state: DeventraGlassState): Modifier = hazeSource(state.haze)
+fun Modifier.deventraGlassSource(state: DeventraGlassState): Modifier =
+    state.haze?.let { hazeSource(it) } ?: this
 
 /**
  * Kepekatan warna navy di atas kaca. Dipilih agar label putih tetap berkontras ≥ 4,5:1 walau

@@ -47,6 +47,39 @@ object CertificatePdfManager {
     private const val COLOR_TEXT_MUTED = 0xFF43474E.toInt()
     private const val COLOR_BG_SOFT = 0xFFF8F9FB.toInt()
 
+    fun generateTemplatePreviewPdf(
+        context: Context,
+        sampleCertificate: CertificateItem
+    ): Result<SavedCertificatePdf> = runCatching {
+        val pdfDocument = PdfDocument()
+        try {
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
+            val page = pdfDocument.startPage(pageInfo)
+            drawCertificatePage(page.canvas, sampleCertificate)
+            pdfDocument.finishPage(page)
+
+            val previewDir = File(context.filesDir, "certificates").apply { mkdirs() }
+            val previewFile = File(previewDir, "pratinjau_template_sertifikat.pdf")
+            FileOutputStream(previewFile).use { out ->
+                pdfDocument.writeTo(out)
+                out.flush()
+            }
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                previewFile
+            )
+            verifySavedPdf(
+                context = context,
+                uri = uri,
+                displayPath = "Pratinjau Template Sertifikat",
+                fileName = previewFile.name
+            )
+        } finally {
+            pdfDocument.close()
+        }
+    }
+
     fun generateAndSavePdf(
         context: Context,
         certificate: CertificateItem

@@ -11,8 +11,10 @@ import com.deventra.data.model.unreadCountFor
 import com.deventra.data.remote.EventsMerge
 import com.deventra.data.repository.AdminRepository
 import com.deventra.data.repository.LocalAdminRepository
+import com.deventra.data.repository.LocalOrganizationRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
 import com.deventra.data.repository.LocalSessionRepository
+import com.deventra.data.repository.OrganizationRepository
 import com.deventra.data.repository.OrganizerEventRepository
 import com.deventra.data.repository.ParticipantEventRepository
 import kotlinx.coroutines.CoroutineScope
@@ -37,12 +39,15 @@ data class RingkasanAdminUiState(
     val activeCategoriesCount: Int = 0,
     val totalRegistrations: Int = 0,
     val recentAuditLogs: List<AdminAuditLog> = emptyList(),
-    val hasUnreadNotifications: Boolean = false
+    val hasUnreadNotifications: Boolean = false,
+    val officialOrganizationsCount: Int = 0,
+    val pendingOfficialRequestsCount: Int = 0
 )
 
 class RingkasanAdminViewModel(
     private val adminRepository: AdminRepository = LocalAdminRepository,
-    private val organizerRepository: OrganizerEventRepository = LocalOrganizerEventRepository
+    private val organizerRepository: OrganizerEventRepository = LocalOrganizerEventRepository,
+    private val organizationRepository: OrganizationRepository = LocalOrganizationRepository
 ) : ViewModel() {
 
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -59,7 +64,9 @@ class RingkasanAdminViewModel(
                 adminRepository.categories,
                 adminRepository.auditLogs,
                 ParticipantEventRepository.tickets,
-                LocalSessionRepository.notifications
+                LocalSessionRepository.notifications,
+                organizationRepository.organizations,
+                organizationRepository.requests
             ) { values ->
                 @Suppress("UNCHECKED_CAST")
                 val admin = values[0] as UserAccount?
@@ -77,6 +84,10 @@ class RingkasanAdminViewModel(
                 val tickets = values[6] as List<com.deventra.data.model.DigitalTicket>
                 @Suppress("UNCHECKED_CAST")
                 val notifications = values[7] as List<com.deventra.data.model.NotificationItem>
+                @Suppress("UNCHECKED_CAST")
+                val officialOrgs = values[8] as List<com.deventra.data.model.OfficialOrganization>
+                @Suppress("UNCHECKED_CAST")
+                val officialReqs = values[9] as List<com.deventra.data.model.OfficialAccountRequest>
 
                 val publishedCount = allEvents.count {
                     it.publishStatus == EventPublishStatus.DIPUBLIKASIKAN
@@ -87,17 +98,18 @@ class RingkasanAdminViewModel(
                 val pendingVerifications = verifications.count {
                     it.status == OrganizerVerificationStatus.MENUNGGU
                 }
-                val verifiedOrganizers = allUsers.count {
+                val nonAdminUsers = allUsers.filter { it.role != UserRole.ADMIN }
+                val verifiedOrganizers = nonAdminUsers.count {
                     it.role == UserRole.PANITIA ||
                         it.organizerStatus == OrganizerVerificationStatus.TERVERIFIKASI
                 }
-                val participantOnlyCount = allUsers.count { it.role == UserRole.PESERTA }
+                val participantOnlyCount = nonAdminUsers.count { it.role == UserRole.PESERTA }
                 val activeTickets = tickets.count { it.status != TicketStatus.DIBATALKAN }
                 val totalEventReg = allEvents.sumOf { it.registeredCount }
 
                 RingkasanAdminUiState(
                     admin = admin,
-                    totalUsers = allUsers.size,
+                    totalUsers = nonAdminUsers.size,
                     participantCount = participantOnlyCount,
                     verifiedOrganizerCount = verifiedOrganizers,
                     publishedEventsCount = publishedCount,
@@ -107,7 +119,11 @@ class RingkasanAdminViewModel(
                     activeCategoriesCount = categories.count { it.isActive },
                     totalRegistrations = maxOf(activeTickets, totalEventReg),
                     recentAuditLogs = audits.take(4),
-                    hasUnreadNotifications = notifications.unreadCountFor(admin?.id) > 0
+                    hasUnreadNotifications = notifications.unreadCountFor(admin?.id) > 0,
+                    officialOrganizationsCount = officialOrgs.size,
+                    pendingOfficialRequestsCount = officialReqs.count {
+                        it.status == OrganizerVerificationStatus.MENUNGGU
+                    }
                 )
             }.collect { _uiState.value = it }
         }

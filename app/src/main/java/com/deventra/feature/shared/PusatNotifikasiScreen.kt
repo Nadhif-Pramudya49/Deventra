@@ -277,129 +277,121 @@ private fun NotificationCard(
             )
             .clickable(onClick = onClick)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            // Garis Aksen Emas di Sisi Kiri untuk Notifikasi Belum Dibaca
-            if (!item.isRead) {
-                Box(
-                    modifier = Modifier
-                        .width(4.dp)
-                        .heightIn(min = 88.dp)
-                        .background(DeventraColors.GoldMuted)
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(spacing.spaceMd),
-                verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.spaceMd),
+            verticalArrangement = Arrangement.spacedBy(spacing.spaceSm)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm),
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        // Icon Circle Kategori Notifikasi
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(iconBgColor),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = iconTintColor,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-
-                        Column {
-                            if (!item.isRead) {
-                                DeventraGoldHighlightBadge(text = item.category)
-                            } else {
-                                DeventraStatusBadge(text = item.category)
-                            }
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    // Icon Circle Kategori Notifikasi
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(iconBgColor),
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Schedule,
+                            imageVector = icon,
                             contentDescription = null,
-                            tint = DeventraColors.OnSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
+                            tint = iconTintColor,
+                            modifier = Modifier.size(20.dp)
                         )
-                        Text(
-                            text = item.timeAgo,
-                            style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnSurfaceVariant
-                        )
+                    }
+
+                    Column {
+                        if (!item.isRead) {
+                            DeventraGoldHighlightBadge(text = item.category)
+                        } else {
+                            DeventraStatusBadge(
+                                text = item.category,
+                                containerColor = DeventraColors.SurfaceContainerHigh,
+                                contentColor = DeventraColors.OnSurfaceVariant
+                            )
+                        }
                     }
                 }
 
-                Text(
-                    text = item.title,
-                    style = DeventraThemeTokens.typography.labelLg.copy(
-                        fontWeight = if (!item.isRead) FontWeight.Bold else FontWeight.SemiBold
-                    ),
-                    color = DeventraColors.NavyDeep
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Schedule,
+                        contentDescription = null,
+                        tint = DeventraColors.OnSurfaceVariant,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = item.timeAgo,
+                        style = DeventraThemeTokens.typography.caption,
+                        color = DeventraColors.OnSurfaceVariant
+                    )
+                }
+            }
 
-                Text(
-                    text = item.message,
-                    style = DeventraThemeTokens.typography.bodyMd,
-                    color = DeventraColors.OnSurfaceVariant
-                )
+            Text(
+                text = item.title,
+                style = DeventraThemeTokens.typography.labelLg.copy(
+                    fontWeight = if (!item.isRead) FontWeight.Bold else FontWeight.SemiBold
+                ),
+                color = DeventraColors.NavyDeep
+            )
+
+            Text(
+                text = item.message,
+                style = DeventraThemeTokens.typography.bodyMd,
+                color = DeventraColors.OnSurfaceVariant
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (!item.isRead) {
+                    Text(
+                        text = "• Belum Dibaca",
+                        style = DeventraThemeTokens.typography.caption.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = DeventraColors.GoldMuted
+                    )
+                } else {
+                    Text(
+                        text = "Sudah Dibaca",
+                        style = DeventraThemeTokens.typography.caption,
+                        color = DeventraColors.OnSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                }
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    if (!item.isRead) {
-                        Text(
-                            text = "• Belum Dibaca",
-                            style = DeventraThemeTokens.typography.caption.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = DeventraColors.GoldMuted
-                        )
-                    } else {
-                        Text(
-                            text = "Sudah Dibaca",
-                            style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnSurfaceVariant.copy(alpha = 0.7f)
-                        )
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = "Buka Detail",
-                            style = DeventraThemeTokens.typography.caption.copy(
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = DeventraColors.NavyDeep
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = DeventraColors.NavyDeep,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                    Text(
+                        text = "Detail",
+                        style = DeventraThemeTokens.typography.caption.copy(
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = DeventraColors.NavyDeep
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = DeventraColors.NavyDeep,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }

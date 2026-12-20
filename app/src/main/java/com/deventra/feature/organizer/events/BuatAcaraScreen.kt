@@ -29,6 +29,8 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -70,6 +72,7 @@ import com.deventra.core.components.DeventraTextField
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.data.model.EventBenefit
 import com.deventra.data.model.EventCategory
 
 private enum class ActiveDatePickerTarget {
@@ -106,7 +109,8 @@ fun BuatAcaraScreen(
     onEventDatePicked: ((Long) -> Unit)? = null,
     onDeadlineDatePicked: ((Long) -> Unit)? = null,
     onStartTimePicked: ((Int, Int) -> Unit)? = null,
-    onEndTimePicked: ((Int, Int) -> Unit)? = null
+    onEndTimePicked: ((Int, Int) -> Unit)? = null,
+    onToggleBenefit: (EventBenefit) -> Unit = {}
 ) {
     val spacing = DeventraThemeTokens.spacing
     var activeDatePicker by remember { mutableStateOf<ActiveDatePickerTarget?>(null) }
@@ -374,6 +378,63 @@ fun BuatAcaraScreen(
                     placeholder = "Catatan khusus untuk peserta...",
                     imeAction = ImeAction.Done
                 )
+            }
+
+            // Checklist Benefit & Fasilitas Peserta
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(DeventraShapes.Card)
+                    .background(DeventraColors.SurfaceContainerLowest)
+                    .border(
+                        width = DeventraThemeTokens.dimensions.borderWidth,
+                        color = DeventraColors.OutlineVariant,
+                        shape = DeventraShapes.Card
+                    )
+                    .padding(spacing.spaceMd),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DeventraGoldAccentSectionHeader(
+                    title = "Benefit & Fasilitas Peserta",
+                    badgeText = "${uiState.selectedBenefits.size} dipilih"
+                )
+                Text(
+                    text = "Pilih fasilitas yang didapat peserta agar mudah ditemukan saat memfilter acara.",
+                    style = DeventraThemeTokens.typography.caption,
+                    color = DeventraColors.OnSurfaceVariant
+                )
+                EventBenefit.entries.forEach { benefit ->
+                    val checked = benefit in uiState.selectedBenefits
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(DeventraShapes.Small)
+                            .background(
+                                if (checked) DeventraColors.PrimaryFixed.copy(alpha = 0.45f)
+                                else Color.Transparent
+                            )
+                            .clickable(role = Role.Checkbox) { onToggleBenefit(benefit) }
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = checked,
+                            onCheckedChange = { onToggleBenefit(benefit) },
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = DeventraColors.NavyDeep,
+                                checkmarkColor = Color.White
+                            )
+                        )
+                        Text(
+                            text = benefit.label,
+                            style = DeventraThemeTokens.typography.bodyMd.copy(
+                                fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal
+                            ),
+                            color = DeventraColors.NavyDeep
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(spacing.spaceSm))

@@ -84,6 +84,9 @@ class TinjauanAdminViewModel(
     private val moderationFeedback = MutableStateFlow<String?>(null)
     private val selectedEventId = MutableStateFlow<String?>(null)
 
+    private val _selectedReviewTab = MutableStateFlow(0)
+    val selectedReviewTab: StateFlow<Int> = _selectedReviewTab.asStateFlow()
+
     private val _verifikasiState = MutableStateFlow(VerifikasiPanitiaUiState())
     val verifikasiState: StateFlow<VerifikasiPanitiaUiState> = _verifikasiState.asStateFlow()
 
@@ -197,6 +200,10 @@ class TinjauanAdminViewModel(
                 }
             }
         }
+    }
+
+    fun onSelectReviewTab(index: Int) {
+        _selectedReviewTab.value = index.coerceIn(0, 1)
     }
 
     fun onVerificationSearchChange(query: String) {

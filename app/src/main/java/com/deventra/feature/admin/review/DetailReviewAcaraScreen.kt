@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraGoldAccentSectionHeader
@@ -130,7 +131,8 @@ fun DetailReviewAcaraScreen(
                                 Text(
                                     text = "Tolak",
                                     style = DeventraThemeTokens.typography.labelMd,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                             Button(
@@ -154,7 +156,9 @@ fun DetailReviewAcaraScreen(
                                 Text(
                                     text = "Setujui & Publikasikan",
                                     style = DeventraThemeTokens.typography.labelMd,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }

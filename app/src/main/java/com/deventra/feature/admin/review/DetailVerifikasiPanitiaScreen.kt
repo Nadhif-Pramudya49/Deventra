@@ -117,40 +117,53 @@ fun DetailVerifikasiPanitiaScreen(
                             OutlinedButton(
                                 onClick = { onRejectClick(app.id) },
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .weight(0.78f)
                                     .height(DeventraThemeTokens.dimensions.buttonHeight),
                                 shape = DeventraShapes.Control,
                                 border = BorderStroke(1.dp, DeventraColors.Error),
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = DeventraColors.Error
-                                )
+                                ),
+                                contentPadding = PaddingValues(horizontal = 10.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
                                     contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.size(6.dp))
-                                Text("Tolak", style = DeventraThemeTokens.typography.labelLg)
+                                Text(
+                                    text = "Tolak",
+                                    style = DeventraThemeTokens.typography.labelMd,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                             Button(
                                 onClick = { onApproveClick(app.id) },
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .weight(1.38f)
                                     .height(DeventraThemeTokens.dimensions.buttonHeight),
                                 shape = DeventraShapes.Control,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = DeventraColors.NavyDeep,
                                     contentColor = DeventraColors.OnPrimary
-                                )
+                                ),
+                                contentPadding = PaddingValues(horizontal = 12.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.CheckCircle,
                                     contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.size(6.dp))
-                                Text("Setujui Panitia", style = DeventraThemeTokens.typography.labelLg)
+                                Text(
+                                    text = "Setujui Panitia",
+                                    style = DeventraThemeTokens.typography.labelMd,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }

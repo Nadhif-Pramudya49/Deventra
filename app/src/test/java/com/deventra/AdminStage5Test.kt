@@ -188,8 +188,16 @@ class AdminStage5Test {
         assertEquals("Dimas Pratama", viewModel.uiState.value.users.first().name)
 
         viewModel.onSearchQueryChange("")
-        viewModel.onRoleFilterSelected(UserRoleFilter.ADMIN)
-        assertTrue(viewModel.uiState.value.users.all { it.role == UserRole.ADMIN })
+        assertTrue(viewModel.uiState.value.users.none { it.role == UserRole.ADMIN })
+
+        viewModel.onRoleFilterSelected(UserRoleFilter.PANITIA_TERVERIFIKASI)
+        assertTrue(viewModel.uiState.value.users.isNotEmpty())
+        assertTrue(viewModel.uiState.value.users.none { it.role == UserRole.ADMIN })
+        assertTrue(
+            viewModel.uiState.value.users.all {
+                it.role == UserRole.PANITIA || it.organizerStatus == OrganizerVerificationStatus.TERVERIFIKASI
+            }
+        )
 
         viewModel.onRoleFilterSelected(UserRoleFilter.SEMUA)
         viewModel.onStatusFilterSelected(UserStatusFilter.NONAKTIF)

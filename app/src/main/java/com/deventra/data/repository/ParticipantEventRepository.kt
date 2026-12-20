@@ -368,9 +368,16 @@ object ParticipantEventRepository : ParticipantRepository {
     override fun findTicketByQrOrCode(rawInput: String): DigitalTicket? {
         val normalized = rawInput.trim().removePrefix("#")
         if (normalized.isBlank()) return null
+        val shortTarget = if (com.deventra.core.qr.EventRegistrationQrCodec.isShortCode(normalized)) {
+            com.deventra.core.qr.EventRegistrationQrCodec.normalizeShortCode(normalized)
+        } else {
+            null
+        }
         return _tickets.value.firstOrNull {
             it.qrPayload == normalized ||
-                it.ticketCode.equals(normalized, ignoreCase = true)
+                it.ticketCode.equals(normalized, ignoreCase = true) ||
+                (shortTarget != null &&
+                    com.deventra.core.qr.EventRegistrationQrCodec.shortTicketCodeFor(it.ticketCode) == shortTarget)
         }
     }
 

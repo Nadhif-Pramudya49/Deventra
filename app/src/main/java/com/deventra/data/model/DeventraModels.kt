@@ -59,6 +59,15 @@ enum class EventDateFilter(val label: String) {
     BULAN_INI("Bulan Ini")
 }
 
+enum class EventBenefit(val label: String) {
+    SKP_SERTIFIKAT("SKP & Sertifikat"),
+    KONSUMSI("Makanan / Snack"),
+    HADIAH("Hadiah / Doorprize"),
+    MERCHANDISE("Merchandise"),
+    RELASI_MENTORING("Mentoring & Relasi"),
+    MATERI_MODUL("Materi & Modul")
+}
+
 enum class EventPublishStatus(val label: String) {
     DRAF("Draf"),
     MENUNGGU_TINJAUAN("Menunggu Tinjauan"),
@@ -101,7 +110,9 @@ data class EventItem(
     val submittedAt: String = DeventraDates.nowShortDateTime(),
     val moderatedBy: String? = null,
     val moderatedAt: String? = null,
-    val registrationDeadlineEpochMillis: Long? = null
+    val registrationDeadlineEpochMillis: Long? = null,
+    val organizationId: String = "",
+    val benefits: List<EventBenefit> = emptyList()
 ) {
     val remainingQuota: Int
         get() = (totalQuota - registeredCount).coerceAtLeast(0)
@@ -352,7 +363,8 @@ data class OrganizerEventFormInput(
     val additionalNotes: String,
     @param:DrawableRes val localImageRes: Int,
     val publishDirectly: Boolean,
-    val registrationDeadlineEpochMillis: Long? = null
+    val registrationDeadlineEpochMillis: Long? = null,
+    val benefits: List<EventBenefit> = emptyList()
 )
 
 @Serializable
@@ -388,7 +400,8 @@ enum class AdminAuditActionType(val label: String) {
     VERIFIKASI_PANITIA("Verifikasi Panitia"),
     MODERASI_ACARA("Moderasi Acara"),
     MANAJEMEN_PENGGUNA("Pengguna"),
-    MANAJEMEN_KATEGORI("Kategori")
+    MANAJEMEN_KATEGORI("Kategori"),
+    KELOLA_INSTANSI("Instansi Official")
 }
 
 @Serializable

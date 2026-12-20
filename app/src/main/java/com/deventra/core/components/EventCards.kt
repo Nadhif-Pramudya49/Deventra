@@ -1,10 +1,14 @@
 package com.deventra.core.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +35,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,15 +49,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.deventra.R
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
 import com.deventra.data.model.EventItem
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun SectionHeader(
@@ -82,50 +101,101 @@ fun FeaturedHeroCarousel(
     events: List<EventItem>,
     onEventClick: (EventItem) -> Unit,
     onDetailClick: (EventItem) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    autoScrollEnabled: Boolean = true,
+    autoScrollIntervalMs: Long = 4000L
 ) {
     if (events.isEmpty()) return
-    val pagerState = rememberPagerState(pageCount = { events.size })
 
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        HorizontalPager(
-            state = pagerState,
-            contentPadding = PaddingValues(horizontal = DeventraThemeTokens.spacing.margin),
-            pageSpacing = 12.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) { page ->
-            val item = events[page]
-            FeaturedHeroBannerCard(
-                event = item,
-                heroImageOverrideRes = if (item.id == "evt-featured-01") {
-                    R.drawable.uii_auditorium_kahar_muzakkir
-                } else {
-                    null
-                },
-                onCardClick = { onEventClick(item) },
-                onDetailClick = { onDetailClick(item) }
-            )
+    key(events.size) {
+        val isLooping = events.size > 1
+        val virtualCount = if (isLooping) Int.MAX_VALUE else 1
+        val startPage = if (isLooping) {
+            (virtualCount / 2) - ((virtualCount / 2) % events.size)
+        } else {
+            0
+        }
+        val pagerState = rememberPagerState(initialPage = startPage, pageCount = { virtualCount })
+        val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+        val lifecycleOwner = LocalLifecycleOwner.current
+        val scope = rememberCoroutineScope()
+        var manualResetTick by remember { mutableIntStateOf(0) }
+
+        LaunchedEffect(autoScrollEnabled, autoScrollIntervalMs, events.size, isDragged, manualResetTick, pagerState) {
+            if (!autoScrollEnabled || !isLooping || isDragged) return@LaunchedEffect
+            lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(autoScrollIntervalMs)
+                    if (!pagerState.isScrollInProgress && pagerState.currentPage < virtualCount - 1) {
+                        pagerState.animateScrollToPage(
+                            page = pagerState.currentPage + 1,
+                            animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing)
+                        )
+                    }
+                }
+            }
         }
 
-        if (events.size > 1) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(events.size) { index ->
-                    val isSelected = pagerState.currentPage == index
-                    Box(
-                        modifier = Modifier
-                            .size(width = if (isSelected) 16.dp else 6.dp, height = 6.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (isSelected) DeventraColors.DeepNavy else DeventraColors.OutlineVariant
-                            )
-                    )
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                contentPadding = PaddingValues(horizontal = DeventraThemeTokens.spacing.margin),
+                pageSpacing = 12.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) { page ->
+                val item = events[page % events.size]
+                FeaturedHeroBannerCard(
+                    event = item,
+                    heroImageOverrideRes = if (item.id == "evt-featured-01") {
+                        R.drawable.uii_auditorium_kahar_muzakkir
+                    } else {
+                        null
+                    },
+                    onCardClick = { onEventClick(item) },
+                    onDetailClick = { onDetailClick(item) }
+                )
+            }
+
+            if (isLooping) {
+                val currentRealIndex = pagerState.currentPage % events.size
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(events.size) { index ->
+                        val isSelected = currentRealIndex == index
+                        val dotWidth by animateDpAsState(
+                            targetValue = if (isSelected) 18.dp else 6.dp,
+                            animationSpec = tween(durationMillis = 250),
+                            label = "heroDotWidth"
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(width = dotWidth, height = 6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isSelected) DeventraColors.DeepNavy else DeventraColors.OutlineVariant
+                                )
+                                .clickable(role = Role.Button) {
+                                    val targetPage = (pagerState.currentPage + (index - currentRealIndex))
+                                        .coerceIn(0, virtualCount - 1)
+                                    manualResetTick++
+                                    scope.launch {
+                                        pagerState.animateScrollToPage(
+                                            page = targetPage,
+                                            animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing)
+                                        )
+                                    }
+                                }
+                                .semantics {
+                                    contentDescription = "Sorotan ${index + 1} dari ${events.size}"
+                                }
+                        )
+                    }
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.deventra.feature.organizer.events
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LocationOn
@@ -43,10 +45,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraGoldButton
@@ -434,20 +440,44 @@ fun DetailPengelolaanAcaraScreen(
                         payload = EventRegistrationQrCodec.encodeEventId(event.id),
                         size = 212.dp
                     )
-                    Box(
+                    val shortCode = EventRegistrationQrCodec.formatShortCode(
+                        EventRegistrationQrCodec.shortCodeFor(event.id)
+                    )
+                    val clipboardManager = LocalClipboardManager.current
+                    val dialogContext = LocalContext.current
+                    Row(
                         modifier = Modifier
                             .clip(DeventraShapes.Medium)
                             .background(DeventraColors.SurfaceContainerLow)
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .clickable(role = Role.Button) {
+                                clipboardManager.setText(AnnotatedString(shortCode))
+                                Toast.makeText(
+                                    dialogContext,
+                                    "Code $shortCode disalin",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Kode: ${event.id}",
-                            style = DeventraThemeTokens.typography.labelMd,
+                            text = "Code: $shortCode",
+                            style = DeventraThemeTokens.typography.labelLg.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.6.sp
+                            ),
                             color = DeventraColors.NavyDeep
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.ContentCopy,
+                            contentDescription = "Salin Code",
+                            tint = DeventraColors.NavyDeep,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                     Text(
-                        text = "Peserta dapat memindai QR ini melalui tombol Scan di bilah bawah untuk langsung membuka halaman pendaftaran.",
+                        text = "Peserta dapat memindai QR atau memasukkan Code 6 karakter melalui tombol Scan di bilah bawah.",
                         style = DeventraThemeTokens.typography.caption,
                         color = DeventraColors.OnSurfaceVariant,
                         textAlign = TextAlign.Center

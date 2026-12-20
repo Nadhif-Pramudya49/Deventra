@@ -119,6 +119,33 @@ fun KelolaSertifikatScreen(
         onOpenSavedPdfViewer(uri, cert.pdfFileName)
     }
 
+    fun openTemplatePdfPreview() {
+        val sampleCert = CertificateItem(
+            id = "preview-${uiState.event.id}",
+            participantId = "preview",
+            ticketId = null,
+            certificateNumber = "NO. 0001/CERT-DEV/UII/${DeventraDates.romanMonth(0)}/${DeventraDates.currentYear()}",
+            eventId = uiState.event.id,
+            eventTitle = uiState.event.title,
+            recipientName = "Contoh Nama Peserta",
+            recipientNim = "21523001",
+            organizer = uiState.event.organizer,
+            facultySkpLabel = "Universitas Islam Indonesia • ${uiState.event.skpPoints}",
+            issueDate = DeventraDates.date(0),
+            pdfFileName = "Pratinjau_Template_Sertifikat.pdf"
+        )
+        coroutineScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                CertificatePdfManager.generateTemplatePreviewPdf(context, sampleCert)
+            }
+            res.onSuccess { saved ->
+                onOpenSavedPdfViewer(saved.uri, "Pratinjau Template Sertifikat (PDF)")
+            }.onFailure { err ->
+                onPdfError("Gagal membuat pratinjau PDF: ${err.message ?: "kesalahan penyimpanan"}")
+            }
+        }
+    }
+
     LaunchedEffect(uiState.feedbackMessage) {
         val msg = uiState.feedbackMessage
         if (!msg.isNullOrBlank()) {
@@ -238,9 +265,9 @@ fun KelolaSertifikatScreen(
                     }
 
                     DeventraSecondaryButton(
-                        text = "Pratinjau Template",
+                        text = "Pratinjau Template (PDF)",
                         leadingIcon = Icons.Rounded.Visibility,
-                        onClick = onOpenTemplatePreview
+                        onClick = ::openTemplatePdfPreview
                     )
                 }
             }
@@ -359,39 +386,6 @@ fun KelolaSertifikatScreen(
 
             item { Spacer(modifier = Modifier.height(spacing.spaceSm)) }
         }
-    }
-
-    if (uiState.showTemplatePreview) {
-        AlertDialog(
-            onDismissRequest = onCloseTemplatePreview,
-            containerColor = DeventraColors.SurfaceContainerLowest,
-            title = {
-                Text(
-                    text = "Pratinjau Template Resmi",
-                    style = DeventraThemeTokens.typography.h3,
-                    color = DeventraColors.DeepNavy
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Setiap sertifikat diterbitkan dengan nomor unik (NO. XXXX/CERT-DEV/UII/${DeventraDates.romanMonth(0)}/${DeventraDates.currentYear()}), bingkai Deep Navy & Muted Gold, serta kode QR verifikasi standar ZXing di halaman PDF A4 Landscape.",
-                        style = DeventraThemeTokens.typography.bodyMd,
-                        color = DeventraColors.OnSurfaceVariant
-                    )
-                    Text(
-                        text = "Acara: ${uiState.event.title}\nPenyelenggara: ${uiState.event.organizer}\nKredit: ${uiState.event.skpPoints}",
-                        style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.DeepNavy
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onCloseTemplatePreview) {
-                    Text("Tutup", color = DeventraColors.DeepNavy, fontWeight = FontWeight.Bold)
-                }
-            }
-        )
     }
 
     val openedUri = uiState.openedPdfUri

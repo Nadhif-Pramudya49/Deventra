@@ -5,6 +5,7 @@ import com.deventra.R
 import com.deventra.core.auth.NoSessionAccount
 import com.deventra.core.auth.RoleAccessManager
 import com.deventra.core.time.DeventraDates
+import com.deventra.data.model.OrganizationAdminStatus
 import com.deventra.data.model.OrganizerVerificationRequest
 import com.deventra.data.model.OrganizerVerificationStatus
 import com.deventra.data.model.UiiFaculties
@@ -12,6 +13,7 @@ import com.deventra.data.model.UserAccount
 import com.deventra.data.model.phoneNumberError
 import com.deventra.data.model.unreadCountFor
 import com.deventra.data.remote.DeventraBackend
+import com.deventra.data.repository.LocalOrganizationRepository
 import com.deventra.data.repository.LocalSessionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +33,7 @@ data class ProfilUiState(
     val unreadNotificationCount: Int = 0,
     val canSwitchToOrganizerMode: Boolean = false,
     val requiresOrganizerVerification: Boolean = true,
+    val hasPendingOrganizerVerification: Boolean = false,
     val latestVerificationRequest: OrganizerVerificationRequest? = null
 )
 
@@ -94,14 +97,27 @@ class ProfilViewModel : ViewModel() {
         combine(
             LocalSessionRepository.currentUser,
             LocalSessionRepository.notifications,
-            LocalSessionRepository.verificationRequests
-        ) { currentUser, notifications, requests ->
+            LocalSessionRepository.verificationRequests,
+            LocalOrganizationRepository.tenures,
+            LocalOrganizationRepository.requests
+        ) { currentUser, notifications, requests, tenures, officialRequests ->
             val user = currentUser ?: NoSessionAccount
+            val canSwitch = RoleAccessManager.canSwitchToOrganizerMode(user)
+            val isPending = !canSwitch && (
+                user.organizerStatus == OrganizerVerificationStatus.MENUNGGU ||
+                    officialRequests.any {
+                        it.applicantUserId == user.id && it.status == OrganizerVerificationStatus.MENUNGGU
+                    } ||
+                    tenures.any {
+                        it.userId == user.id && it.status == OrganizationAdminStatus.MENUNGGU_VERIFIKASI
+                    }
+                )
             _profilState.value = ProfilUiState(
                 user = user,
                 unreadNotificationCount = notifications.unreadCountFor(currentUser?.id),
-                canSwitchToOrganizerMode = RoleAccessManager.canSwitchToOrganizerMode(user),
+                canSwitchToOrganizerMode = canSwitch,
                 requiresOrganizerVerification = RoleAccessManager.requiresOrganizerVerification(user),
+                hasPendingOrganizerVerification = isPending,
                 latestVerificationRequest = currentUser?.let { requests[it.id] }
             )
             _verificationState.update { it.copy(status = user.organizerStatus) }

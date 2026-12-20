@@ -32,8 +32,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -98,7 +101,8 @@ fun BerandaScreen(
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
-    onScanClick: (() -> Unit)? = null
+    onScanClick: (() -> Unit)? = null,
+    onOrganizerModeClick: () -> Unit = {}
 ) {
     DeventraStatusBarIconEffect(lightIcons = true)
 
@@ -318,6 +322,17 @@ fun BerandaScreen(
                     }
                 }
 
+                // Tombol kapsul Mode Panitia (di bawah pencarian, di atas carousel banner)
+                if (uiState.organizerPillState != BerandaOrganizerPillState.HIDDEN) {
+                    item(key = "organizer_mode_capsule") {
+                        BerandaOrganizerModeCapsule(
+                            state = uiState.organizerPillState,
+                            onClick = onOrganizerModeClick,
+                            modifier = Modifier.padding(horizontal = spacing.margin)
+                        )
+                    }
+                }
+
                 // Featured Hero Carousel + Page Indicators (tetap tampil di semua kategori)
                 if (uiState.featuredBannerEvents.isNotEmpty()) {
                     item(key = "featured_hero_carousel") {
@@ -483,6 +498,75 @@ fun BerandaScreen(
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun BerandaOrganizerModeCapsule(
+    state: BerandaOrganizerPillState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isVerified = state == BerandaOrganizerPillState.VERIFIED
+    val containerColor = if (isVerified) Color(0xFF154384) else Color(0xFFFACC15)
+    val contentColor = if (isVerified) Color.White else Color(0xFF1E293B)
+    val subTextColor = Color(0xFF422006)
+    val borderColor = if (isVerified) Color.Transparent else Color(0xFFD97706)
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = if (isVerified) 48.dp else 52.dp)
+            .clip(CircleShape)
+            .background(containerColor)
+            .then(
+                if (!isVerified) {
+                    Modifier.border(width = 1.dp, color = borderColor, shape = CircleShape)
+                } else {
+                    Modifier
+                }
+            )
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = if (isVerified) Icons.Rounded.VerifiedUser else Icons.Rounded.Schedule,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(20.dp)
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "Mode Panitia",
+                style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                color = contentColor,
+                maxLines = 1
+            )
+            if (!isVerified) {
+                Text(
+                    text = "Menunggu verifikasi",
+                    style = DeventraThemeTokens.typography.caption.copy(
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = subTextColor,
+                    maxLines = 1
+                )
+            }
+        }
+
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 

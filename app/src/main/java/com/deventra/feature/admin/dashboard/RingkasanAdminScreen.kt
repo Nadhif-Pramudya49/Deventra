@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Category
@@ -70,7 +71,8 @@ fun RingkasanAdminScreen(
     onOpenManajemenPenggunaClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onBottomTabSelected: (AdminNavTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenDirektoriInstansiClick: () -> Unit = {}
 ) {
     val spacing = DeventraThemeTokens.spacing
     DeventraStatusBarIconEffect(lightIcons = true)
@@ -214,6 +216,17 @@ fun RingkasanAdminScreen(
                         accentTint = DeventraColors.NavyDeep,
                         onReviewClick = onOpenModerasiAcaraClick
                     )
+                    if (uiState.pendingOfficialRequestsCount > 0) {
+                        AdminPendingActionCard(
+                            icon = Icons.Rounded.AccountBalance,
+                            title = "Surat Kuasa & Akun Official",
+                            count = uiState.pendingOfficialRequestsCount,
+                            badgeLabel = "Instansi",
+                            accentContainer = DeventraColors.GoldCream,
+                            accentTint = DeventraColors.NavyDeep,
+                            onReviewClick = onOpenDirektoriInstansiClick
+                        )
+                    }
                 }
             }
 
@@ -277,6 +290,20 @@ fun RingkasanAdminScreen(
                             title = "Laporan & Audit",
                             subtitle = "${uiState.recentAuditLogs.size}+ log aktivitas",
                             onClick = onOpenLaporanAnalitikClick,
+                            modifier = Modifier.weight(1f),
+                            iconTint = DeventraColors.NavyDeep,
+                            iconBg = DeventraColors.GoldCream
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        AdminQuickNavCard(
+                            icon = Icons.Rounded.AccountBalance,
+                            title = "Instansi Official",
+                            subtitle = "${uiState.officialOrganizationsCount} instansi • ${uiState.pendingOfficialRequestsCount} surat kuasa",
+                            onClick = onOpenDirektoriInstansiClick,
                             modifier = Modifier.weight(1f),
                             iconTint = DeventraColors.NavyDeep,
                             iconBg = DeventraColors.GoldCream

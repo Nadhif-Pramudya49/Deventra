@@ -2,7 +2,9 @@ package com.deventra.feature.organizer.participants
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import com.deventra.core.export.DeventraAttendeeExporter
 import com.deventra.core.export.DeventraCsvExporter
+import com.deventra.core.export.SavedAttendeeExport
 import com.deventra.core.privacy.ParticipantPrivacy
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
@@ -39,7 +41,8 @@ data class DaftarPesertaUiState(
     val checkedInCount: Int = 0,
     val notCheckedInCount: Int = 0,
     val filteredAttendees: List<DigitalTicket> = emptyList(),
-    val exportFeedback: String? = null
+    val exportFeedback: String? = null,
+    val lastExportedFile: SavedAttendeeExport? = null
 )
 
 class DaftarPesertaViewModel(
@@ -119,6 +122,48 @@ class DaftarPesertaViewModel(
     fun onFilterSelected(filter: AttendeeFilter) {
         _uiState.update { state ->
             applyFilter(state.copy(selectedFilter = filter), currentEventTickets)
+        }
+    }
+
+    fun exportAttendeesExcel(context: Context) {
+        val current = _uiState.value
+        DeventraAttendeeExporter.exportExcelXlsx(
+            context = context,
+            event = current.activeEvent,
+            attendees = current.filteredAttendees
+        ).onSuccess { saved ->
+            val sizeKb = ((saved.byteSize + 1023) / 1024).coerceAtLeast(1)
+            _uiState.update {
+                it.copy(
+                    lastExportedFile = saved,
+                    exportFeedback = "Excel (.xlsx) ${saved.rowCount} peserta tersimpan di ${saved.displayPath} ($sizeKb KB)"
+                )
+            }
+        }.onFailure { err ->
+            _uiState.update {
+                it.copy(exportFeedback = "Gagal mengekspor Excel: ${err.message ?: "kesalahan penyimpanan"}")
+            }
+        }
+    }
+
+    fun exportAttendeesPdf(context: Context) {
+        val current = _uiState.value
+        DeventraAttendeeExporter.exportPdfReport(
+            context = context,
+            event = current.activeEvent,
+            attendees = current.filteredAttendees
+        ).onSuccess { saved ->
+            val sizeKb = ((saved.byteSize + 1023) / 1024).coerceAtLeast(1)
+            _uiState.update {
+                it.copy(
+                    lastExportedFile = saved,
+                    exportFeedback = "PDF ${saved.rowCount} peserta tersimpan di ${saved.displayPath} ($sizeKb KB)"
+                )
+            }
+        }.onFailure { err ->
+            _uiState.update {
+                it.copy(exportFeedback = "Gagal mengekspor PDF: ${err.message ?: "kesalahan penyimpanan"}")
+            }
         }
     }
 

@@ -720,6 +720,24 @@ object LocalAdminRepository : AdminRepository {
         _auditLogs.update { list -> listOf(log) + list }
     }
 
+    /** Dicatat ketika Admin mengelola instansi resmi, surat kuasa, atau masa jabatan admin instansi. */
+    internal fun recordOrganizationAuditLog(
+        title: String,
+        details: String,
+        targetId: String,
+        admin: UserAccount,
+        timestamp: String = formatCurrentTimestamp()
+    ) {
+        appendAuditLog(
+            actionType = AdminAuditActionType.KELOLA_INSTANSI,
+            title = title,
+            details = details,
+            targetId = targetId,
+            admin = admin,
+            timestamp = timestamp
+        )
+    }
+
     private fun appendAuditLog(
         actionType: AdminAuditActionType,
         title: String,

@@ -21,7 +21,7 @@ class Wave1NavigationConsistencyTest {
         val adminLabels = AdminNavTab.entries.map { it.label }
 
         assertEquals(listOf("Beranda", "Jelajahi", "Tiket", "Profil"), participantLabels)
-        assertEquals(listOf("Ringkasan", "Acara Saya", "Peserta", "Profil"), organizerLabels)
+        assertEquals(listOf("Ringkasan", "Acara", "Peserta", "Profil"), organizerLabels)
         assertEquals(listOf("Ringkasan", "Tinjauan", "Pengguna", "Profil"), adminLabels)
 
         assertFalse(participantLabels.any { it.contains("Notifikasi", ignoreCase = true) })

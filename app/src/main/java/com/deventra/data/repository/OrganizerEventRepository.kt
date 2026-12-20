@@ -148,7 +148,10 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
     override fun canManageEvent(eventId: String, organizer: UserAccount?): Boolean {
         if (!RoleAccessManager.canSwitchToOrganizerMode(organizer)) return false
         val target = getEventById(eventId) ?: return false
-        return target.organizerId == organizer?.id
+        val uid = organizer?.id ?: return false
+        if (target.organizerId == uid) return true
+        return target.organizationId.isNotBlank() &&
+            LocalOrganizationRepository.isActiveAdminOfOrganization(target.organizationId, uid)
     }
 
     override fun getEventsForOrganizer(organizerId: String): List<EventItem> {
@@ -168,7 +171,13 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
                 base
             }
         }
-        return synced.filter { it.organizerId == organizerId }
+        val activeOrgIds = LocalOrganizationRepository.getActiveOrganizationsForUser(organizerId)
+            .map { it.id }
+            .toSet()
+        return synced.filter { event ->
+            event.organizerId == organizerId ||
+                (event.organizationId.isNotBlank() && event.organizationId in activeOrgIds)
+        }
     }
 
     override fun getEventById(eventId: String): EventItem? {
@@ -234,7 +243,14 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             organizerId = organizer.id,
             publishStatus = publishStatus,
             additionalNotes = form.additionalNotes.trim(),
-            registrationDeadlineEpochMillis = form.registrationDeadlineEpochMillis
+            registrationDeadlineEpochMillis = form.registrationDeadlineEpochMillis,
+            skpPoints = if (com.deventra.data.model.EventBenefit.SKP_SERTIFIKAT in form.benefits) "2 SKP" else "Non-SKP",
+            benefits = form.benefits,
+            organizationId = LocalOrganizationRepository
+                .getActiveOrganizationsForUser(organizer.id)
+                .firstOrNull()
+                ?.id
+                .orEmpty()
         )
 
         _managedEvents.update { current -> listOf(newEvent) + current }
@@ -305,7 +321,13 @@ object LocalOrganizerEventRepository : OrganizerEventRepository {
             localImageRes = form.localImageRes,
             publishStatus = nextStatus,
             statusLabel = nextLabel,
-            registrationDeadlineEpochMillis = form.registrationDeadlineEpochMillis
+            registrationDeadlineEpochMillis = form.registrationDeadlineEpochMillis,
+            skpPoints = if (com.deventra.data.model.EventBenefit.SKP_SERTIFIKAT in form.benefits) {
+                existing.skpPoints.takeIf { it != "Non-SKP" } ?: "2 SKP"
+            } else {
+                "Non-SKP"
+            },
+            benefits = form.benefits
         )
 
         _managedEvents.update { list -> list.map { if (it.id == eventId) updated else it } }

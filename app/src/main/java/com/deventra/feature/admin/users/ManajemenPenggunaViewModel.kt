@@ -21,8 +21,7 @@ import kotlinx.coroutines.launch
 enum class UserRoleFilter(val label: String) {
     SEMUA("Semua Peran"),
     PESERTA("Peserta"),
-    PANITIA_TERVERIFIKASI("Panitia Terverifikasi"),
-    ADMIN("Admin")
+    PANITIA_TERVERIFIKASI("Panitia Terverifikasi")
 }
 
 enum class UserStatusFilter(val label: String) {
@@ -76,15 +75,15 @@ class ManajemenPenggunaViewModel(
                 val selectedId = values[4] as String?
                 val feedback = values[5] as String?
 
+                val manageableUsers = users.filter { it.role != UserRole.ADMIN }
                 val q = query.trim().lowercase()
-                val filtered = users.filter { user ->
+                val filtered = manageableUsers.filter { user ->
                     val matchRole = when (roleF) {
                         UserRoleFilter.SEMUA -> true
                         UserRoleFilter.PESERTA -> user.role == UserRole.PESERTA
                         UserRoleFilter.PANITIA_TERVERIFIKASI ->
                             user.role == UserRole.PANITIA ||
                                 user.organizerStatus == OrganizerVerificationStatus.TERVERIFIKASI
-                        UserRoleFilter.ADMIN -> user.role == UserRole.ADMIN
                     }
                     val matchStatus = when (statusF) {
                         UserStatusFilter.SEMUA -> true
@@ -103,13 +102,13 @@ class ManajemenPenggunaViewModel(
                     roleFilter = roleF,
                     statusFilter = statusF,
                     users = filtered,
-                    totalCount = users.size,
-                    organizerCount = users.count {
+                    totalCount = manageableUsers.size,
+                    organizerCount = manageableUsers.count {
                         it.role == UserRole.PANITIA ||
                             it.organizerStatus == OrganizerVerificationStatus.TERVERIFIKASI
                     },
-                    inactiveCount = users.count { it.accountStatus == UserAccountStatus.NONAKTIF },
-                    selectedUserForDetail = selectedId?.let { id -> users.firstOrNull { it.id == id } },
+                    inactiveCount = manageableUsers.count { it.accountStatus == UserAccountStatus.NONAKTIF },
+                    selectedUserForDetail = selectedId?.let { id -> manageableUsers.firstOrNull { it.id == id } },
                     feedbackMessage = feedback
                 )
             }.collect { _uiState.value = it }

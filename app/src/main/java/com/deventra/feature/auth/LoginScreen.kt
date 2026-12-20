@@ -101,7 +101,6 @@ fun LoginScreen(
                     errorMessage = uiState.emailError,
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next,
-                    helperText = "Pakai email kampus, contoh: 21523001@students.uii.ac.id",
                     isValid = uiState.isEmailValid,
                     onFocusLost = onEmailFocusLost
                 )
@@ -208,7 +207,8 @@ fun LoginScreen(
             AuthPillPrimaryButton(
                 text = "Masuk",
                 onClick = onLoginClick,
-                isLoading = uiState.isLoading
+                isLoading = uiState.isLoading,
+                trailingIcon = null
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -264,7 +264,6 @@ private fun HeroGuideShortcutButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(48.dp)
-            .clip(CircleShape)
             .clickable(
                 role = Role.Button,
                 onClickLabel = "Buka Bantuan Masuk",
@@ -293,9 +292,10 @@ private fun HeroGuideShortcutButton(onClick: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = (-1).dp, y = 1.dp)
-                    .size(9.dp)
+                    .size(10.dp)
                     .clip(CircleShape)
                     .background(DeventraColors.GoldMuted)
+                    .border(1.5.dp, DeventraColors.NavyDark, CircleShape)
             )
         }
     }

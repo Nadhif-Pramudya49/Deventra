@@ -3,6 +3,7 @@ package com.deventra.core.auth
 import com.deventra.data.model.OrganizerVerificationStatus
 import com.deventra.data.model.UserAccount
 import com.deventra.data.model.UserRole
+import com.deventra.data.repository.LocalOrganizationRepository
 
 /**
  * Mengatur kontrol akses berbasis peran (RBAC) untuk ekosistem Deventra UII.
@@ -14,7 +15,8 @@ object RoleAccessManager {
     fun canSwitchToOrganizerMode(user: UserAccount?): Boolean {
         if (user == null) return false
         return user.role == UserRole.PANITIA ||
-            user.organizerStatus == OrganizerVerificationStatus.TERVERIFIKASI
+            user.organizerStatus == OrganizerVerificationStatus.TERVERIFIKASI ||
+            LocalOrganizationRepository.getActiveOrganizationsForUser(user.id).isNotEmpty()
     }
 
     fun requiresOrganizerVerification(user: UserAccount?): Boolean {

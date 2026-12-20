@@ -15,7 +15,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
@@ -97,7 +102,7 @@ object DeventraNavTransitions {
      * masuk, lalu dilepas tanpa terlihat. Jeda dibuat longgar untuk perangkat yang lambat menyusun
      * halaman baru.
      */
-    private const val HOLD_MILLIS = 1400
+    private const val HOLD_MILLIS = 560
     private val hold: ExitTransition = fadeOut(tween(durationMillis = 1, delayMillis = HOLD_MILLIS))
 
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
@@ -121,9 +126,9 @@ object DeventraNavTransitions {
     }
 
     internal fun durationOf(kind: Kind): Int = when (kind) {
-        Kind.PUSH -> 460
-        Kind.TAB -> 420
-        Kind.ZOOM -> 520
+        Kind.PUSH -> 380
+        Kind.TAB -> 300
+        Kind.ZOOM -> 440
         Kind.NONE -> 0
     }
 }
@@ -135,13 +140,21 @@ object DeventraNavTransitions {
  */
 @Composable
 fun AnimatedVisibilityScope.DeventraPage(content: @Composable () -> Unit) {
-    val enterMotion = remember { DeventraNavTransitions.currentMotion() }
-    val enterProgress = remember {
+    val exiting = transition.targetState == EnterExitState.PostExit
+    var enterGeneration by remember { mutableIntStateOf(0) }
+    var wasExiting by remember { mutableStateOf(exiting) }
+    if (wasExiting && !exiting) {
+        enterGeneration++
+    }
+    wasExiting = exiting
+
+    val enterMotion = remember(enterGeneration) { DeventraNavTransitions.currentMotion() }
+    val enterProgress = remember(enterGeneration) {
         Animatable(if (enterMotion.kind == DeventraNavTransitions.Kind.NONE) 1f else 0f)
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(enterGeneration) {
         if (enterProgress.value < 1f) {
-            awaitRenderedFrames()
+            withFrameNanos { }
             enterProgress.animateTo(
                 1f,
                 tween(DeventraNavTransitions.durationOf(enterMotion.kind), easing = LinearEasing)
@@ -149,7 +162,6 @@ fun AnimatedVisibilityScope.DeventraPage(content: @Composable () -> Unit) {
         }
     }
 
-    val exiting = transition.targetState == EnterExitState.PostExit
     val exitMotion = remember(exiting) {
         if (exiting) DeventraNavTransitions.currentMotion() else null
     }
@@ -158,7 +170,7 @@ fun AnimatedVisibilityScope.DeventraPage(content: @Composable () -> Unit) {
         if (exitMotion == null) {
             exitProgress.snapTo(0f)
         } else if (exitMotion.kind != DeventraNavTransitions.Kind.NONE) {
-            awaitRenderedFrames()
+            withFrameNanos { }
             exitProgress.animateTo(
                 1f,
                 tween(DeventraNavTransitions.durationOf(exitMotion.kind), easing = LinearEasing)
@@ -205,26 +217,26 @@ private fun GraphicsLayerScope.applyEnter(
             val scale = lerp(if (motion.pop) 0.94f else 0.96f, 1f, move)
             scaleX = scale
             scaleY = scale
-            alpha = phase(progress, total, 40, total / 2, LinearOutSlowInEasing)
+            alpha = phase(progress, total, 0, 180, LinearOutSlowInEasing)
         }
         DeventraNavTransitions.Kind.TAB -> if (motion.direction == 0) {
-            val rise = phase(progress, total, 110, total - 110, EmphasizedDecelerate)
-            val scale = lerp(0.94f, 1f, rise)
+            val rise = phase(progress, total, 0, total, EmphasizedDecelerate)
+            val scale = lerp(0.96f, 1f, rise)
             scaleX = scale
             scaleY = scale
-            translationY = height * 0.03f * (1f - rise)
-            alpha = phase(progress, total, 110, total - 110, LinearOutSlowInEasing)
+            translationY = height * 0.025f * (1f - rise)
+            alpha = phase(progress, total, 0, 210, LinearOutSlowInEasing)
         } else {
             val move = phase(progress, total, 0, total, EmphasizedDecelerate)
-            translationX = width * 0.24f * motion.direction * (1f - move)
-            alpha = phase(progress, total, 70, total - 160, LinearOutSlowInEasing)
+            translationX = width * 0.14f * motion.direction * (1f - move)
+            alpha = phase(progress, total, 0, 200, LinearOutSlowInEasing)
         }
         DeventraNavTransitions.Kind.ZOOM -> {
             val land = phase(progress, total, 0, total, EmphasizedDecelerate)
             val scale = lerp(1.08f, 1f, land)
             scaleX = scale
             scaleY = scale
-            alpha = phase(progress, total, 120, total - 160, LinearOutSlowInEasing)
+            alpha = phase(progress, total, 40, 240, LinearOutSlowInEasing)
         }
     }
 }
@@ -244,25 +256,25 @@ private fun GraphicsLayerScope.applyExit(
             val scale = lerp(1f, if (motion.pop) 0.96f else 0.94f, move)
             scaleX = scale
             scaleY = scale
-            alpha = 1f - phase(progress, total, if (motion.pop) 0 else 60, total / 2, FastOutLinearInEasing)
+            alpha = 1f - phase(progress, total, if (motion.pop) 40 else 80, 200, FastOutLinearInEasing)
         }
         DeventraNavTransitions.Kind.TAB -> if (motion.direction == 0) {
-            val fade = phase(progress, total, 0, 110, FastOutLinearInEasing)
+            val fade = phase(progress, total, 50, 170, FastOutLinearInEasing)
             val scale = lerp(1f, 0.98f, fade)
             scaleX = scale
             scaleY = scale
             alpha = 1f - fade
         } else {
             val move = phase(progress, total, 0, total, EmphasizedDecelerate)
-            translationX = -width * 0.24f * motion.direction * move
-            alpha = 1f - phase(progress, total, 0, 150, FastOutLinearInEasing)
+            translationX = -width * 0.10f * motion.direction * move
+            alpha = 1f - phase(progress, total, 60, 180, FastOutLinearInEasing)
         }
         DeventraNavTransitions.Kind.ZOOM -> {
             val grow = phase(progress, total, 0, total, EmphasizedAccelerate)
             val scale = lerp(1f, 1.06f, grow)
             scaleX = scale
             scaleY = scale
-            alpha = 1f - phase(progress, total, 0, 220, FastOutLinearInEasing)
+            alpha = 1f - phase(progress, total, 0, 240, FastOutLinearInEasing)
         }
     }
 }

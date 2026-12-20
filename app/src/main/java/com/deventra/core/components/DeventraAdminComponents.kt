@@ -1,5 +1,7 @@
 package com.deventra.core.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -160,14 +163,22 @@ fun AdminSegmentedReviewTabs(
     ) {
         tabs.forEachIndexed { index, title ->
             val selected = index == selectedIndex
+            val containerColor by animateColorAsState(
+                targetValue = if (selected) DeventraColors.NavyDeep else Color.Transparent,
+                animationSpec = tween(durationMillis = 200),
+                label = "adminReviewTabBg"
+            )
+            val contentColor by animateColorAsState(
+                targetValue = if (selected) Color.White else DeventraColors.OnSurfaceVariant,
+                animationSpec = tween(durationMillis = 200),
+                label = "adminReviewTabText"
+            )
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
                     .clip(DeventraShapes.Small)
-                    .background(
-                        if (selected) DeventraColors.NavyDeep else Color.Transparent
-                    )
+                    .background(containerColor)
                     .clickable { onSelectTab(index) }
                     .padding(vertical = 10.dp, horizontal = 8.dp),
                 contentAlignment = Alignment.Center
@@ -177,7 +188,7 @@ fun AdminSegmentedReviewTabs(
                     style = DeventraThemeTokens.typography.labelMd.copy(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                     ),
-                    color = if (selected) Color.White else DeventraColors.OnSurfaceVariant,
+                    color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -259,6 +270,7 @@ fun AdminAuditLogRowCard(
         AdminAuditActionType.MODERASI_ACARA -> SemanticTone.SUCCESS
         AdminAuditActionType.MANAJEMEN_PENGGUNA -> SemanticTone.WARNING
         AdminAuditActionType.MANAJEMEN_KATEGORI -> SemanticTone.INFO
+        AdminAuditActionType.KELOLA_INSTANSI -> SemanticTone.SUCCESS
     }
 
     Column(

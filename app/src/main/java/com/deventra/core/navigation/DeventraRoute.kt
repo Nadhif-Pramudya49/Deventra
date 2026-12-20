@@ -15,6 +15,14 @@ sealed class DeventraRoute(val route: String) {
 
     data object EditProfil : DeventraRoute("edit_profil")
     data object PengajuanVerifikasiPanitia : DeventraRoute("pengajuan_verifikasi_panitia")
+    data object PengajuanAkunOfficial : DeventraRoute("pengajuan_akun_official?orgId={orgId}") {
+        fun createRoute(orgId: String = ""): String {
+            return if (orgId.isBlank()) "pengajuan_akun_official" else "pengajuan_akun_official?orgId=$orgId"
+        }
+    }
+    data object ProfilInstansi : DeventraRoute("profil_instansi/{orgId}") {
+        fun createRoute(orgId: String): String = "profil_instansi/$orgId"
+    }
     data object Notifikasi : DeventraRoute("notifikasi")
     data object PengaturanNotifikasi : DeventraRoute("pengaturan_notifikasi")
     data object PengaturanPrivasi : DeventraRoute("pengaturan_privasi")
@@ -92,5 +100,6 @@ sealed class DeventraRoute(val route: String) {
     data object ManajemenPengguna : DeventraRoute("admin/pengguna")
     data object KategoriAcara : DeventraRoute("admin/kategori")
     data object LaporanAnalitik : DeventraRoute("admin/laporan_analitik")
+    data object DirektoriInstansiAdmin : DeventraRoute("admin/instansi_official")
     data object ProfilAdmin : DeventraRoute("admin/profil")
 }

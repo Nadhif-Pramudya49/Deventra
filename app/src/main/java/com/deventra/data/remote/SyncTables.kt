@@ -9,12 +9,16 @@ import com.deventra.data.model.EventCategoryConfig
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.NotificationItem
 import com.deventra.data.model.NotificationPreferences
+import com.deventra.data.model.OfficialAccountRequest
+import com.deventra.data.model.OfficialOrganization
+import com.deventra.data.model.OrganizationAdminTenure
 import com.deventra.data.model.OrganizerActivityItem
 import com.deventra.data.model.OrganizerVerificationApplication
 import com.deventra.data.model.OrganizerVerificationRequest
 import com.deventra.data.model.PrivacyPreferences
 import com.deventra.data.model.UserAccount
 import com.deventra.data.repository.LocalAdminRepository
+import com.deventra.data.repository.LocalOrganizationRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
@@ -163,6 +167,15 @@ object SyncTables {
             LocalAdminRepository.verificationApplications, OrganizerVerificationApplication::id,
             LocalAdminRepository::replaceVerificationApplications),
         idTable("admin_audit_logs", AdminAuditLog.serializer(), LocalAdminRepository.auditLogs,
-            AdminAuditLog::id, LocalAdminRepository::replaceAuditLogs)
+            AdminAuditLog::id, LocalAdminRepository::replaceAuditLogs),
+        idTable("official_organizations", OfficialOrganization.serializer(),
+            LocalOrganizationRepository.organizations, OfficialOrganization::id,
+            LocalOrganizationRepository::replaceOrganizations),
+        idTable("organization_admin_tenures", OrganizationAdminTenure.serializer(),
+            LocalOrganizationRepository.tenures, OrganizationAdminTenure::id,
+            LocalOrganizationRepository::replaceTenures),
+        idTable("official_account_requests", OfficialAccountRequest.serializer(),
+            LocalOrganizationRepository.requests, OfficialAccountRequest::id,
+            LocalOrganizationRepository::replaceRequests)
     )
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.deventra.core.time.EventDeadlineValidator
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
+import com.deventra.data.model.EventBenefit
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
@@ -28,6 +29,7 @@ data class JelajahiUiState(
     val selectedCategory: EventCategory = EventCategory.SEMUA,
     val selectedDateFilter: EventDateFilter = EventDateFilter.SEMUA,
     val selectedLocation: String = "Semua Lokasi",
+    val selectedBenefit: EventBenefit? = null,
     val categories: List<EventCategory> = DemoEventRepository.exploreCategories,
     val locationOptions: List<String> = DemoEventRepository.exploreLocationFilters,
     val events: List<EventItem> = DemoEventRepository.allActiveEvents,
@@ -104,6 +106,13 @@ class JelajahiViewModel : ViewModel() {
         }
     }
 
+    fun onBenefitSelected(benefit: EventBenefit?) {
+        _uiState.update { state ->
+            val next = if (benefit != null && state.selectedBenefit == benefit) null else benefit
+            applyFilter(state.copy(selectedBenefit = next), latestEvents)
+        }
+    }
+
     fun resetFilters() {
         _uiState.update { state ->
             applyFilter(
@@ -111,7 +120,8 @@ class JelajahiViewModel : ViewModel() {
                     searchQuery = "",
                     selectedCategory = EventCategory.SEMUA,
                     selectedDateFilter = EventDateFilter.SEMUA,
-                    selectedLocation = "Semua Lokasi"
+                    selectedLocation = "Semua Lokasi",
+                    selectedBenefit = null
                 ),
                 latestEvents
             )
@@ -136,7 +146,10 @@ class JelajahiViewModel : ViewModel() {
                 event.locationArea.equals(state.selectedLocation, ignoreCase = true) ||
                 event.location.contains(state.selectedLocation, ignoreCase = true)
 
-            matchesQuery && matchesCategory && matchesDate && matchesLocation
+            val matchesBenefit = state.selectedBenefit == null ||
+                event.benefits.contains(state.selectedBenefit)
+
+            matchesQuery && matchesCategory && matchesDate && matchesLocation && matchesBenefit
         }
         return state.copy(events = filtered)
     }

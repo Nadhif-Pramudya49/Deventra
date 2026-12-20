@@ -2,7 +2,9 @@ package com.deventra.feature.organizer.participants
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,20 +22,32 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.EventNote
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import android.content.Context
+import android.net.Uri
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.deventra.core.components.DeventraCategoryChip
@@ -46,6 +60,7 @@ import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.OrganizerNavTab
 import com.deventra.core.components.ParticipantInitialAvatar
+import com.deventra.core.components.SavedCertificatePdfDialog
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.components.deventraGlassSource
 import com.deventra.core.components.plusBottom
@@ -54,6 +69,7 @@ import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.core.export.DeventraAttendeeExporter
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.TicketStatus
 
@@ -69,16 +85,35 @@ fun DaftarPesertaScreen(
     onBackClick: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
     modifier: Modifier = Modifier,
-    onScanClick: (() -> Unit)? = null
+    onScanClick: (() -> Unit)? = null,
+    onExportExcelClick: (Context) -> Unit = {},
+    onExportPdfClick: (Context) -> Unit = {}
 ) {
     val spacing = DeventraThemeTokens.spacing
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    var showExportFormatDialog by remember { mutableStateOf(false) }
+    var previewPdfUri by remember { mutableStateOf<Uri?>(null) }
+    var previewPdfTitle by remember { mutableStateOf<String?>(null) }
     DeventraStatusBarIconEffect(lightIcons = true)
 
     LaunchedEffect(uiState.exportFeedback) {
-        if (!uiState.exportFeedback.isNullOrBlank()) {
-            snackbarHostState.showSnackbar(uiState.exportFeedback)
+        val message = uiState.exportFeedback
+        if (!message.isNullOrBlank()) {
+            val exported = uiState.lastExportedFile
+            val action = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = if (exported != null) "Buka" else null,
+                duration = SnackbarDuration.Long
+            )
+            if (action == SnackbarResult.ActionPerformed && exported != null) {
+                if (exported.isPdf) {
+                    previewPdfUri = exported.uri
+                    previewPdfTitle = exported.fileName
+                } else {
+                    DeventraAttendeeExporter.tryOpenExportedFile(context, exported.uri, exported.mimeType)
+                }
+            }
             onClearFeedback()
         }
     }
@@ -94,8 +129,8 @@ fun DaftarPesertaScreen(
                 title = "Daftar Peserta",
                 onBackClick = onBackClick,
                 trailingIcon = Icons.Rounded.Download,
-                trailingContentDescription = "Ekspor Daftar Peserta",
-                onTrailingClick = { onExportClick(context) }
+                trailingContentDescription = "Unduh Daftar Peserta",
+                onTrailingClick = { showExportFormatDialog = true }
             )
         },
         bottomBar = {
@@ -242,6 +277,117 @@ fun DaftarPesertaScreen(
             }
 
             item { Spacer(modifier = Modifier.height(spacing.spaceSm)) }
+        }
+    }
+
+    if (showExportFormatDialog) {
+        AlertDialog(
+            onDismissRequest = { showExportFormatDialog = false },
+            containerColor = DeventraColors.SurfaceContainerLowest,
+            title = {
+                Text(
+                    text = "Unduh Daftar Peserta",
+                    style = DeventraThemeTokens.typography.h3,
+                    color = DeventraColors.NavyDeep
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Pilih format template laporan untuk ${uiState.filteredAttendees.size} peserta \"${uiState.activeEvent.title}\":",
+                        style = DeventraThemeTokens.typography.caption,
+                        color = DeventraColors.OnSurfaceVariant
+                    )
+                    ExportFormatOptionRow(
+                        icon = Icons.Rounded.TableChart,
+                        title = "Excel (.xlsx)",
+                        subtitle = "Template tabel spreadsheet ber-kop Deventra UII, siap diolah di Excel / Sheets.",
+                        onClick = {
+                            showExportFormatDialog = false
+                            onExportExcelClick(context)
+                        }
+                    )
+                    ExportFormatOptionRow(
+                        icon = Icons.Rounded.PictureAsPdf,
+                        title = "PDF (.pdf)",
+                        subtitle = "Laporan resmi A4 Portrait ber-kop, KPI presensi, dan tabel siap cetak.",
+                        onClick = {
+                            showExportFormatDialog = false
+                            onExportPdfClick(context)
+                        }
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExportFormatDialog = false }) {
+                    Text("Batal", color = DeventraColors.OnSurfaceVariant)
+                }
+            },
+            confirmButton = {}
+        )
+    }
+
+    val uriToShow = previewPdfUri
+    val titleToShow = previewPdfTitle
+    if (uriToShow != null && titleToShow != null) {
+        SavedCertificatePdfDialog(
+            pdfUri = uriToShow,
+            title = titleToShow,
+            onDismiss = {
+                previewPdfUri = null
+                previewPdfTitle = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun ExportFormatOptionRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(DeventraShapes.Card)
+            .background(DeventraColors.Background)
+            .border(
+                width = DeventraThemeTokens.dimensions.borderWidth,
+                color = DeventraColors.OutlineVariant,
+                shape = DeventraShapes.Card
+            )
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(DeventraShapes.Control)
+                .background(DeventraColors.GoldCream),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = DeventraColors.NavyDeep,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = DeventraThemeTokens.typography.labelLg.copy(fontWeight = FontWeight.Bold),
+                color = DeventraColors.NavyDeep
+            )
+            Text(
+                text = subtitle,
+                style = DeventraThemeTokens.typography.caption,
+                color = DeventraColors.OnSurfaceVariant
+            )
         }
     }
 }

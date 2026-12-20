@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.EventAvailable
@@ -65,7 +68,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.deventra.core.components.DeventraEventImage
+import com.deventra.core.components.DeventraAdaptivePosterCard
+import com.deventra.core.components.DeventraFullscreenPosterDialog
 import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
@@ -75,6 +79,7 @@ import com.deventra.core.components.DeventraSecondaryButton
 import com.deventra.core.components.DeventraSemanticBadge
 import com.deventra.core.components.DeventraStatusBadge
 import com.deventra.core.components.DeventraStatusBarIconEffect
+import com.deventra.core.components.DeventraZoomableBox
 import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
@@ -82,6 +87,7 @@ import com.deventra.core.designsystem.DeventraThemeTokens
 import com.deventra.core.share.DeventraShareHelper
 import com.deventra.data.model.UiiVenueGalleryCatalog
 import com.deventra.data.model.VenueGalleryPhoto
+import com.deventra.data.repository.LocalOrganizationRepository
 import kotlinx.coroutines.launch
 
 @Composable
@@ -90,15 +96,20 @@ fun DetailAcaraScreen(
     onBackClick: () -> Unit,
     onRegisterClick: (String) -> Unit,
     onOpenTicketClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOrganizerClick: ((String) -> Unit)? = null
 ) {
     val spacing = DeventraThemeTokens.spacing
     val event = uiState.event
     val existingTicket = uiState.existingTicket
+    val resolvedOrg = remember(event.id, event.organizationId, event.organizer) {
+        LocalOrganizationRepository.findOrganizationForEvent(event)
+    }
     val venuePhotos = remember(event.id, event.location, event.locationArea) {
         UiiVenueGalleryCatalog.photosFor(event)
     }
     var selectedGalleryIndex by remember { mutableStateOf<Int?>(null) }
+    var showPosterLightbox by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -222,19 +233,11 @@ fun DetailAcaraScreen(
                 .padding(spacing.margin),
             verticalArrangement = Arrangement.spacedBy(spacing.spaceMd)
         ) {
-            DeventraEventImage(
+            DeventraAdaptivePosterCard(
                 posterUrl = event.posterUrl,
                 localImageRes = event.localImageRes,
                 contentDescription = event.title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(DeventraShapes.Card)
-                    .border(
-                        width = DeventraThemeTokens.dimensions.borderWidth,
-                        color = DeventraColors.OutlineVariant,
-                        shape = DeventraShapes.Card
-                    )
+                onClick = { showPosterLightbox = true }
             )
 
             Row(
@@ -268,6 +271,7 @@ fun DetailAcaraScreen(
             )
 
             // Kartu Penyelenggara
+            val canOpenOrg = resolvedOrg != null && onOrganizerClick != null
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -277,6 +281,17 @@ fun DetailAcaraScreen(
                         width = DeventraThemeTokens.dimensions.borderWidth,
                         color = DeventraColors.OutlineVariant,
                         shape = DeventraShapes.Card
+                    )
+                    .then(
+                        if (canOpenOrg) {
+                            Modifier.clickable(
+                                role = Role.Button,
+                                onClickLabel = "Lihat profil resmi ${resolvedOrg.name}",
+                                onClick = { onOrganizerClick(resolvedOrg.id) }
+                            )
+                        } else {
+                            Modifier
+                        }
                     )
                     .padding(spacing.spaceMd),
                 verticalAlignment = Alignment.CenterVertically,
@@ -303,9 +318,13 @@ fun DetailAcaraScreen(
                         color = DeventraColors.OnSurface
                     )
                     Text(
-                        text = "Penyelenggara Terverifikasi UII",
+                        text = if (canOpenOrg) {
+                            "Lihat profil resmi & riwayat admin"
+                        } else {
+                            "Penyelenggara Terverifikasi UII"
+                        },
                         style = DeventraThemeTokens.typography.caption,
-                        color = DeventraColors.OnSurfaceVariant
+                        color = if (canOpenOrg) DeventraColors.NavyDeep else DeventraColors.OnSurfaceVariant
                     )
                 }
                 if (event.isOrganizerVerified) {
@@ -313,6 +332,14 @@ fun DetailAcaraScreen(
                         imageVector = Icons.Rounded.Verified,
                         contentDescription = "Terverifikasi",
                         tint = DeventraColors.GoldMuted,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                if (canOpenOrg) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = DeventraColors.NavyDeep,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -367,6 +394,49 @@ fun DetailAcaraScreen(
                         registeredCount = event.registeredCount,
                         totalQuota = event.totalQuota
                     )
+                }
+            }
+
+            if (event.benefits.isNotEmpty()) {
+                DeventraGoldAccentSectionHeader(
+                    title = "Benefit & Fasilitas",
+                    badgeText = "${event.benefits.size} Benefit",
+                    badgeIcon = Icons.Rounded.WorkspacePremium
+                )
+
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    event.benefits.forEach { benefit ->
+                        Row(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(DeventraColors.SurfaceContainerLowest)
+                                .border(
+                                    width = DeventraThemeTokens.dimensions.borderWidth,
+                                    color = DeventraColors.GoldMuted,
+                                    shape = CircleShape
+                                )
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = DeventraColors.NavyDeep,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                text = benefit.label,
+                                style = DeventraThemeTokens.typography.labelMd.copy(fontWeight = FontWeight.SemiBold),
+                                color = DeventraColors.NavyDeep
+                            )
+                        }
+                    }
                 }
             }
 
@@ -498,6 +568,15 @@ fun DetailAcaraScreen(
         }
     }
 
+    if (showPosterLightbox) {
+        DeventraFullscreenPosterDialog(
+            title = event.title,
+            posterUrl = event.posterUrl,
+            localImageRes = event.localImageRes,
+            onDismiss = { showPosterLightbox = false }
+        )
+    }
+
     val activeIdx = selectedGalleryIndex
     if (activeIdx != null && activeIdx in venuePhotos.indices) {
         VenueGalleryLightboxDialog(
@@ -562,15 +641,27 @@ private fun VenueGalleryLightboxDialog(
                 }
             }
 
-            Image(
-                painter = painterResource(id = photo.imageRes),
-                contentDescription = photo.caption,
-                contentScale = ContentScale.Crop,
+            DeventraZoomableBox(
+                resetKey = currentIndex,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(4f / 3f)
                     .clip(DeventraShapes.Card)
+                    .background(DeventraColors.NavyDark)
                     .border(1.dp, DeventraColors.OutlineVariant, DeventraShapes.Card)
+            ) {
+                Image(
+                    painter = painterResource(id = photo.imageRes),
+                    contentDescription = photo.caption,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            Text(
+                text = "Cubit atau ketuk 2x pada foto untuk memperbesar.",
+                style = DeventraThemeTokens.typography.caption,
+                color = DeventraColors.OnSurfaceVariant
             )
 
             Text(

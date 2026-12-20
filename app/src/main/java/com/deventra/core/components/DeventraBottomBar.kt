@@ -125,12 +125,13 @@ private fun DeventraNavyBottomBar(
     val barNavy = DeventraColors.NavyDeep
     val activeGold = DeventraColors.GoldMuted
     val pillShape = RoundedCornerShape(30.dp)
-    val blurActive = glassState != null && isGlassBlurSupported
+    val haze = glassState?.haze
+    val blurActive = haze != null && isGlassBlurSupported
     val tint = barNavy.copy(alpha = glassTintAlpha(blurActive))
 
-    val glassModifier = if (glassState != null) {
+    val glassModifier = if (haze != null) {
         Modifier.hazeBlur(
-            input = HazeInput.Sources(glassState.haze),
+            input = HazeInput.Sources(haze),
             style = HazeBlurStyle {
                 // Android 11 ke bawah tidak mendukung blur: Haze menggambar fallbackColorEffect.
                 blurEnabled(isGlassBlurSupported)
@@ -397,7 +398,7 @@ enum class OrganizerNavTab(
     val unselectedIcon: ImageVector
 ) {
     RINGKASAN("Ringkasan", Icons.Rounded.Dashboard, Icons.Outlined.Dashboard),
-    ACARA_SAYA("Acara Saya", Icons.AutoMirrored.Rounded.EventNote, Icons.AutoMirrored.Outlined.EventNote),
+    ACARA_SAYA("Acara", Icons.AutoMirrored.Rounded.EventNote, Icons.AutoMirrored.Outlined.EventNote),
     PESERTA("Peserta", Icons.Rounded.Groups, Icons.Outlined.Groups),
     PROFIL("Profil", Icons.Rounded.Person, Icons.Outlined.Person)
 }

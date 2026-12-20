@@ -64,6 +64,7 @@ import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.data.model.EventBenefit
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
@@ -85,7 +86,8 @@ fun JelajahiAcaraScreen(
     onEventClick: (EventItem) -> Unit,
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
     modifier: Modifier = Modifier,
-    onScanClick: (() -> Unit)? = null
+    onScanClick: (() -> Unit)? = null,
+    onBenefitSelected: (EventBenefit?) -> Unit = {}
 ) {
     DeventraStatusBarIconEffect(lightIcons = true)
 
@@ -219,6 +221,29 @@ fun JelajahiAcaraScreen(
                         leadingIcon = Icons.Outlined.LocationOn,
                         modifier = Modifier.weight(1f)
                     )
+                }
+            }
+
+            // Benefit Filter Chips
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = spacing.margin),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.spaceSm)
+                ) {
+                    item(key = "benefit_all") {
+                        DeventraCategoryChip(
+                            label = "Semua Benefit",
+                            selected = uiState.selectedBenefit == null,
+                            onClick = { onBenefitSelected(null) }
+                        )
+                    }
+                    items(EventBenefit.entries, key = { it.name }) { benefit ->
+                        DeventraCategoryChip(
+                            label = benefit.label,
+                            selected = uiState.selectedBenefit == benefit,
+                            onClick = { onBenefitSelected(benefit) }
+                        )
+                    }
                 }
             }
 
@@ -430,6 +455,36 @@ private fun ExploreEventCard(
                         icon = Icons.Outlined.LocationOn,
                         text = event.location
                     )
+                }
+
+                if (event.benefits.isNotEmpty()) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(event.benefits.take(3), key = { it.name }) { benefit ->
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(warmCream.copy(alpha = 0.20f))
+                                    .border(
+                                        width = 0.8.dp,
+                                        color = warmGold.copy(alpha = 0.55f),
+                                        shape = CircleShape
+                                    )
+                                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = benefit.label,
+                                    style = DeventraThemeTokens.typography.caption.copy(
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = warmCream
+                                )
+                            }
+                        }
+                    }
                 }
 
                 HorizontalDivider(

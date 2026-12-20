@@ -60,4 +60,54 @@ class EventRegistrationQrCodecTest {
         assertTrue(unknown is EventQrScanResolution.NotFound)
         assertTrue(invalidChars is EventQrScanResolution.NotFound)
     }
+
+    @Test
+    fun shortCode_isDeterministicSixCharsAndUniqueAcrossDemoEvents() {
+        val events = DemoEventRepository.allEvents
+        val codes = events.map { EventRegistrationQrCodec.shortCodeFor(it.id) }
+
+        assertTrue(codes.all { it.length == EventRegistrationQrCodec.SHORT_CODE_LENGTH })
+        assertTrue(codes.all { code -> code.all { it in 'A'..'Z' || it in '2'..'9' } })
+        assertEquals(codes.size, codes.toSet().size)
+
+        val sample = events.first()
+        val first = EventRegistrationQrCodec.shortCodeFor(sample.id)
+        val second = EventRegistrationQrCodec.shortCodeFor(sample.id)
+        assertEquals(first, second)
+
+        val formatted = EventRegistrationQrCodec.formatShortCode(first)
+        assertEquals(7, formatted.length)
+        assertEquals('-', formatted[3])
+    }
+
+    @Test
+    fun resolveEvent_shortCodeWithOrWithoutDashAndCaseInsensitive_returnsFound() {
+        val events = DemoEventRepository.allEvents
+        val target = events.first()
+        val code = EventRegistrationQrCodec.shortCodeFor(target.id)
+        val withDash = EventRegistrationQrCodec.formatShortCode(code)
+        val lowerWithSpace = "${code.substring(0, 3).lowercase()} ${code.substring(3).lowercase()}"
+
+        listOf(code, withDash, lowerWithSpace).forEach { input ->
+            val result = EventRegistrationQrCodec.resolveEvent(
+                rawPayload = input,
+                lookupEvent = { null },
+                lookupByShortCode = { EventRegistrationQrCodec.findEventByShortCode(it, events) }
+            )
+            assertTrue("Expected Found for input '$input'", result is EventQrScanResolution.Found)
+            assertEquals(target.id, (result as EventQrScanResolution.Found).event.id)
+        }
+    }
+
+    @Test
+    fun shortTicketCode_isDeterministicSixCharsAndFormattedWithDash() {
+        val raw = "DEV-2026-82145"
+        val first = EventRegistrationQrCodec.shortTicketCodeFor(raw)
+        val second = EventRegistrationQrCodec.shortTicketCodeFor("#dev-2026-82145")
+
+        assertEquals(first, second)
+        assertEquals(EventRegistrationQrCodec.SHORT_CODE_LENGTH, first.length)
+        assertEquals(7, EventRegistrationQrCodec.formattedTicketCode(raw).length)
+        assertEquals('-', EventRegistrationQrCodec.formattedTicketCode(raw)[3])
+    }
 }

@@ -171,55 +171,53 @@ fun ManajemenPenggunaScreen(
             }
 
             item {
-                DeventraGoldAccentSectionHeader(
-                    title = "Direktori Pengguna",
-                    badgeText = "${uiState.users.size} Akun",
-                    badgeIcon = Icons.Rounded.Group,
-                    modifier = Modifier.padding(horizontal = spacing.margin)
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = spacing.margin),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    UserRoleFilter.entries.forEach { filter ->
-                        DeventraCategoryChip(
-                            label = filter.label,
-                            selected = uiState.roleFilter == filter,
-                            onClick = { onRoleFilterSelected(filter) }
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Filter Peran",
+                        style = DeventraThemeTokens.typography.labelMd,
+                        color = DeventraColors.OnSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = spacing.margin)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = spacing.margin),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        UserRoleFilter.entries.forEach { filter ->
+                            DeventraCategoryChip(
+                                label = filter.label,
+                                selected = uiState.roleFilter == filter,
+                                onClick = { onRoleFilterSelected(filter) }
+                            )
+                        }
                     }
                 }
             }
 
             item {
-                DeventraGoldAccentSectionHeader(
-                    title = "Direktori Pengguna",
-                    badgeText = "${uiState.users.size} Akun",
-                    badgeIcon = Icons.Rounded.Group,
-                    modifier = Modifier.padding(horizontal = spacing.margin)
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = spacing.margin),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    UserStatusFilter.entries.forEach { filter ->
-                        DeventraCategoryChip(
-                            label = filter.label,
-                            selected = uiState.statusFilter == filter,
-                            onClick = { onStatusFilterSelected(filter) }
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Filter Status",
+                        style = DeventraThemeTokens.typography.labelMd,
+                        color = DeventraColors.OnSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = spacing.margin)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = spacing.margin),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        UserStatusFilter.entries.forEach { filter ->
+                            DeventraCategoryChip(
+                                label = filter.label,
+                                selected = uiState.statusFilter == filter,
+                                onClick = { onStatusFilterSelected(filter) }
+                            )
+                        }
                     }
                 }
             }
@@ -294,11 +292,7 @@ fun ManajemenPenggunaScreen(
                         color = DeventraColors.OnSurfaceVariant
                     )
                     HorizontalDivider(color = DeventraColors.OutlineVariant.copy(alpha = 0.6f))
-                    val roleDisplay = when {
-                        selectedUser.role == UserRole.ADMIN -> "Administrator"
-                        isVerifiedOrganizer -> "Panitia Terverifikasi"
-                        else -> "Peserta"
-                    }
+                    val roleDisplay = if (isVerifiedOrganizer) "Panitia Terverifikasi" else "Peserta"
                     Text(
                         text = "Peran Akun: $roleDisplay • Status Akun: ${selectedUser.accountStatus.label}",
                         style = DeventraThemeTokens.typography.labelMd,
@@ -312,49 +306,41 @@ fun ManajemenPenggunaScreen(
                         )
                     }
 
-                    if (selectedUser.role != UserRole.ADMIN) {
-                        Button(
-                            onClick = { pendingOrganizerToggleUser = selectedUser },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = DeventraShapes.Control,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = DeventraColors.DeepNavy,
-                                contentColor = DeventraColors.OnPrimary
-                            )
-                        ) {
-                            Text(
-                                text = if (isVerifiedOrganizer) {
-                                    "Cabut Izin Panitia"
-                                } else {
-                                    "Aktifkan Izin Panitia Terverifikasi"
-                                },
-                                style = DeventraThemeTokens.typography.labelMd
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { pendingStatusToggleUser = selectedUser },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = DeventraShapes.Control
-                        ) {
-                            Text(
-                                text = if (selectedUser.accountStatus == UserAccountStatus.AKTIF) {
-                                    "Nonaktifkan Akun"
-                                } else {
-                                    "Aktifkan Kembali Akun"
-                                },
-                                style = DeventraThemeTokens.typography.labelMd,
-                                color = if (selectedUser.accountStatus == UserAccountStatus.AKTIF) {
-                                    DeventraColors.Error
-                                } else {
-                                    DeventraColors.Success
-                                }
-                            )
-                        }
-                    } else {
+                    Button(
+                        onClick = { pendingOrganizerToggleUser = selectedUser },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = DeventraShapes.Control,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = DeventraColors.DeepNavy,
+                            contentColor = DeventraColors.OnPrimary
+                        )
+                    ) {
                         Text(
-                            text = "Akun Administrator dilindungi RBAC dan tidak dapat dinonaktifkan atau dipromosikan dari panel klien.",
-                            style = DeventraThemeTokens.typography.caption,
-                            color = DeventraColors.OnSurfaceVariant
+                            text = if (isVerifiedOrganizer) {
+                                "Cabut Izin Panitia"
+                            } else {
+                                "Aktifkan Izin Panitia Terverifikasi"
+                            },
+                            style = DeventraThemeTokens.typography.labelMd
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { pendingStatusToggleUser = selectedUser },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = DeventraShapes.Control
+                    ) {
+                        Text(
+                            text = if (selectedUser.accountStatus == UserAccountStatus.AKTIF) {
+                                "Nonaktifkan Akun"
+                            } else {
+                                "Aktifkan Kembali Akun"
+                            },
+                            style = DeventraThemeTokens.typography.labelMd,
+                            color = if (selectedUser.accountStatus == UserAccountStatus.AKTIF) {
+                                DeventraColors.Error
+                            } else {
+                                DeventraColors.Success
+                            }
                         )
                     }
                 }
@@ -562,44 +548,30 @@ private fun UserDirectoryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            when {
-                user.role == UserRole.ADMIN -> DeventraStatusBadge(
-                    text = "Administrator",
-                    containerColor = DeventraColors.DeepNavy,
-                    contentColor = DeventraColors.OnPrimary
-                )
-                isOrganizer -> DeventraStatusBadge(
+            if (isOrganizer) {
+                DeventraStatusBadge(
                     text = "Panitia Terverifikasi",
                     containerColor = DeventraColors.TertiaryFixed,
                     contentColor = DeventraColors.OnTertiaryFixedVariant
                 )
-                else -> DeventraStatusBadge(
+            } else {
+                DeventraStatusBadge(
                     text = "Peserta",
                     containerColor = DeventraColors.SurfaceContainer,
                     contentColor = DeventraColors.OnSurfaceVariant
                 )
             }
 
-            if (user.role == UserRole.ADMIN) {
-                OutlinedButton(
-                    onClick = onManageClick,
-                    shape = DeventraShapes.Control,
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                ) {
-                    Text("Detail", style = DeventraThemeTokens.typography.labelMd)
-                }
-            } else {
-                Button(
-                    onClick = onManageClick,
-                    shape = DeventraShapes.Control,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = DeventraColors.DeepNavy,
-                        contentColor = DeventraColors.OnPrimary
-                    ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                ) {
-                    Text("Kelola Akses", style = DeventraThemeTokens.typography.labelMd)
-                }
+            Button(
+                onClick = onManageClick,
+                shape = DeventraShapes.Control,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = DeventraColors.DeepNavy,
+                    contentColor = DeventraColors.OnPrimary
+                ),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Text("Kelola Akses", style = DeventraThemeTokens.typography.labelMd)
             }
         }
     }

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
@@ -56,7 +57,10 @@ import com.deventra.core.components.withoutBottom
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.data.model.OfficialOrganization
+import com.deventra.data.model.OrganizationAdminTenure
 import com.deventra.data.model.UserAccount
+import com.deventra.feature.organization.OrganizationAdminHistoryCard
 
 @Composable
 fun ProfilPanitiaScreen(
@@ -70,7 +74,11 @@ fun ProfilPanitiaScreen(
     onConfirmLogout: () -> Unit,
     onBottomTabSelected: (OrganizerNavTab) -> Unit,
     modifier: Modifier = Modifier,
-    onScanClick: (() -> Unit)? = null
+    onScanClick: (() -> Unit)? = null,
+    organizations: List<OfficialOrganization> = emptyList(),
+    tenuresByOrg: Map<String, List<OrganizationAdminTenure>> = emptyMap(),
+    onManageMandateClick: (String?) -> Unit = {},
+    onOpenOrganizationProfileClick: (String) -> Unit = {}
 ) {
     val spacing = DeventraThemeTokens.spacing
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -173,6 +181,26 @@ fun ProfilPanitiaScreen(
                 }
             }
 
+            if (organizations.isNotEmpty()) {
+                item {
+                    DeventraGoldAccentSectionHeader(
+                        title = "Instansi Resmi & Riwayat Admin",
+                        badgeText = "${organizations.size} Instansi",
+                        badgeIcon = Icons.Rounded.AccountBalance
+                    )
+                }
+
+                organizations.forEach { org ->
+                    item(key = "org_history_${org.id}") {
+                        OrganizationAdminHistoryCard(
+                            organization = org,
+                            tenures = tenuresByOrg[org.id].orEmpty(),
+                            onViewOrganizationClick = { onOpenOrganizationProfileClick(org.id) }
+                        )
+                    }
+                }
+            }
+
             item {
                 SettingsGroupCard(title = "Pengaturan Akun Panitia") {
                     SettingsMenuRow(
@@ -180,6 +208,12 @@ fun ProfilPanitiaScreen(
                         title = "Status Organisasi",
                         subtitle = "Terverifikasi • ${organizer.organizationName ?: "UII"}",
                         onClick = null
+                    )
+                    SettingsMenuRow(
+                        icon = Icons.Rounded.AccountBalance,
+                        title = "Ajukan Tambah / Pergantian Admin",
+                        subtitle = "Gunakan Surat Kuasa resmi instansi",
+                        onClick = { onManageMandateClick(organizations.firstOrNull()?.id) }
                     )
                     SettingsMenuRow(
                         icon = Icons.Rounded.Edit,

@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.deventra.core.components.DeventraCrestLogo
 import com.deventra.core.components.DeventraGoldHighlightBadge
 import com.deventra.core.components.DeventraNavyTopBar
@@ -55,6 +56,7 @@ import com.deventra.core.components.SemanticTone
 import com.deventra.core.designsystem.DeventraColors
 import com.deventra.core.designsystem.DeventraShapes
 import com.deventra.core.designsystem.DeventraThemeTokens
+import com.deventra.core.qr.EventRegistrationQrCodec
 import com.deventra.core.share.DeventraShareHelper
 import com.deventra.data.model.DigitalTicket
 import com.deventra.data.model.TicketStatus
@@ -94,8 +96,10 @@ fun DetailTiketDigitalScreen(
                 onBackClick = onBackClick,
                 onShareClick = {
                     val active = ticket ?: return@DeventraNavyTopBar
+                    val shortCode = EventRegistrationQrCodec.formattedTicketCode(active.ticketCode)
                     val shareBody = buildString {
-                        appendLine("Tiket Deventra #${active.ticketCode}")
+                        appendLine("Tiket Deventra • Code: $shortCode")
+                        appendLine("Referensi: #${active.ticketCode}")
                         appendLine("Acara: ${active.eventTitle}")
                         appendLine("Jadwal: ${active.eventDateTime}")
                         appendLine("Lokasi: ${active.eventLocation}")
@@ -197,10 +201,19 @@ fun DetailTiketDigitalScreen(
                             size = 208.dp
                         )
 
+                        val shortCode = EventRegistrationQrCodec.formattedTicketCode(ticket.ticketCode)
                         Text(
-                            text = "#${ticket.ticketCode}",
-                            style = DeventraThemeTokens.typography.h2.copy(fontWeight = FontWeight.Bold),
+                            text = shortCode,
+                            style = DeventraThemeTokens.typography.h1.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 2.4.sp
+                            ),
                             color = DeventraColors.NavyDeep
+                        )
+                        Text(
+                            text = "Code Presensi • Ref #${ticket.ticketCode}",
+                            style = DeventraThemeTokens.typography.caption,
+                            color = DeventraColors.OnSurfaceVariant
                         )
 
                         DeventraSemanticBadge(

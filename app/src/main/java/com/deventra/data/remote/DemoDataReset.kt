@@ -1,6 +1,7 @@
 package com.deventra.data.remote
 
 import com.deventra.data.repository.LocalAdminRepository
+import com.deventra.data.repository.LocalOrganizationRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
@@ -70,6 +71,7 @@ object DemoDataReset {
         ParticipantEventRepository.resetToSeed()
         LocalOrganizerEventRepository.resetToSeed()
         LocalAdminRepository.resetToSeed()
+        LocalOrganizationRepository.resetToSeed()
         LocalSessionRepository.allUsers.value.firstOrNull { it.id == activeUserId }
             ?.let(LocalSessionRepository::activateRemoteAccount)
     }

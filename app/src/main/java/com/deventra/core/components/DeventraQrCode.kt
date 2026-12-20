@@ -36,7 +36,7 @@ import kotlin.math.ceil
  */
 object DeventraQrMatrixGenerator {
 
-    private const val QUIET_ZONE_MODULES = 2
+    private const val QUIET_ZONE_MODULES = 4
     private const val ARGB_BLACK = 0xFF000000.toInt()
     private const val ARGB_WHITE = 0xFFFFFFFF.toInt()
 

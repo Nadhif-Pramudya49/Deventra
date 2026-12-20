@@ -3,6 +3,7 @@ package com.deventra.feature.admin.profile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,13 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.AlertDialog
@@ -45,12 +44,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.deventra.R
 import com.deventra.core.components.AdminNavTab
 import com.deventra.core.components.DeventraAdminBottomBar
 import com.deventra.core.components.DeventraAdminBrandTopBar
 import com.deventra.core.components.DeventraDangerButton
-import com.deventra.core.components.DeventraEventImage
 import com.deventra.core.components.DeventraGoldAccentSectionHeader
 import com.deventra.core.components.DeventraStatusBarIconEffect
 import com.deventra.core.components.SettingsGroupCard
@@ -71,13 +68,11 @@ fun ProfilAdminScreen(
     onOpenDataAcaraClick: () -> Unit,
     onOpenKategoriAcaraClick: () -> Unit,
     onOpenLaporanAnalitikClick: () -> Unit,
-    onEditProfileClick: () -> Unit,
-    onNotificationSettingsClick: () -> Unit,
-    onHelpSupportClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onConfirmLogout: () -> Unit,
     onBottomTabSelected: (AdminNavTab) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenDirektoriInstansiClick: () -> Unit = {},
     isResettingDemoData: Boolean = false,
     resetResultMessage: String? = null,
     onConfirmResetDemoData: () -> Unit = {},
@@ -150,19 +145,21 @@ fun ProfilAdminScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        DeventraEventImage(
-                            posterUrl = admin.avatarUrl,
-                            localImageRes = if (admin.localAvatarRes != 0) {
-                                admin.localAvatarRes
-                            } else {
-                                R.drawable.avatar_ahmad_fauzan
-                            },
-                            contentDescription = admin.name,
+                        Box(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
-                                .border(2.dp, DeventraColors.GoldMuted, CircleShape)
-                        )
+                                .background(DeventraColors.GoldCream)
+                                .border(2.dp, DeventraColors.GoldMuted, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AdminPanelSettings,
+                                contentDescription = admin.name,
+                                tint = DeventraColors.NavyDeep,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = admin.name,
@@ -195,6 +192,12 @@ fun ProfilAdminScreen(
             item {
                 SettingsGroupCard(title = "Modul Pengelolaan Platform") {
                     SettingsMenuRow(
+                        icon = Icons.Rounded.AccountBalance,
+                        title = "Direktori Instansi & Surat Kuasa",
+                        subtitle = "Kelola akun official & riwayat pengurus instansi",
+                        onClick = onOpenDirektoriInstansiClick
+                    )
+                    SettingsMenuRow(
                         icon = Icons.Rounded.TableChart,
                         title = "Manajemen Data Acara",
                         subtitle = "Pantau seluruh acara & status publikasi",
@@ -217,27 +220,6 @@ fun ProfilAdminScreen(
                         title = "Reset Data Demo",
                         subtitle = "Kembalikan semua data ke kondisi awal demo",
                         onClick = { if (!isResettingDemoData) showResetDialog = true },
-                        showDivider = false
-                    )
-                }
-            }
-
-            item {
-                SettingsGroupCard(title = "Akun & Preferensi") {
-                    SettingsMenuRow(
-                        icon = Icons.Rounded.Edit,
-                        title = "Edit Profil",
-                        onClick = onEditProfileClick
-                    )
-                    SettingsMenuRow(
-                        icon = Icons.Rounded.NotificationsActive,
-                        title = "Pengaturan Notifikasi",
-                        onClick = onNotificationSettingsClick
-                    )
-                    SettingsMenuRow(
-                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
-                        title = "Bantuan & Dukungan",
-                        onClick = onHelpSupportClick,
                         showDivider = false
                     )
                 }

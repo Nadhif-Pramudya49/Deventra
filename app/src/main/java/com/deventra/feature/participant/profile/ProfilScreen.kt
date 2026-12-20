@@ -267,30 +267,31 @@ fun ProfilScreen(
                     SettingsMenuRow(
                         icon = Icons.Rounded.VerifiedUser,
                         title = "Mode Panitia",
-                        subtitle = if (uiState.canSwitchToOrganizerMode) {
-                            "Beralih ke panel pengelolaan acara"
-                        } else {
-                            "Memerlukan verifikasi organisasi UII"
+                        subtitle = when {
+                            uiState.canSwitchToOrganizerMode -> "Beralih ke panel pengelolaan acara"
+                            uiState.hasPendingOrganizerVerification -> "Menunggu verifikasi Surat Kuasa oleh Admin"
+                            user.organizerStatus == OrganizerVerificationStatus.DITOLAK -> "Ajukan ulang Akun Official & Surat Kuasa"
+                            else -> "Ajukan Akun Official & Surat Kuasa instansi"
                         },
                         trailingBadge = {
-                            val (badgeText, badgeBg, badgeFg) = when (user.organizerStatus) {
-                                OrganizerVerificationStatus.TERVERIFIKASI -> Triple(
+                            val (badgeText, badgeBg, badgeFg) = when {
+                                uiState.canSwitchToOrganizerMode -> Triple(
                                     "Aktif",
                                     DeventraColors.TertiaryFixed,
                                     DeventraColors.OnTertiaryFixedVariant
                                 )
-                                OrganizerVerificationStatus.MENUNGGU -> Triple(
+                                uiState.hasPendingOrganizerVerification -> Triple(
                                     "Menunggu",
                                     DeventraColors.WarningContainer,
                                     DeventraColors.Warning
                                 )
-                                OrganizerVerificationStatus.DITOLAK -> Triple(
+                                user.organizerStatus == OrganizerVerificationStatus.DITOLAK -> Triple(
                                     "Ditolak",
                                     DeventraColors.ErrorContainer,
                                     DeventraColors.OnErrorContainer
                                 )
-                                OrganizerVerificationStatus.BELUM_MENGAJUKAN -> Triple(
-                                    "Verifikasi",
+                                else -> Triple(
+                                    "Ajukan",
                                     DeventraColors.PrimaryFixed,
                                     DeventraColors.Primary
                                 )

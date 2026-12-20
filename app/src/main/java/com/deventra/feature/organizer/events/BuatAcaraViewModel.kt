@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.deventra.R
 import com.deventra.core.auth.NoSessionAccount
 import com.deventra.core.time.EventDeadlineValidator
+import com.deventra.data.model.EventBenefit
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.OrganizerEventFormInput
 import com.deventra.data.repository.AdminRepository
@@ -55,6 +56,7 @@ data class BuatAcaraUiState(
     val registrationDeadline: String = EventDeadlineValidator.formatDateDisplay(defaultDeadlineMillis),
     val deadlineDateMillis: Long? = defaultDeadlineMillis,
     val additionalNotes: String = "",
+    val selectedBenefits: Set<EventBenefit> = setOf(EventBenefit.SKP_SERTIFIKAT),
     @param:DrawableRes val selectedPosterRes: Int = R.drawable.uii_auditorium_kahar_muzakkir,
     /** Poster acara yang sedang diedit, agar tetap bisa dipilih walau bukan poster bawaan. */
     @param:DrawableRes val currentPosterRes: Int? = null,
@@ -175,6 +177,7 @@ class BuatAcaraViewModel(
             registrationDeadline = deadlinePart,
             deadlineDateMillis = event.registrationDeadlineEpochMillis,
             additionalNotes = event.additionalNotes,
+            selectedBenefits = event.benefits.toSet(),
             selectedPosterRes = event.localImageRes,
             currentPosterRes = event.localImageRes
         )
@@ -194,6 +197,14 @@ class BuatAcaraViewModel(
         it.copy(registrationDeadline = v, deadlineError = null)
     }
     fun onNotesChange(v: String) = _uiState.update { it.copy(additionalNotes = v) }
+    fun onToggleBenefit(benefit: EventBenefit) = _uiState.update { state ->
+        val next = if (benefit in state.selectedBenefits) {
+            state.selectedBenefits - benefit
+        } else {
+            state.selectedBenefits + benefit
+        }
+        state.copy(selectedBenefits = next)
+    }
     fun onPosterSelected(@DrawableRes resId: Int) = _uiState.update { it.copy(selectedPosterRes = resId) }
 
     fun onEventDatePicked(utcPickerMillis: Long) {
@@ -296,7 +307,8 @@ class BuatAcaraViewModel(
             additionalNotes = current.additionalNotes,
             localImageRes = current.selectedPosterRes,
             publishDirectly = publishDirectly,
-            registrationDeadlineEpochMillis = current.deadlineDateMillis
+            registrationDeadlineEpochMillis = current.deadlineDateMillis,
+            benefits = current.selectedBenefits.toList()
         )
 
         val result = if (current.isEditMode) {
