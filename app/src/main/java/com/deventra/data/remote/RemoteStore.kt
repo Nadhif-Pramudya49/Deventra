@@ -49,6 +49,9 @@ interface RemoteAuth {
 
     /** Email sesi yang tersimpan di perangkat, atau null bila tidak ada sesi. */
     suspend fun restoredSessionEmail(): String?
+
+    /** True bila sesi Auth (JWT) masih aktif di klien untuk mengirim permintaan terautentikasi. */
+    fun hasActiveSession(): Boolean = true
 }
 
 /** Kolom yang berubah pada satu baris yang sudah ada di server. */

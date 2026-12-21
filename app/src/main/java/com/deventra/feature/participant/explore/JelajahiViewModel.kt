@@ -35,7 +35,8 @@ data class JelajahiUiState(
     val events: List<EventItem> = DemoEventRepository.allActiveEvents,
     val totalActiveCount: Int = DemoEventRepository.allActiveEvents.size,
     val registeredEventIds: Set<String> = emptySet(),
-    val unreadNotificationCount: Int = 0
+    val unreadNotificationCount: Int = 0,
+    val shouldFocusSearch: Boolean = false
 )
 
 class JelajahiViewModel : ViewModel() {
@@ -113,6 +114,14 @@ class JelajahiViewModel : ViewModel() {
         }
     }
 
+    fun requestSearchFocus() {
+        _uiState.update { it.copy(shouldFocusSearch = true) }
+    }
+
+    fun consumeSearchFocus() {
+        _uiState.update { it.copy(shouldFocusSearch = false) }
+    }
+
     fun resetFilters() {
         _uiState.update { state ->
             applyFilter(
@@ -121,7 +130,8 @@ class JelajahiViewModel : ViewModel() {
                     selectedCategory = EventCategory.SEMUA,
                     selectedDateFilter = EventDateFilter.SEMUA,
                     selectedLocation = "Semua Lokasi",
-                    selectedBenefit = null
+                    selectedBenefit = null,
+                    shouldFocusSearch = false
                 ),
                 latestEvents
             )

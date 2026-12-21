@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,13 +37,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,6 +73,7 @@ import com.deventra.data.model.EventBenefit
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
+import kotlinx.coroutines.delay
 
 /**
  * Layar Jelajahi Acara sesuai referensi Gambar 3: Top Bar Deep Navy, tajuk beraksen emas,
@@ -87,14 +93,30 @@ fun JelajahiAcaraScreen(
     onBottomTabSelected: (ParticipantNavTab) -> Unit,
     modifier: Modifier = Modifier,
     onScanClick: (() -> Unit)? = null,
-    onBenefitSelected: (EventBenefit?) -> Unit = {}
+    onBenefitSelected: (EventBenefit?) -> Unit = {},
+    onSearchFocusConsumed: () -> Unit = {}
 ) {
     DeventraStatusBarIconEffect(lightIcons = true)
 
     val spacing = DeventraThemeTokens.spacing
     val deepNavy = Color(0xFF0B2752)
+    val listState = rememberLazyListState()
+    val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     val glass = rememberDeventraGlassState()
+
+    LaunchedEffect(uiState.shouldFocusSearch) {
+        if (uiState.shouldFocusSearch) {
+            listState.scrollToItem(0)
+            delay(150)
+            runCatching {
+                searchFocusRequester.requestFocus()
+                keyboardController?.show()
+            }
+            onSearchFocusConsumed()
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -115,6 +137,7 @@ fun JelajahiAcaraScreen(
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding.withoutBottom())
@@ -176,6 +199,7 @@ fun JelajahiAcaraScreen(
                     query = uiState.searchQuery,
                     onQueryChange = onSearchQueryChange,
                     placeholder = "Cari acara, organisasi, atau topik...",
+                    focusRequester = searchFocusRequester,
                     modifier = Modifier.padding(horizontal = spacing.margin)
                 )
             }

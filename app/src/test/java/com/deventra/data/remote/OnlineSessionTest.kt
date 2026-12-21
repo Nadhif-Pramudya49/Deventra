@@ -264,4 +264,19 @@ class OnlineSessionTest {
         assertEquals("usr-panitia-01", newSession().restoreIfRemembered()?.id)
         assertTrue(remote.rows("events").isNotEmpty())
     }
+
+    @Test
+    fun `refresh dilewati bila sesi auth Supabase tidak aktif sehingga data lokal tidak terhapus`() = runTest {
+        val session = newSession()
+        assertTrue(session.login(peserta, "deventra123", remember = false) is AuthResult.Success)
+        val beforeEvents = ParticipantEventRepository.events.value
+        assertTrue(beforeEvents.isNotEmpty())
+
+        // Simulasikan sesi JWT hilang di klien Auth sementara server mengembalikan kosong untuk anon.
+        auth.sessionEmail = null
+        remote.tables.values.forEach { it.clear() }
+
+        assertFalse(session.refresh())
+        assertEquals(beforeEvents.map { it.id }, ParticipantEventRepository.events.value.map { it.id })
+    }
 }

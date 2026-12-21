@@ -48,4 +48,6 @@ class FakeRemoteAuth(
     }
 
     override suspend fun restoredSessionEmail(): String? = persistedSession.also { sessionEmail = it }
+
+    override fun hasActiveSession(): Boolean = sessionEmail != null
 }

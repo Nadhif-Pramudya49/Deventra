@@ -56,6 +56,8 @@ class SupabaseRemoteAuth(private val client: SupabaseClient) : RemoteAuth {
         return client.auth.currentSessionOrNull()?.user?.email
     }
 
+    override fun hasActiveSession(): Boolean = client.auth.currentSessionOrNull() != null
+
     private inline fun rejectedAsFailure(block: () -> RemoteAuthResult): RemoteAuthResult = try {
         block()
     } catch (rejected: RestException) {

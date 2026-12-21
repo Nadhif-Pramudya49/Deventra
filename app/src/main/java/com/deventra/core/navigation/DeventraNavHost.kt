@@ -474,6 +474,7 @@ fun DeventraNavHost(
                             uiState = berandaState,
                             onSearchClick = {
                                 jelajahiViewModel.resetFilters()
+                                jelajahiViewModel.requestSearchFocus()
                                 navigateBottomTab(ParticipantNavTab.JELAJAHI)
                             },
                             onCategorySelected = berandaViewModel::onCategorySelected,
@@ -536,7 +537,8 @@ fun DeventraNavHost(
                             },
                             onBottomTabSelected = ::navigateBottomTab,
                             onScanClick = ::openParticipantQuickScan,
-                            onBenefitSelected = jelajahiViewModel::onBenefitSelected
+                            onBenefitSelected = jelajahiViewModel::onBenefitSelected,
+                            onSearchFocusConsumed = jelajahiViewModel::consumeSearchFocus
                         )
             
                     }

@@ -128,6 +128,9 @@ class SyncEngine(
             // Tanpa jeda (suspend) sejak pemeriksaan ini sampai data diganti: tidak ada perubahan
             // lokal yang bisa menyelip dan tertimpa.
             if (hasUnsentChanges()) return false
+            // Jangan menimpa data lokal yang sudah terisi dengan hasil kosong (mis. RLS tanpa JWT
+            // atau server sedang dalam proses reset data demo dari perangkat lain).
+            if (isSuspiciousEmptyFetch(fetched)) return false
             applyFetched(fetched)
             return true
         } finally {
@@ -140,6 +143,23 @@ class SyncEngine(
             val snapshot = snapshots[table.name]
             snapshot != null && snapshot != table.currentRows()
         }
+
+    /**
+     * Mendeteksi hasil `refresh()` yang mencurigakan kosong (mis. sesi JWT sempat hilang sehingga
+     * PostgREST RLS mengembalikan `200 OK` dengan `[]`, atau Admin di perangkat lain sedang
+     * menjalankan Reset Data Demo sementara tabel `events` belum selesai diunggah ulang).
+     */
+    private fun isSuspiciousEmptyFetch(fetched: List<Pair<SyncTable<*>, List<JsonObject>>>): Boolean {
+        val eventsPair = fetched.firstOrNull { (table, _) -> table.name == SEED_MARKER_TABLE }
+        if (eventsPair != null && eventsPair.second.isEmpty() && eventsPair.first.currentRows().isNotEmpty()) {
+            return true
+        }
+        val profilesPair = fetched.firstOrNull { (table, _) -> table.name == PROFILES_TABLE }
+        if (profilesPair != null && profilesPair.second.isEmpty() && profilesPair.first.currentRows().isNotEmpty()) {
+            return true
+        }
+        return false
+    }
 
     private suspend fun fetchAllTables(): List<Pair<SyncTable<*>, List<JsonObject>>> = coroutineScope {
         tables.map { table -> async { table to remote.fetchAll(table.name) } }.awaitAll()
@@ -262,5 +282,6 @@ class SyncEngine(
     private companion object {
         const val UPLOAD_CHUNK = 500
         const val SEED_MARKER_TABLE = "events"
+        const val PROFILES_TABLE = "profiles"
     }
 }

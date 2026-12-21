@@ -347,4 +347,19 @@ class SyncEngineTest {
 
         assertTrue("${testScheduler.currentTime - started} ms", testScheduler.currentTime - started < 2_000)
     }
+
+    @Test
+    fun `refresh yang mengembalikan events atau profiles kosong tidak menghapus data lokal`() = runTest {
+        val engine = newEngine()
+        engine.seedIfEmpty()
+        settle()
+        val beforeEvents = ParticipantEventRepository.events.value
+        assertTrue(beforeEvents.isNotEmpty())
+
+        // Simulasikan RLS mengembalikan array kosong (atau server sedang mid-reset).
+        remote.tables.values.forEach { it.clear() }
+
+        assertFalse(engine.refresh())
+        assertEquals(beforeEvents.map { it.id }, ParticipantEventRepository.events.value.map { it.id })
+    }
 }

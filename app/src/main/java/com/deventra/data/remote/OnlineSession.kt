@@ -93,8 +93,10 @@ class OnlineSession(
      */
     suspend fun refresh(): Boolean {
         if (LocalSessionRepository.currentUser.value == null) return false
+        if (!auth.hasActiveSession()) return false
         if (!lock.tryLock()) return false
         try {
+            if (LocalSessionRepository.currentUser.value == null || !auth.hasActiveSession()) return false
             val refreshed = engine.refresh()
             val user = LocalSessionRepository.currentUser.value
             if (refreshed && user != null && user.accountStatus == UserAccountStatus.NONAKTIF) {
