@@ -93,6 +93,7 @@ fun LoginScreen(
                     onValueChange = onEmailChange,
                     label = "Email UII",
                     placeholder = "nim@students.uii.ac.id",
+                    helperText = "Ketik NIM otomatis @students.uii.ac.id • Contoh: 21523001@students.uii.ac.id",
                     leadingIcon = AuthOutlineIcons.Mail,
                     leadingIconTint = AuthHeroTokens.IconColor,
                     leadingIconSize = 22.dp,
@@ -121,7 +122,7 @@ fun LoginScreen(
                     unfocusedBorderColor = AuthHeroTokens.InputBorderColor,
                     isPassword = true,
                     errorMessage = uiState.passwordError,
-                    helperText = "Minimal 6 karakter",
+                    helperText = "Minimal 8 karakter",
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                     onImeAction = onLoginClick

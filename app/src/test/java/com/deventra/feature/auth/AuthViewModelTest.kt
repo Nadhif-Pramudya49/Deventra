@@ -190,4 +190,32 @@ class AuthViewModelTest {
         assertNull(viewModel.forgotPasswordState.value.emailError)
         assertEquals("21523001@students.uii.ac.id", viewModel.forgotPasswordState.value.submittedEmail)
     }
+
+    @Test
+    fun login_requiresMinimum8CharPassword_matchingRegister() {
+        val viewModel = AuthViewModel()
+        viewModel.onLoginEmailChange("21523001@students.uii.ac.id")
+        viewModel.onLoginPasswordChange("1234567")
+
+        var authenticated = false
+        viewModel.submitLogin { _, _ -> authenticated = true }
+
+        assertEquals(false, authenticated)
+        assertEquals("Kata sandi minimal 8 karakter.", viewModel.loginState.value.passwordError)
+    }
+
+    @Test
+    fun login_typing8DigitNimAutoAppendsUiiStudentDomain() {
+        val viewModel = AuthViewModel()
+        viewModel.onLoginEmailChange("2152300")
+        assertEquals("2152300", viewModel.loginState.value.email)
+
+        viewModel.onLoginEmailChange("21523001")
+        assertEquals("21523001@students.uii.ac.id", viewModel.loginState.value.email)
+        assertEquals(true, viewModel.loginState.value.isEmailValid)
+
+        // Backspacing must not re-append the suffix immediately.
+        viewModel.onLoginEmailChange("21523001")
+        assertEquals("21523001", viewModel.loginState.value.email)
+    }
 }

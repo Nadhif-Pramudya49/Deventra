@@ -78,7 +78,7 @@ private val loginHelpTopics = listOf(
     LoginHelpTopic(
         id = "password",
         question = "Kata sandi tidak diterima",
-        answer = "Saat masuk, kata sandi minimal 6 karakter; akun baru memerlukan minimal 8 karakter. Periksa huruf " +
+        answer = "Kata sandi minimal 8 karakter untuk masuk maupun mendaftar akun baru. Periksa huruf " +
             "besar-kecil dan ketuk ikon mata untuk melihat sandi. Jika lupa, gunakan Lupa Kata Sandi."
     ),
     LoginHelpTopic(

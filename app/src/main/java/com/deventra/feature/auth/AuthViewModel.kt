@@ -70,7 +70,20 @@ class AuthViewModel : ViewModel() {
     val forgotPasswordState: StateFlow<ForgotPasswordUiState> = _forgotPasswordState.asStateFlow()
 
     fun onLoginEmailChange(value: String) {
-        _loginState.update { it.copy(email = value, emailError = null, generalError = null) }
+        _loginState.update { current ->
+            val trimmed = value.trim()
+            val isTypingForward = value.length > current.email.length
+            val normalized = if (
+                isTypingForward &&
+                trimmed.length == 8 &&
+                trimmed.all { it.isDigit() }
+            ) {
+                studentEmailFor(trimmed)
+            } else {
+                value
+            }
+            current.copy(email = normalized, emailError = null, generalError = null)
+        }
     }
 
     fun onLoginPasswordChange(value: String) {
@@ -83,9 +96,10 @@ class AuthViewModel : ViewModel() {
 
     /** Periksa email ketika pengguna selesai mengisi kolom, tanpa mengganggu saat masih mengetik. */
     fun onLoginEmailFocusLost() {
-        val email = _loginState.value.email.trim()
-        if (email.isEmpty()) return
-        _loginState.update { it.copy(emailError = uiiEmailError(email)) }
+        val raw = _loginState.value.email.trim()
+        if (raw.isEmpty()) return
+        val email = normalizeLoginNimInput(raw)
+        _loginState.update { it.copy(email = email, emailError = uiiEmailError(email)) }
     }
 
     /** Tombol akun demo: isi email & sandi akun itu lalu langsung masuk. */
@@ -105,13 +119,17 @@ class AuthViewModel : ViewModel() {
 
     fun submitLogin(onAuthenticated: (UserAccount, UserRole) -> Unit) {
         val current = _loginState.value
-        val email = current.email.trim()
+        val email = normalizeLoginNimInput(current.email.trim())
         val password = current.password
+
+        if (email != current.email) {
+            _loginState.update { it.copy(email = email) }
+        }
 
         val emailError = validateUiiEmail(email)
         val passwordError = when {
             password.isBlank() -> "Kata sandi wajib diisi."
-            password.length < 6 -> "Kata sandi minimal 6 karakter."
+            password.length < 8 -> "Kata sandi minimal 8 karakter."
             else -> null
         }
 
@@ -340,6 +358,10 @@ class AuthViewModel : ViewModel() {
 
 /** Email mahasiswa UII untuk [nim]; kosong bila NIM belum diisi. */
 internal fun studentEmailFor(nim: String): String = if (nim.isBlank()) "" else "$nim@students.uii.ac.id"
+
+/** Jika pengguna mengetik NIM (8–12 digit angka) di kolom Login, otomatis lengkapi @students.uii.ac.id. */
+internal fun normalizeLoginNimInput(raw: String): String =
+    if (raw.length in 8..12 && raw.all { it.isDigit() }) studentEmailFor(raw) else raw
 
 /** Akun baru adalah akun mahasiswa: emailnya harus tepat NIM@students.uii.ac.id. */
 internal fun registerEmailError(email: String, nim: String): String? {

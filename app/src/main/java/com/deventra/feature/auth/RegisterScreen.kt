@@ -140,7 +140,7 @@ fun RegisterScreen(
                     value = uiState.phoneNumber,
                     onValueChange = onPhoneChange,
                     label = "Nomor HP",
-                    placeholder = "Contoh: 0812-3456-7890",
+                    placeholder = "Contoh: 085488568741",
                     leadingIcon = AuthOutlineIcons.Phone,
                     leadingIconTint = AuthHeroTokens.IconColor,
                     leadingIconSize = 22.dp,
@@ -238,7 +238,8 @@ fun RegisterScreen(
                 AuthPillPrimaryButton(
                     text = "Daftar Sekarang",
                     onClick = onRegisterClick,
-                    isLoading = uiState.isLoading
+                    isLoading = uiState.isLoading,
+                    trailingIcon = null
                 )
             }
 
