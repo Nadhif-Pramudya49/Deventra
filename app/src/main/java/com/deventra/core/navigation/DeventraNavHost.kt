@@ -38,6 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.deventra.core.notification.DeventraNotifications
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -139,6 +142,9 @@ import com.deventra.feature.participant.scan.PemindaiRegistrasiScreen
 import com.deventra.feature.participant.tickets.DetailTiketDigitalScreen
 import com.deventra.feature.participant.tickets.TiketSayaScreen
 import com.deventra.feature.participant.tickets.TiketViewModel
+import com.deventra.feature.participant.tickets.OfflineTicketsShortcut
+import com.deventra.feature.participant.tickets.TiketOfflineScreen
+import com.deventra.feature.participant.tickets.TiketOfflineViewModel
 import com.deventra.feature.shared.BantuanDukunganScreen
 import com.deventra.feature.shared.NotifikasiViewModel
 import com.deventra.feature.shared.PengaturanNotifikasiScreen
@@ -193,6 +199,15 @@ fun DeventraNavHost(
                 launchSingleTop = true
             }
         }
+    }
+
+    // Notifikasi pengingat acara diketuk: setelah akun masuk dan layar utama tampil, buka Detail Tiket.
+    val pendingTicketId by DeventraNotifications.pendingTicketId.collectAsState()
+    LaunchedEffect(pendingTicketId, sessionUser, currentRoute) {
+        val ticketId = pendingTicketId ?: return@LaunchedEffect
+        if (sessionUser == null || currentRoute == null || !shouldOpenPendingTicket(currentRoute)) return@LaunchedEffect
+        DeventraNotifications.consumePendingTicket()
+        navController.navigate(DeventraRoute.DetailTiket.createRoute(ticketId)) { launchSingleTop = true }
     }
 
     fun navigateToLanding(role: UserRole) {
@@ -393,16 +408,34 @@ fun DeventraNavHost(
                             navController.navigate(DeventraRoute.PanduanLogin.route)
                         },
                         backendNotice = {
-                            DeventraBackendBanner(
-                                compactLightStyle = true,
-                                onWentOnline = {
-                                    // Data lokal tidak dikirim ke server; data server dimuat saat login.
-                                    LocalSessionRepository.logout()
-                                }
-                            )
+                            Column {
+                                DeventraBackendBanner(
+                                    compactLightStyle = true,
+                                    onWentOnline = {
+                                        // Data lokal tidak dikirim ke server; data server dimuat saat login.
+                                        LocalSessionRepository.logout()
+                                    }
+                                )
+                                // M20/M21: tiket dari database Room tetap bisa dibuka saat offline.
+                                OfflineTicketsShortcut(
+                                    onClick = { navController.navigate(DeventraRoute.TiketOffline.route) }
+                                )
+                            }
                         }
                     )
             
+                }
+            }
+
+            // Tiket Tersimpan (offline) — dibaca dari database lokal Room
+            composable(DeventraRoute.TiketOffline.route) {
+                DeventraPage {
+                    val tiketOfflineViewModel: TiketOfflineViewModel = viewModel()
+                    val offlineState by tiketOfflineViewModel.uiState.collectAsState()
+                    TiketOfflineScreen(
+                        uiState = offlineState,
+                        onBackClick = { navController.popBackStack() }
+                    )
                 }
             }
 
@@ -623,6 +656,21 @@ fun DeventraNavHost(
                         }
                     }
                     val detailState by detailAcaraViewModel.uiState.collectAsState()
+                    // M22/M23: minta izin notifikasi (Android 13+) tepat setelah tiket terbit, saat
+                    // pengguna paham gunanya: pengingat 1 jam sebelum acara. Bila ditolak, aplikasi tetap
+                    // berjalan; pengingat hanya tidak tampil di status bar.
+                    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                        ActivityResultContracts.RequestPermission()
+                    ) { }
+                    val confirmedTicketId = detailState.confirmedTicket?.id
+                    LaunchedEffect(confirmedTicketId) {
+                        if (confirmedTicketId != null &&
+                            LocalSessionRepository.notificationPrefs.value.scheduleReminders &&
+                            DeventraNotifications.needsPermission(hostContext)
+                        ) {
+                            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
                     KonfirmasiPendaftaranScreen(
                         uiState = detailState,
                         onConfirmRegistration = detailAcaraViewModel::submitRegistration,

@@ -1,5 +1,6 @@
 package com.deventra
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -7,6 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.deventra.core.notification.DeventraNotifications
+import com.deventra.core.notification.EventReminderScheduler
+import com.deventra.data.local.OfflineTicketRepository
 import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.remote.supabase.SupabaseSetup
 
@@ -14,6 +18,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SupabaseSetup.install(applicationContext)
+        // M20: salin tiket akun yang login ke database Room agar bisa dibuka offline.
+        OfflineTicketRepository.start(applicationContext)
+        // M23: channel notifikasi + penjadwal pengingat acara lewat WorkManager.
+        DeventraNotifications.createChannels(applicationContext)
+        EventReminderScheduler.start(applicationContext)
+        if (savedInstanceState == null) DeventraNotifications.handleIntent(intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
                 scrim = Color.TRANSPARENT,
@@ -33,6 +43,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             DeventraApp()
         }
+    }
+
+    /** Aplikasi sudah terbuka lalu notifikasi pengingat diketuk. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        DeventraNotifications.handleIntent(intent)
     }
 
     override fun onStart() {

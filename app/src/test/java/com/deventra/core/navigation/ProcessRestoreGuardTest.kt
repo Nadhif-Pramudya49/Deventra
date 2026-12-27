@@ -15,7 +15,7 @@ class ProcessRestoreGuardTest {
 
     @Test
     fun `layar masuk dan daftar tidak dialihkan`() {
-        listOf("splash", "login", "register", "lupa_password", "panduan_login").forEach {
+        listOf("splash", "login", "register", "lupa_password", "panduan_login", "tiket_offline").forEach {
             assertFalse(it, shouldRedirectToSplash(it, null))
         }
     }

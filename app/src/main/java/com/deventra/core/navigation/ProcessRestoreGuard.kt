@@ -7,7 +7,9 @@ private val routesWithoutSession = setOf(
     DeventraRoute.Login.route,
     DeventraRoute.Register.route,
     DeventraRoute.LupaPassword.route,
-    DeventraRoute.PanduanLogin.route
+    DeventraRoute.PanduanLogin.route,
+    // Dibaca dari database Room, tidak butuh sesi.
+    DeventraRoute.TiketOffline.route
 )
 
 /**
@@ -17,3 +19,6 @@ private val routesWithoutSession = setOf(
  */
 fun shouldRedirectToSplash(route: String?, currentUser: UserAccount?): Boolean =
     route != null && currentUser == null && route !in routesWithoutSession
+
+/** Notifikasi yang diketuk baru dibuka setelah pengguna berada di layar utama (bukan Splash/Login). */
+fun shouldOpenPendingTicket(route: String): Boolean = route !in routesWithoutSession

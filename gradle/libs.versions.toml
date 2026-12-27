@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.3"
+agp = "9.4.0"
 coreKtx = "1.20.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -19,6 +19,11 @@ supabase = "3.9.0"
 # Ktor 3.6.x, sejalur dengan yang dipakai supabase-kt 3.9.0.
 ktor = "3.6.3"
 camerax = "1.7.0"
+# M20 Room (database lokal) memakai KSP untuk membuat kode DAO otomatis.
+ksp = "2.3.13"
+room = "2.8.4"
+# M23 WorkManager untuk pengingat acara di latar belakang.
+work = "2.12.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -52,8 +57,13 @@ androidx-camera-core = { group = "androidx.camera", name = "camera-core", versio
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

@@ -6,6 +6,7 @@ sealed class DeventraRoute(val route: String) {
     data object Register : DeventraRoute("register")
     data object LupaPassword : DeventraRoute("lupa_password")
     data object PanduanLogin : DeventraRoute("panduan_login")
+    data object TiketOffline : DeventraRoute("tiket_offline")
 
     data object Beranda : DeventraRoute("beranda")
     data object Jelajahi : DeventraRoute("jelajahi")
