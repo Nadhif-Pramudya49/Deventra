@@ -8,6 +8,7 @@ import com.deventra.core.auth.RoleAccessManager
 import com.deventra.core.di.DeventraServiceLocator
 import com.deventra.core.state.UiLoadState
 import com.deventra.data.model.DemoEventRepository
+import com.deventra.data.model.DemoUpcomingEvents
 import com.deventra.data.model.EventCategory
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.OrganizationAdminStatus
@@ -42,12 +43,12 @@ data class BerandaUiState(
      * Filter "Acara Mendatang": "Semua" ditambah kategori yang memang punya acara mendatang, agar tidak
      * ada pilihan yang hasilnya kosong.
      */
-    val categories: List<EventCategory> = upcomingCategoriesOf(DemoEventRepository.upcomingEvents),
+    val categories: List<EventCategory> = upcomingCategoriesOf(berandaUpcomingSeed),
     val selectedCategory: EventCategory = EventCategory.SEMUA,
     val featuredEvent: EventItem? = DemoEventRepository.featuredEvent,
     val featuredBannerEvents: List<EventItem> =
         listOf(DemoEventRepository.featuredEvent) + DemoEventRepository.upcomingEvents.take(2),
-    val upcomingEvents: List<EventItem> = DemoEventRepository.upcomingEvents,
+    val upcomingEvents: List<EventItem> = berandaUpcomingSeed,
     val popularEvents: List<EventItem> = DemoEventRepository.popularEvents,
     /** Kosong bila pengguna mematikan "Rekomendasi Acara Personal" di Pengaturan Privasi. */
     val recommendedEvents: List<EventItem> = DemoEventRepository.recommendedEvents,
@@ -69,6 +70,10 @@ data class BerandaUiState(
             popularEvents.isNotEmpty() ||
             recommendedEvents.isNotEmpty()
 }
+
+/** Isi awal "Acara Mendatang": acara sorotan hari ini, lalu 50 acara demo mulai besok (urut tanggal). */
+internal val berandaUpcomingSeed: List<EventItem>
+    get() = DemoEventRepository.upcomingEvents + DemoUpcomingEvents.events
 
 /** "Semua" ditambah kategori yang muncul di [events], mengikuti urutan filter Jelajahi. */
 internal fun upcomingCategoriesOf(events: List<EventItem>): List<EventCategory> {
@@ -155,7 +160,7 @@ class BerandaViewModel(
 
     private fun applyCatalog(state: BerandaUiState): BerandaUiState {
         val featured = live(listOf(DemoEventRepository.featuredEvent))
-        val upcoming = live(DemoEventRepository.upcomingEvents)
+        val upcoming = live(berandaUpcomingSeed)
         // Acara baru dari panitia yang sudah disetujui admin.
         val newlyPublished = catalog.filterNot { it.id in seedIds }
         val allUpcoming = upcoming + newlyPublished

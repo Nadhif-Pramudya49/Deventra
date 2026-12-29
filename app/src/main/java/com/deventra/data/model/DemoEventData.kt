@@ -563,7 +563,8 @@ object DemoEventRepository {
             upcomingEvents +
             popularEvents +
             recommendedEvents +
-            exploreAdditionalEvents
+            exploreAdditionalEvents +
+            DemoUpcomingEvents.events
 
     val allOrganizerSeedEvents: List<EventItem>
         get() = (allActiveEvents + organizerDraftAndReviewEvents + adminModerationSeedEvents + completedPastEvents)

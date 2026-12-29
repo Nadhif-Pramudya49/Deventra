@@ -31,7 +31,7 @@ class BerandaViewModelTest {
         assertEquals("Ahmad Fauzan", state.userName)
         assertNotNull(state.featuredEvent)
         assertEquals(3, state.featuredBannerEvents.size)
-        assertEquals(5, state.upcomingEvents.size)
+        assertEquals(55, state.upcomingEvents.size)
         assertTrue(state.upcomingEvents.any { it.title == "Ngaji bareng Gus Baha" })
         assertEquals(1, state.popularEvents.size)
         assertEquals(1, state.recommendedEvents.size)
@@ -61,10 +61,10 @@ class BerandaViewModelTest {
         assertTrue(state.filteredUpcomingEvents.isNotEmpty())
         assertTrue(state.filteredUpcomingEvents.all { it.category == category })
         // Bagian lain tidak ikut tersaring.
-        assertEquals(5, state.upcomingEvents.size)
+        assertEquals(55, state.upcomingEvents.size)
 
         viewModel.onCategorySelected(EventCategory.SEMUA)
-        assertEquals(5, viewModel.uiState.value.filteredUpcomingEvents.size)
+        assertEquals(55, viewModel.uiState.value.filteredUpcomingEvents.size)
     }
 
     @Test
@@ -76,7 +76,7 @@ class BerandaViewModelTest {
             LocalSessionRepository.privacyPrefs.value.copy(personalizedRecommendations = false)
         )
         assertTrue(viewModel.uiState.value.recommendedEvents.isEmpty())
-        assertEquals(5, viewModel.uiState.value.upcomingEvents.size)
+        assertEquals(55, viewModel.uiState.value.upcomingEvents.size)
 
         LocalSessionRepository.updatePrivacyPrefs(
             LocalSessionRepository.privacyPrefs.value.copy(personalizedRecommendations = true)

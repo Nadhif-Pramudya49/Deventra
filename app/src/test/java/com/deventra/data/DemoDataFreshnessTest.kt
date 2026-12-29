@@ -2,6 +2,7 @@ package com.deventra.data
 
 import com.deventra.core.time.DeventraDates
 import com.deventra.data.model.DemoEventRepository
+import com.deventra.data.model.DemoUpcomingEvents
 import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
 import com.deventra.data.repository.ParticipantEventRepository
@@ -32,10 +33,13 @@ class DemoDataFreshnessTest {
     /** Acara asli UII dengan tanggal tetap, tidak mengikuti hari ini. */
     private val fixedDateIds = setOf("evt-upcoming-03", "evt-upcoming-04", "evt-upcoming-05")
 
+    /** Acara yang tidak bertanggal hari ini: tanggal tetap UII dan 50 acara demo yang mulai besok. */
+    private val notTodayIds = fixedDateIds + DemoUpcomingEvents.events.map { it.id }
+
     private val upcoming: List<EventItem>
         get() = with(DemoEventRepository) {
             listOf(featuredEvent) + upcomingEvents + popularEvents + recommendedEvents + exploreAdditionalEvents
-        }.filterNot { it.id == "evt-explore-04" || it.id in fixedDateIds }
+        }.filterNot { it.id == "evt-explore-04" || it.id in notTodayIds }
 
     @Test
     fun `acara aktif bertanggal hari ini dan masuk filter Hari Ini`() {
@@ -48,7 +52,7 @@ class DemoDataFreshnessTest {
     @Test
     fun `tidak ada data seed yang melewati hari ini`() {
         ParticipantEventRepository.resetToSeed()
-        val dates = DemoEventRepository.allOrganizerSeedEvents.filterNot { it.id in fixedDateIds }.flatMap { listOf(it.dateTime, it.registrationDeadline) } +
+        val dates = DemoEventRepository.allOrganizerSeedEvents.filterNot { it.id in notTodayIds }.flatMap { listOf(it.dateTime, it.registrationDeadline) } +
             ParticipantEventRepository.tickets.value.flatMap { listOf(it.eventDateTime, it.registeredAt) } +
             ParticipantEventRepository.certificates.value.map { it.issueDate } +
             ParticipantEventRepository.activityHistory.value.map { it.eventDate }
@@ -109,6 +113,22 @@ class DemoDataFreshnessTest {
             if (DeventraDates.currentYear() != year.toInt()) {
                 assertFalse("Masih ada tahun $year", dump.contains(year))
             }
+        }
+    }
+
+    @Test
+    fun `50 acara demo semuanya mulai besok dan memakai foto UII`() {
+        val events = DemoUpcomingEvents.events
+        assertEquals(50, events.size)
+        assertEquals(50, events.map { it.id }.toSet().size)
+        assertTrue(events.all { it in DemoEventRepository.allActiveEvents })
+        events.forEach { event ->
+            val days = daysFromToday(event.dateTime)!!
+            assertTrue("${event.id} harus setelah hari ini: ${event.dateTime}", days >= 1)
+            val deadlineDays = daysFromToday(event.registrationDeadline)!!
+            assertTrue("${event.id} batas daftar harus sebelum acara", deadlineDays in 0 until days)
+            val photo = com.deventra.data.model.DrawableNames.nameOf(event.localImageRes)
+            assertTrue("${event.id} harus memakai foto UII: $photo", photo?.startsWith("uii_") == true)
         }
     }
 }
