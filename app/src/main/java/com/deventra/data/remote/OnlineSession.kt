@@ -40,7 +40,7 @@ class OnlineSession(
                 }
                 else -> {
                     LocalSessionRepository.activateRemoteAccount(account)
-                    rememberMe.rememberMe = remember
+                    rememberMe.setRemembered(remember)
                     AuthResult.Success(account)
                 }
             }
@@ -83,7 +83,7 @@ class OnlineSession(
         engine.pauseSending()
         signOutQuietly()
         LocalSessionRepository.logout()
-        rememberMe.rememberMe = false
+        rememberMe.setRemembered(false)
     }
 
     /**
@@ -103,7 +103,7 @@ class OnlineSession(
                 engine.pauseSending()
                 signOutQuietly()
                 LocalSessionRepository.logout()
-                rememberMe.rememberMe = false
+                rememberMe.setRemembered(false)
             }
             return refreshed
         } finally {
@@ -140,7 +140,7 @@ class OnlineSession(
     /** Pulihkan sesi tersimpan hanya bila "Ingat saya" aktif; selain itu sesi server ditutup. */
     suspend fun restoreIfRemembered(): UserAccount? = lock.withLock {
         try {
-            val email = if (rememberMe.rememberMe) auth.restoredSessionEmail() else null
+            val email = if (rememberMe.isRemembered()) auth.restoredSessionEmail() else null
             if (email == null) {
                 signOutQuietly()
                 return@withLock null
@@ -150,7 +150,7 @@ class OnlineSession(
             val account = findAccount(email)
             if (account == null || account.accountStatus == UserAccountStatus.NONAKTIF) {
                 signOutQuietly()
-                rememberMe.rememberMe = false
+                rememberMe.setRemembered(false)
                 return@withLock null
             }
             LocalSessionRepository.activateRemoteAccount(account)

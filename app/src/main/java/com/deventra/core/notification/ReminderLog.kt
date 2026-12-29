@@ -1,21 +1,26 @@
 package com.deventra.core.notification
 
 import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.deventra.data.local.preferences.reminderDataStore
+import com.deventra.data.local.preferences.safeData
+import kotlinx.coroutines.flow.first
 
 /**
- * Catatan tiket yang pengingatnya sudah tampil (SharedPreferences), supaya pengingat yang sama
- * tidak muncul lagi saat aplikasi dibuka ulang dalam satu jam sebelum acara.
+ * Catatan tiket yang pengingatnya sudah tampil (DataStore Preferences, berkas `deventra_reminders`),
+ * supaya pengingat yang sama tidak muncul lagi saat aplikasi dibuka ulang dalam satu jam sebelum acara.
  */
 object ReminderLog {
-    private const val PREFS = "deventra_reminders"
-    private const val KEY = "reminded_ticket_ids"
+    /** Nama kunci sama dengan versi SharedPreferences agar ikut terbawa migrasi. */
+    private val KEY_REMINDED = stringSetPreferencesKey("reminded_ticket_ids")
 
-    fun remindedTicketIds(context: Context): Set<String> =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY, emptySet()).orEmpty()
+    suspend fun remindedTicketIds(context: Context): Set<String> =
+        context.reminderDataStore.safeData().first()[KEY_REMINDED].orEmpty()
 
-    fun markReminded(context: Context, ticketId: String) {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val updated = prefs.getStringSet(KEY, emptySet()).orEmpty() + ticketId
-        prefs.edit().putStringSet(KEY, updated).apply()
+    suspend fun markReminded(context: Context, ticketId: String) {
+        context.reminderDataStore.edit { prefs ->
+            prefs[KEY_REMINDED] = prefs[KEY_REMINDED].orEmpty() + ticketId
+        }
     }
 }

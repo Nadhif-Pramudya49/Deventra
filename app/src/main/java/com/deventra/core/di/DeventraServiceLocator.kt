@@ -2,6 +2,8 @@ package com.deventra.core.di
 
 import com.deventra.core.auth.SessionTokenStore
 import com.deventra.core.config.AppEnvironmentConfig
+import com.deventra.data.local.preferences.InMemoryUiPreferences
+import com.deventra.data.local.preferences.UiPreferencesStore
 import com.deventra.data.repository.AdminRepository
 import com.deventra.data.repository.LocalAdminRepository
 import com.deventra.data.repository.LocalOrganizerEventRepository
@@ -38,7 +40,16 @@ object DeventraServiceLocator {
     var adminRepository: AdminRepository = LocalAdminRepository
         private set
 
+    /** Preferensi tampilan; versi DataStore dipasang di MainActivity lewat [installUiPreferences]. */
+    @Volatile
+    var uiPreferences: UiPreferencesStore = InMemoryUiPreferences()
+        private set
+
     val environmentConfig: AppEnvironmentConfig = AppEnvironmentConfig
+
+    fun installUiPreferences(store: UiPreferencesStore) {
+        uiPreferences = store
+    }
 
     fun overrideRepositoriesForTest(
         sessionRepository: SessionRepository = this.sessionRepository,
@@ -60,6 +71,7 @@ object DeventraServiceLocator {
         participantRepository = ParticipantEventRepository
         organizerRepository = LocalOrganizerEventRepository
         adminRepository = LocalAdminRepository
+        uiPreferences = InMemoryUiPreferences()
         AppEnvironmentConfig.resetToDefault()
     }
 }

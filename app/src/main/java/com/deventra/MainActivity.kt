@@ -8,9 +8,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.deventra.core.di.DeventraServiceLocator
 import com.deventra.core.notification.DeventraNotifications
 import com.deventra.core.notification.EventReminderScheduler
 import com.deventra.data.local.OfflineTicketRepository
+import com.deventra.data.local.preferences.DataStoreUiPreferences
+import com.deventra.data.local.preferences.uiDataStore
 import com.deventra.data.remote.DeventraBackend
 import com.deventra.data.remote.supabase.SupabaseSetup
 
@@ -18,6 +21,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SupabaseSetup.install(applicationContext)
+        // M21: preferensi tampilan (mis. Daftar/Grid di Jelajahi) disimpan di DataStore.
+        DeventraServiceLocator.installUiPreferences(DataStoreUiPreferences(applicationContext.uiDataStore))
         // M20: salin tiket akun yang login ke database Room agar bisa dibuka offline.
         OfflineTicketRepository.start(applicationContext)
         // M23: channel notifikasi + penjadwal pengingat acara lewat WorkManager.

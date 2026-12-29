@@ -18,7 +18,20 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** LOCAL: data hanya di memori HP (seperti sebelumnya). ONLINE: data disimpan di Supabase. */
 enum class BackendMode { LOCAL, ONLINE }
 
-data class RemoteConfig(val url: String, val anonKey: String) {
+/** Klien REST untuk tabel Supabase (pilih lewat `SUPABASE_REST_CLIENT` di local.properties). */
+enum class RestClient { RETROFIT, SUPABASE_KT;
+    companion object {
+        /** "supabase-kt" memilih SDK Supabase; nilai lain (termasuk kosong) memakai Retrofit. */
+        fun parse(value: String): RestClient =
+            if (value.trim().equals("supabase-kt", ignoreCase = true)) SUPABASE_KT else RETROFIT
+    }
+}
+
+data class RemoteConfig(
+    val url: String,
+    val anonKey: String,
+    val restClient: RestClient = RestClient.RETROFIT
+) {
     val isConfigured: Boolean get() = url.isNotBlank() && anonKey.isNotBlank()
 }
 
@@ -32,7 +45,11 @@ object DeventraBackend {
     val mode: StateFlow<BackendMode> = _mode.asStateFlow()
 
     val config: RemoteConfig
-        get() = RemoteConfig(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
+        get() = RemoteConfig(
+            BuildConfig.SUPABASE_URL,
+            BuildConfig.SUPABASE_ANON_KEY,
+            RestClient.parse(BuildConfig.SUPABASE_REST_CLIENT)
+        )
 
     // Diisi saat aplikasi dibuka bila Supabase dikonfigurasi; bisa diganti versi tiruan di test.
     var remoteStore: RemoteStore? = null

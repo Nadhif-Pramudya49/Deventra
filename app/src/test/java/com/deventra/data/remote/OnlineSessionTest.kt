@@ -24,7 +24,12 @@ import kotlinx.serialization.json.jsonPrimitive
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnlineSessionTest {
 
-    private class MemoryRememberMe(override var rememberMe: Boolean = false) : RememberMeStore
+    private class MemoryRememberMe(var rememberMe: Boolean = false) : RememberMeStore {
+        override suspend fun isRemembered(): Boolean = rememberMe
+        override suspend fun setRemembered(remember: Boolean) {
+            rememberMe = remember
+        }
+    }
 
     private val peserta = "21523001@students.uii.ac.id"
     private val panitia = "panitia.fti@students.uii.ac.id"

@@ -1,6 +1,7 @@
 package com.deventra.feature.participant.explore
 
 import androidx.lifecycle.ViewModel
+import com.deventra.core.di.DeventraServiceLocator
 import com.deventra.core.time.EventDeadlineValidator
 import com.deventra.data.model.DemoEventRepository
 import com.deventra.data.model.DigitalTicket
@@ -10,6 +11,8 @@ import com.deventra.data.model.EventDateFilter
 import com.deventra.data.model.EventItem
 import com.deventra.data.model.TicketStatus
 import com.deventra.data.model.unreadCountFor
+import com.deventra.data.local.preferences.ExploreLayout
+import com.deventra.data.local.preferences.UiPreferencesStore
 import com.deventra.data.repository.LocalSessionRepository
 import com.deventra.data.repository.ParticipantEventRepository
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class JelajahiUiState(
     val searchQuery: String = "",
@@ -36,10 +40,14 @@ data class JelajahiUiState(
     val totalActiveCount: Int = DemoEventRepository.allActiveEvents.size,
     val registeredEventIds: Set<String> = emptySet(),
     val unreadNotificationCount: Int = 0,
-    val shouldFocusSearch: Boolean = false
+    val shouldFocusSearch: Boolean = false,
+    /** Daftar (1 kolom) atau Grid (2 kolom); diingat di DataStore. */
+    val layout: ExploreLayout = ExploreLayout.LIST
 )
 
-class JelajahiViewModel : ViewModel() {
+class JelajahiViewModel(
+    private val uiPreferences: UiPreferencesStore = DeventraServiceLocator.uiPreferences
+) : ViewModel() {
 
     private val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val _uiState = MutableStateFlow(JelajahiUiState())
@@ -74,6 +82,10 @@ class JelajahiViewModel : ViewModel() {
 
         LocalSessionRepository.accountChanges
             .onEach { resetFilters() }
+            .launchIn(vmScope)
+
+        uiPreferences.exploreLayout
+            .onEach { layout -> _uiState.update { it.copy(layout = layout) } }
             .launchIn(vmScope)
     }
 
@@ -112,6 +124,13 @@ class JelajahiViewModel : ViewModel() {
             val next = if (benefit != null && state.selectedBenefit == benefit) null else benefit
             applyFilter(state.copy(selectedBenefit = next), latestEvents)
         }
+    }
+
+    /** Ganti tampilan Daftar/Grid; langsung tampil, lalu disimpan agar tetap dipakai saat aplikasi dibuka lagi. */
+    fun onLayoutChange(layout: ExploreLayout) {
+        if (_uiState.value.layout == layout) return
+        _uiState.update { it.copy(layout = layout) }
+        vmScope.launch { uiPreferences.setExploreLayout(layout) }
     }
 
     fun requestSearchFocus() {

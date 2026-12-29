@@ -571,7 +571,8 @@ fun DeventraNavHost(
                             onBottomTabSelected = ::navigateBottomTab,
                             onScanClick = ::openParticipantQuickScan,
                             onBenefitSelected = jelajahiViewModel::onBenefitSelected,
-                            onSearchFocusConsumed = jelajahiViewModel::consumeSearchFocus
+                            onSearchFocusConsumed = jelajahiViewModel::consumeSearchFocus,
+                            onLayoutChange = jelajahiViewModel::onLayoutChange
                         )
             
                     }

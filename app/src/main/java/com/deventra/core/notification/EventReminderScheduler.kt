@@ -44,7 +44,7 @@ object EventReminderScheduler {
         }
     }
 
-    private fun reconcile(
+    private suspend fun reconcile(
         context: Context,
         workManager: WorkManager,
         user: UserAccount?,

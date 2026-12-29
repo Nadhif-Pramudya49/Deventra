@@ -33,6 +33,8 @@ android {
 
         buildConfigField("String", "SUPABASE_URL", "\"${localProperty("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperty("SUPABASE_ANON_KEY")}\"")
+        // Klien REST untuk tabel Supabase: "retrofit" (bawaan) atau "supabase-kt".
+        buildConfigField("String", "SUPABASE_REST_CLIENT", "\"${localProperty("SUPABASE_REST_CLIENT").ifBlank { "retrofit" }}\"")
     }
 
     buildTypes {
@@ -87,6 +89,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

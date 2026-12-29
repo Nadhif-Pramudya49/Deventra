@@ -69,7 +69,8 @@ class DeventraBackendTest {
         val engine = SyncEngine(remote, SyncTables.all(), backgroundScope)
         DeventraBackend.engine = engine
         DeventraBackend.onlineSession = OnlineSession(auth, engine, object : RememberMeStore {
-            override var rememberMe = false
+            override suspend fun isRemembered() = false
+            override suspend fun setRemembered(remember: Boolean) = Unit
         })
         DeventraBackend.initialize(configured)
         DeventraBackend.onlineSession!!.login("21523001@students.uii.ac.id", "deventra123", remember = false)
