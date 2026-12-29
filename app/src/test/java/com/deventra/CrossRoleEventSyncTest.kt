@@ -64,13 +64,17 @@ class CrossRoleEventSyncTest {
         val admin = DataAcaraAdminViewModel()
         val beranda = BerandaViewModel()
         val peserta = LocalSessionRepository.findUserById("usr-peserta-01")!!
+        // Acara demo bertanggal relatif (hari ini, batas daftar 23:59) agar test tidak kedaluwarsa.
+        val eventId = "evt-upcoming-02"
+        fun List<EventItem>.count() = first { it.id == eventId }.registeredCount
+        val before = admin.uiState.value.events.count()
+        assertEquals(before, beranda.uiState.value.upcomingEvents.count())
 
-        assertTrue(ParticipantEventRepository.registerForEvent("evt-upcoming-04", peserta) is RegistrationResult.Success)
+        assertTrue(ParticipantEventRepository.registerForEvent(eventId, peserta) is RegistrationResult.Success)
 
-        fun List<EventItem>.count() = first { it.id == "evt-upcoming-04" }.registeredCount
-        assertEquals(1, beranda.uiState.value.upcomingEvents.count())
-        assertEquals(1, admin.uiState.value.events.count())
-        assertEquals(1, LocalOrganizerEventRepository.getEventsForOrganizer("usr-panitia-01").count())
+        assertEquals(before + 1, beranda.uiState.value.upcomingEvents.count())
+        assertEquals(before + 1, admin.uiState.value.events.count())
+        assertEquals(before + 1, LocalOrganizerEventRepository.getEventsForOrganizer("usr-panitia-other").count())
     }
 
     @Test
